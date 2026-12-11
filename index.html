@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Apps · Tu progreso, a salvo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (OAuth 2.0) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0c10;
+      color: #f3f4f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Tarjeta oscura con borde izquierdo grueso de acento */
+    .app-card {
+      position: relative;
+      background-color: #16181f;
+      border: 1px solid #232734;
+      border-radius: 15px;
+      overflow: hidden;
+      transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .app-card:hover {
+      background-color: #1b1e27;
+      border-color: #32384b;
+      transform: translateY(-1px);
+    }
+    .app-card:active {
+      transform: scale(0.992);
+    }
+    .accent-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      border-top-left-radius: 15px;
+      border-bottom-left-radius: 15px;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0c10; }
+    ::-webkit-scrollbar-thumb { background: #262c3a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374054; }
+  </style>
+</head>
+<body class="bg-[#0b0c10] text-gray-100 min-h-screen flex flex-col">
+
+  <!-- Barra superior minimalista -->
+  <header class="sticky top-0 z-30 bg-[#0b0c10]/95 backdrop-blur-md border-b border-[#1c202b]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Izquierda: Título y subtítulo (o botón Volver cuando hay app abierta) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          id="back-btn"
+          onclick="closeActiveApp()"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-semibold text-gray-200 transition-colors shrink-0 cursor-pointer"
+        >
+          <span>←</span>
+          <span>Volver a Mis Apps</span>
+        </button>
+
+        <div id="brand-header" class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Mis Apps</h1>
+            <span class="hidden sm:inline text-gray-600">·</span>
+            <span class="hidden sm:inline text-xs font-medium text-gray-400 truncate">Tu progreso, a salvo</span>
+          </div>
+          <p id="sync-substatus" class="text-[11px] sm:text-xs text-gray-400 truncate mt-0.5">
+            Guardado local activo · Sin conectar a Google Drive
+          </p>
+        </div>
+
+        <div id="active-title-header" class="hidden min-w-0">
+          <span id="active-app-title" class="text-sm font-bold text-white truncate block">App</span>
+        </div>
+      </div>
+
+      <!-- Derecha: Estado + controles Google Drive / App activa -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Acciones cuando hay una app abierta a pantalla completa -->
+        <div id="active-app-actions" class="hidden items-center gap-1.5">
+          <a
+            id="open-tab-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-gray-300 transition-colors"
+          >
+            Abrir en pestaña nueva ↗
+          </a>
+          <button
+            onclick="deleteActiveApp()"
+            class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-rose-950/60 border border-[#252a38] hover:border-rose-500/40 text-xs font-medium text-rose-400 transition-colors cursor-pointer"
+          >
+            Eliminar
+          </button>
+        </div>
+
+        <!-- Botón principal de estado y conexión con Google Drive -->
+        <div id="drive-controls" class="flex items-center gap-1.5">
+          <button
+            id="drive-main-btn"
+            onclick="handleDriveButtonClick()"
+            class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#16181f] hover:bg-[#1f232e] border border-[#2a3040] text-xs font-semibold text-gray-100 transition-colors cursor-pointer"
+          >
+            <span id="drive-status-dot" class="w-2 h-2 rounded-full bg-gray-500"></span>
+            <span id="drive-status-label">Conectar Google Drive</span>
+          </button>
+
+          <button
+            id="drive-sync-now-btn"
+            onclick="syncNowWithDrive()"
+            title="Sincronizar ahora con Mi unidad"
+            class="hidden px-2.5 py-1.5 rounded-full bg-[#16181f] hover:bg-[#1f232e] border border-[#2a3040] text-xs font-semibold text-emerald-400 transition-colors cursor-pointer"
+          >
+            ↻
+          </button>
+
+          <button
+            id="drive-settings-btn"
+            onclick="openDriveModal()"
+            title="Configuración de Google Drive y respaldo"
+            class="px-2.5 py-1.5 rounded-full bg-[#16181f] hover:bg-[#1f232e] border border-[#2a3040] text-xs font-medium text-gray-400 hover:text-white transition-colors cursor-pointer"
+          >
+            ⚙
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Vista 1: Lanzador principal con barra única para pegar enlace -->
+  <main id="launcher-view" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Único campo para pegar enlace y Guardar -->
+    <form id="quick-add-form" onsubmit="handleAddLink(event)" class="flex items-center gap-2.5">
+      <input
+        id="link-input"
+        type="text"
+        required
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Pega aquí el enlace (https://... o ruta .html) y pulsa Guardar..."
+        class="flex-1 px-4 py-3.5 rounded-2xl bg-[#16181f] border border-[#232734] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-gray-500 transition-colors"
+      />
+      <button
+        type="submit"
+        class="px-6 py-3.5 rounded-2xl bg-white hover:bg-gray-200 active:scale-[0.99] text-[#0b0c10] font-bold text-sm transition-all shrink-0 cursor-pointer"
+      >
+        Guardar
+      </button>
+    </form>
+
+    <!-- Lista vertical de tarjetas oscuras -->
+    <section id="apps-list" class="space-y-3"></section>
+  </main>
+
+  <!-- Vista 2: Visor a pantalla completa dentro de Mis Apps -->
+  <section id="fullscreen-view" class="hidden flex-1 w-full flex flex-col bg-[#0b0c10]">
+    <!-- Aviso y cambio directo a https:// cuando la app apunta a file:// -->
+    <div id="local-file-notice" class="hidden flex-1 w-full flex items-center justify-center p-6">
+      <div class="max-w-lg w-full rounded-2xl bg-[#16181f] border border-amber-500/35 p-6 space-y-4 shadow-2xl">
+        <div class="space-y-1.5">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300">
+            Enlace local file://
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-white">
+            Este enlace apunta a un archivo local (file://)
+          </h2>
+          <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
+            Los navegadores bloquean incrustar rutas <code class="text-amber-300">file://</code> en una web <code class="text-cyan-400">https://</code>. Sustituye aquí abajo la ruta por tu enlace <code class="text-cyan-400">https://</code>:
+          </p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#0b0c10] border border-[#232734] flex items-center justify-between gap-2">
+          <code id="local-file-url-display" class="text-xs text-gray-400 break-all"></code>
+          <button
+            type="button"
+            onclick="copyActiveAppUrl()"
+            class="px-2.5 py-1 rounded-lg bg-[#16181f] hover:bg-[#202430] border border-[#2b3142] text-[11px] font-semibold text-gray-200 shrink-0 cursor-pointer"
+          >
+            Copiar
+          </button>
+        </div>
+
+        <form id="replace-file-url-form" onsubmit="handleReplaceFileUrl(event)" class="flex items-center gap-2">
+          <input
+            id="replacement-https-input"
+            type="text"
+            required
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Pega aquí la nueva dirección https://..."
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0b0c10] border border-[#252a38] focus:border-blue-500 focus:outline-none text-xs text-white placeholder-gray-500"
+          />
+          <button
+            type="submit"
+            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition-colors shrink-0 cursor-pointer"
+          >
+            Cambiar a HTTPS
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#232734]">
+          <div class="flex items-center gap-2">
+            <a
+              id="notice-open-tab-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3.5 py-2 rounded-xl bg-[#1c202b] hover:bg-[#252a38] border border-[#2c3344] text-xs font-semibold text-gray-200 transition-colors"
+            >
+              Abrir en pestaña nueva ↗
+            </a>
+            <button
+              type="button"
+              onclick="closeActiveApp()"
+              class="px-3.5 py-2 rounded-xl bg-[#1c202b] hover:bg-[#252a38] border border-[#2c3344] text-xs font-semibold text-gray-200 transition-colors cursor-pointer"
+            >
+              Volver
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onclick="deleteActiveApp()"
+            class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-xs font-semibold text-rose-300 transition-colors cursor-pointer"
+          >
+            Eliminar enlace
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <iframe
+      id="app-iframe"
+      src="about:blank"
+      title="Aplicación dentro de Mis Apps"
+      class="w-full flex-1 border-0 bg-[#0b0c10]"
+      style="min-height: calc(100vh - 3.6rem);"
+      allow="fullscreen; clipboard-read; clipboard-write"
+    ></iframe>
+  </section>
+
+  <!-- Modal de Configuración y Conexión Directa con Google Drive (OAuth 2.0) -->
+  <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#16181f] border border-[#252a38] rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Conexión directa con Google Drive</h2>
+          <p class="text-xs text-gray-400 mt-0.5">
+            Guarda y lee automáticamente <code class="text-emerald-400">mis-apps.json</code> en la raíz de <strong>Mi unidad</strong>.
+          </p>
+        </div>
+        <button onclick="closeDriveModal()" class="text-gray-400 hover:text-white text-base px-2 py-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+
+      <!-- Aviso automático si se abre desde file:// -->
+      <div id="file-protocol-warning" class="hidden p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-200 space-y-1.5">
+        <p class="font-bold text-amber-300">⚠ Estás abriendo este archivo localmente (file://)</p>
+        <p class="leading-relaxed">
+          Por seguridad de Google, el inicio de sesión OAuth requiere abrir la app desde <code class="bg-black/40 px-1 rounded">http://localhost</code> o una URL <code class="bg-black/40 px-1 rounded">https://</code>. Si ahora estás sin servidor, usa los botones de <strong>Exportar / Importar JSON</strong> de abajo.
+        </p>
+      </div>
+
+      <!-- Campo para Google OAuth Client ID -->
+      <div class="space-y-2">
+        <label for="client-id-input" class="block text-xs font-semibold text-gray-200">
+          Google OAuth Client ID
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="client-id-input"
+            type="text"
+            spellcheck="false"
+            placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0b0c10] border border-[#252a38] focus:border-blue-500 focus:outline-none text-xs text-white placeholder-gray-600"
+          />
+          <button
+            type="button"
+            onclick="saveClientIdAndConnect()"
+            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white transition-colors shrink-0 cursor-pointer"
+          >
+            Guardar y conectar
+          </button>
+        </div>
+      </div>
+
+      <!-- Guía ultrabreve en 4 puntos + botón Copiar origen -->
+      <div class="p-3.5 rounded-xl bg-[#0b0c10] border border-[#232734] space-y-2.5 text-xs text-gray-300">
+        <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#1c202b]">
+          <span class="text-gray-400 truncate">Origen actual: <code id="current-origin-text" class="text-cyan-400"></code></span>
+          <button
+            type="button"
+            onclick="copyCurrentOrigin()"
+            class="px-2.5 py-1 rounded-lg bg-[#16181f] hover:bg-[#202430] border border-[#2b3142] text-[11px] font-semibold text-gray-200 shrink-0 cursor-pointer"
+          >
+            Copiar origen
+          </button>
+        </div>
+
+        <ol class="list-decimal list-inside space-y-1.5 text-gray-400 leading-relaxed">
+          <li>
+            Abre <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Google Cloud Console</a> y crea o selecciona un proyecto.
+          </li>
+          <li>
+            Activa <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Google Drive API</a> en la biblioteca de APIs.
+          </li>
+          <li>
+            En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Credenciales</a>, crea un <strong>ID de cliente de OAuth → Aplicación web</strong> (añade tu correo en <em>Usuarios de prueba</em> si está en modo prueba).
+          </li>
+          <li>
+            En <strong>Orígenes de JavaScript autorizados</strong>, pega el origen copiado arriba y pega aquí tu Client ID.
+          </li>
+        </ol>
+      </div>
+
+      <!-- Acciones de sesión activa o alternativa manual JSON -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#232734]">
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="exportManualJSON()"
+            class="px-3 py-2 rounded-xl bg-[#1c202b] hover:bg-[#252a38] border border-[#2c3344] text-xs font-semibold text-gray-200 transition-colors cursor-pointer"
+          >
+            Exportar JSON
+          </button>
+          <label class="px-3 py-2 rounded-xl bg-[#1c202b] hover:bg-[#252a38] border border-[#2c3344] text-xs font-semibold text-gray-200 cursor-pointer transition-colors">
+            Importar JSON
+            <input type="file" accept=".json,application/json" onchange="importManualJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <button
+          id="disconnect-drive-btn"
+          type="button"
+          onclick="disconnectGoogleDrive()"
+          class="hidden px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-xs font-semibold text-rose-300 transition-colors cursor-pointer"
+        >
+          Desconectar Drive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones toast -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // Claves de almacenamiento local
+    const APPS_STORAGE_KEY = 'mis_apps_v2_items';
+    const CLIENT_ID_STORAGE_KEY = 'mis_apps_google_client_id';
+    const DRIVE_CONNECTED_FLAG = 'mis_apps_google_connected';
+    const DRIVE_FILENAME = 'mis-apps.json';
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
+    // Paleta de acentos laterales distintivos
+    const ACCENT_COLORS = [
+      '#f59e0b', // Ámbar
+      '#06b6d4', // Cian
+      '#f43f5e', // Rosa
+      '#3b82f6', // Azul
+      '#10b981', // Esmeralda
+      '#8b5cf6'  // Violeta
+    ];
+
+    let apps = loadAppsFromLocal();
+    let activeAppId = null;
+
+    // Estado de Google OAuth y Drive API v3
+    let tokenClient = null;
+    let accessToken = null;
+    let driveFileId = null;
+    let syncState = 'disconnected'; // 'disconnected' | 'syncing' | 'synced' | 'error'
+    let lastSyncText = '';
+
+    function isLocalFileUrl(url) {
+      return /^file:\/\//i.test(String(url || '').trim());
+    }
+
+    function normalizeHttpUrl(rawUrl) {
+      let clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      if (/^http:\/\//i.test(clean)) {
+        clean = clean.replace(/^http:\/\//i, 'https://');
+      } else if (!/^https?:\/\//i.test(clean)) {
+        clean = 'https://' + clean.replace(/^\/+/, '');
+      }
+      return clean;
+    }
+
+    function loadAppsFromLocal() {
+      try {
+        const raw = localStorage.getItem(APPS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAppsToLocal() {
+      try {
+        localStorage.setItem(APPS_STORAGE_KEY, JSON.stringify(apps));
+      } catch (e) {
+        showToast('Error al guardar en almacenamiento local', 'err');
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'ok') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-opacity duration-200 ${
+        type === 'err'
+          ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+          : 'bg-[#16181f]/95 border-[#2c3344] text-gray-100'
+      }`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2600);
+    }
+
+    // --- Detección automática inteligente al pegar un enlace ---
+    function deduceAppMetadata(rawInput, index) {
+      let cleanUrl = rawInput.trim();
+      let title = '';
+      let subtitle = cleanUrl;
+
+      try {
+        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(cleanUrl);
+        const looksLikeDomain = !cleanUrl.startsWith('.') && !cleanUrl.startsWith('/') && /^[\w-]+(\.[\w-]+)+/.test(cleanUrl);
+        if (!hasProtocol && looksLikeDomain) {
+          cleanUrl = 'https://' + cleanUrl;
+        }
+
+        if (/^https?:\/\//i.test(cleanUrl)) {
+          const u = new URL(cleanUrl);
+          const segments = u.pathname.split('/').filter(Boolean);
+          const lastSeg = segments.length ? segments[segments.length - 1] : '';
+
+          if (lastSeg && !/^index\.html?$/i.test(lastSeg)) {
+            title = cleanFilenameToTitle(lastSeg);
+            subtitle = `Aplicación web · ${u.hostname.replace(/^www\./i, '')}`;
+          } else {
+            const hostParts = u.hostname.replace(/^www\./i, '').split('.');
+            const mainHost = hostParts.length > 2 && hostParts[1] === 'manus'
+              ? hostParts[0].split('-')[0]
+              : hostParts[0];
+            title = capitalizeWords(mainHost.replace(/[-_]+/g, ' '));
+            subtitle = u.hostname.replace(/^www\./i, '') + (u.pathname !== '/' ? u.pathname : '');
+          }
+        } else {
+          const normalized = cleanUrl.replace(/\/g, '/');
+          const fileName = normalized.split('/').filter(Boolean).pop() || cleanUrl;
+          title = cleanFilenameToTitle(fileName);
+          subtitle = isLocalFileUrl(cleanUrl)
+            ? `Archivo local (file://) · ${cleanUrl}`
+            : `Módulo local · ${cleanUrl}`;
+        }
+      } catch (e) {
+        const fallbackName = cleanUrl.split('/').filter(Boolean).pop() || cleanUrl;
+        title = cleanFilenameToTitle(fallbackName);
+        subtitle = cleanUrl;
+      }
+
+      if (!title) title = 'Mi App ' + (index + 1);
+
+      const icon = pickIconForTitle(title + ' ' + cleanUrl);
+      const accent = ACCENT_COLORS[index % ACCENT_COLORS.length];
+
+      return {
+        id: 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        url: cleanUrl,
+        title,
+        subtitle,
+        icon,
+        accent,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function cleanFilenameToTitle(rawName) {
+      let name = decodeURIComponent(rawName)
+        .replace(/\.[a-z0-9]{1,5}$/i, '')
+        .replace(/[-_][a-f0-9]{6,12}$/i, '')
+        .replace(/[-_]+/g, ' ')
+        .trim();
+      return capitalizeWords(name);
+    }
+
+    function capitalizeWords(str) {
+      return str
+        .split(/\s+/)
+        .filter(Boolean)
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    }
+
+    function pickIconForTitle(text) {
+      const t = text.toLowerCase();
+      if (/gasto|dinero|finanza|cuenta|presupuesto|euro|pago/.test(t)) return '💰';
+      if (/ahorro|meta|objetivo|hucha/.test(t)) return '🎯';
+      if (/entreno|flexion|deporte|gym|rutina|ejercicio|pesa/.test(t)) return '🏋️';
+      if (/repaso|estudio|flashcard|apunte|nota|libro|lectura/.test(t)) return '🗂️';
+      if (/recompensa|premio|punto|logro/.test(t)) return '🏆';
+      if (/video|vídeo|youtube|clase|curso|jt/.test(t)) return '🎬';
+      if (/tarea|lista|check|habito|hábito|dia|día/.test(t)) return '✅';
+      if (/musica|música|audio|podcast/.test(t)) return '🎧';
+      if (/calendario|agenda|horario|fecha/.test(t)) return '📅';
+      return '🧩';
+    }
+
+    // --- Gestión de tarjetas (añadir, abrir, cambiar a HTTPS, eliminar) ---
+    async function handleAddLink(event) {
+      event.preventDefault();
+      const input = document.getElementById('link-input');
+      const raw = input.value.trim();
+      if (!raw) return;
+
+      const newApp = deduceAppMetadata(raw, apps.length);
+      apps.unshift(newApp);
+      input.value = '';
+
+      saveAppsToLocal();
+      renderAppsList();
+
+      if (accessToken) {
+        await pushAppsToGoogleDrive();
+      }
+
+      if (isLocalFileUrl(newApp.url) && window.location.protocol === 'https:') {
+        openApp(newApp.id);
+        showToast('Enlace file:// detectado: pega su dirección https:// para cambiarlo', 'err');
+      } else {
+        showToast(`Guardada: ${newApp.title}`);
+      }
+    }
+
+    async function handleReplaceFileUrl(event) {
+      event.preventDefault();
+      if (!activeAppId) return;
+
+      const input = document.getElementById('replacement-https-input');
+      const nextUrl = normalizeHttpUrl(input.value);
+      if (!nextUrl || isLocalFileUrl(nextUrl)) {
+        showToast('Introduce un enlace web https:// válido', 'err');
+        return;
+      }
+
+      const idx = apps.findIndex(a => a.id === activeAppId);
+      if (idx === -1) return;
+
+      const updatedMeta = deduceAppMetadata(nextUrl, idx);
+      apps[idx] = {
+        ...apps[idx],
+        url: nextUrl,
+        subtitle: updatedMeta.subtitle,
+        updatedAt: new Date().toISOString()
+      };
+
+      input.value = '';
+      saveAppsToLocal();
+      renderAppsList();
+      openApp(apps[idx].id);
+      showToast('Enlace cambiado a HTTPS');
+
+      if (accessToken) {
+        await pushAppsToGoogleDrive();
+      }
+    }
+
+    function renderAppsList() {
+      const container = document.getElementById('apps-list');
+
+      if (!apps.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-[#232734] bg-[#16181f]/50 py-14 px-6 text-center space-y-1.5">
+            <p class="text-sm font-semibold text-gray-300">No hay enlaces guardados todavía</p>
+            <p class="text-xs text-gray-500">Pega una URL o ruta .html arriba y pulsa Guardar para crear tu primera tarjeta.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = apps.map(app => {
+        const isBlockedFile = isLocalFileUrl(app.url) && window.location.protocol === 'https:';
+        const badgeHtml = isBlockedFile
+          ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 shrink-0">file://</span>`
+          : '';
+
+        return `
+          <div
+            onclick="openApp('${escapeHtml(app.id)}')"
+            class="app-card cursor-pointer px-5 py-4 flex items-center justify-between gap-4 select-none group"
+          >
+            <span class="accent-bar" style="background-color: ${escapeHtml(app.accent)};"></span>
+
+            <div class="flex items-center gap-4 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-[#1f222c] border border-[#2a2f3e] flex items-center justify-center text-xl shrink-0">
+                ${escapeHtml(app.icon)}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-[15px] sm:text-base font-bold text-white leading-snug truncate">
+                    ${escapeHtml(app.title)}
+                  </span>
+                  ${badgeHtml}
+                </div>
+                <div class="text-xs sm:text-[13px] text-[#8e95a5] leading-snug truncate mt-0.5">
+                  ${escapeHtml(app.subtitle)}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="deleteAppById(event, '${escapeHtml(app.id)}')"
+                title="Eliminar"
+                class="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 px-2 py-1 rounded-lg text-xs text-gray-500 hover:text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
+              >
+                ✕
+              </button>
+              <span class="text-[#6d7485] text-lg font-light pl-1">›</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openApp(id) {
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      activeAppId = id;
+
+      document.getElementById('launcher-view').classList.add('hidden');
+      document.getElementById('fullscreen-view').classList.remove('hidden');
+
+      document.getElementById('brand-header').classList.add('hidden');
+      document.getElementById('active-title-header').classList.remove('hidden');
+      document.getElementById('active-app-title').textContent = `${app.icon} ${app.title}`;
+
+      const backBtn = document.getElementById('back-btn');
+      backBtn.classList.remove('hidden');
+      backBtn.classList.add('inline-flex');
+
+      const actions = document.getElementById('active-app-actions');
+      actions.classList.remove('hidden');
+      actions.classList.add('flex');
+
+      document.getElementById('open-tab-link').href = app.url;
+
+      const notice = document.getElementById('local-file-notice');
+      const iframe = document.getElementById('app-iframe');
+
+      if (isLocalFileUrl(app.url) && window.location.protocol === 'https:') {
+        iframe.src = 'about:blank';
+        iframe.classList.add('hidden');
+        notice.classList.remove('hidden');
+        document.getElementById('local-file-url-display').textContent = app.url;
+        document.getElementById('notice-open-tab-link').href = app.url;
+      } else {
+        notice.classList.add('hidden');
+        iframe.classList.remove('hidden');
+        iframe.src = app.url;
+      }
+    }
+
+    function copyActiveAppUrl() {
+      const app = apps.find(a => a.id === activeAppId);
+      if (!app) return;
+      const tempInput = document.createElement('input');
+      tempInput.value = app.url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast('Ruta copiada');
+    }
+
+    function closeActiveApp() {
+      activeAppId = null;
+      const iframe = document.getElementById('app-iframe');
+      iframe.src = 'about:blank';
+      iframe.classList.remove('hidden');
+      document.getElementById('local-file-notice').classList.add('hidden');
+      document.getElementById('fullscreen-view').classList.add('hidden');
+      document.getElementById('launcher-view').classList.remove('hidden');
+
+      document.getElementById('brand-header').classList.remove('hidden');
+      document.getElementById('active-title-header').classList.add('hidden');
+
+      const backBtn = document.getElementById('back-btn');
+      backBtn.classList.add('hidden');
+      backBtn.classList.remove('inline-flex');
+
+      const actions = document.getElementById('active-app-actions');
+      actions.classList.add('hidden');
+      actions.classList.remove('flex');
+
+      renderAppsList();
+    }
+
+    async function deleteAppById(event, id) {
+      event.stopPropagation();
+      apps = apps.filter(a => a.id !== id);
+      saveAppsToLocal();
+      renderAppsList();
+      showToast('App eliminada');
+
+      if (accessToken) {
+        await pushAppsToGoogleDrive();
+      }
+    }
+
+    async function deleteActiveApp() {
+      if (!activeAppId) return;
+      const id = activeAppId;
+      apps = apps.filter(a => a.id !== id);
+      saveAppsToLocal();
+      closeActiveApp();
+      showToast('App eliminada');
+
+      if (accessToken) {
+        await pushAppsToGoogleDrive();
+      }
+    }
+
+    // --- Integración oficial Google Drive API v3 + Google Identity Services (OAuth 2.0) ---
+    function updateSyncUI() {
+      const dot = document.getElementById('drive-status-dot');
+      const label = document.getElementById('drive-status-label');
+      const substatus = document.getElementById('sync-substatus');
+      const syncNowBtn = document.getElementById('drive-sync-now-btn');
+      const disconnectBtn = document.getElementById('disconnect-drive-btn');
+
+      if (syncState === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        label.textContent = 'Sincronizando...';
+        substatus.textContent = 'Sincronizando mis-apps.json con Google Drive...';
+        syncNowBtn.classList.remove('hidden');
+        disconnectBtn.classList.remove('hidden');
+      } else if (syncState === 'synced' && accessToken) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Sincronizado';
+        substatus.textContent = lastSyncText || 'Sincronizado en Mi unidad · hace un momento';
+        syncNowBtn.classList.remove('hidden');
+        disconnectBtn.classList.remove('hidden');
+      } else if (syncState === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        label.textContent = 'Reconectar Drive';
+        substatus.textContent = 'Sesión caducada o error · Pulsa para reconectar';
+        syncNowBtn.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gray-500';
+        label.textContent = 'Conectar Google Drive';
+        substatus.textContent = 'Desconectado · Guardado solo en este navegador';
+        syncNowBtn.classList.add('hidden');
+        disconnectBtn.classList.add('hidden');
+      }
+    }
+
+    function getSavedClientId() {
+      return (localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '').trim();
+    }
+
+    function handleDriveButtonClick() {
+      const clientId = getSavedClientId();
+      if (!clientId) {
+        openDriveModal();
+        return;
+      }
+      if (accessToken && syncState === 'synced') {
+        syncNowWithDrive();
+      } else {
+        requestGoogleAccessToken(clientId, false);
+      }
+    }
+
+    function openDriveModal() {
+      const savedId = getSavedClientId();
+      document.getElementById('client-id-input').value = savedId;
+
+      const origin = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : 'file:// (sin origen web)';
+      document.getElementById('current-origin-text').textContent = origin;
+
+      const fileWarning = document.getElementById('file-protocol-warning');
+      if (window.location.protocol === 'file:') {
+        fileWarning.classList.remove('hidden');
+      } else {
+        fileWarning.classList.add('hidden');
+      }
+
+      updateSyncUI();
+      document.getElementById('drive-modal').classList.remove('hidden');
+    }
+
+    function closeDriveModal() {
+      document.getElementById('drive-modal').classList.add('hidden');
+    }
+
+    function copyCurrentOrigin() {
+      const origin = window.location.origin;
+      if (!origin || origin === 'null') {
+        showToast('Abre la web desde http://localhost o https:// primero', 'err');
+        return;
+      }
+      const tempInput = document.createElement('input');
+      tempInput.value = origin;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(`Origen copiado: ${origin}`);
+    }
+
+    function saveClientIdAndConnect() {
+      const val = document.getElementById('client-id-input').value.trim();
+      if (!val || !val.includes('.apps.googleusercontent.com')) {
+        showToast('Introduce un Client ID válido (.apps.googleusercontent.com)', 'err');
+        return;
+      }
+      localStorage.setItem(CLIENT_ID_STORAGE_KEY, val);
+      closeDriveModal();
+      requestGoogleAccessToken(val, false);
+    }
+
+    function requestGoogleAccessToken(clientId, silent = false) {
+      if (window.location.protocol === 'file:') {
+        openDriveModal();
+        showToast('Google OAuth requiere abrir la app en http:// o https://', 'err');
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        showToast('Cargando librería de Google, inténtalo en un segundo...', 'err');
+        return;
+      }
+
+      syncState = 'syncing';
+      updateSyncUI();
+
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: DRIVE_SCOPE,
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error) {
+            syncState = 'disconnected';
+            updateSyncUI();
+            if (!silent) {
+              showToast('No se pudo autorizar Google Drive', 'err');
+            }
+            return;
+          }
+          accessToken = tokenResponse.access_token;
+          localStorage.setItem(DRIVE_CONNECTED_FLAG, '1');
+          await initialDriveSync();
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
+    }
+
+    // Busca 'mis-apps.json' en la raíz de "Mi unidad", descarga/fusiona o lo crea si no existe
+    async function initialDriveSync() {
+      if (!accessToken) return;
+      syncState = 'syncing';
+      updateSyncUI();
+
+      try {
+        const query = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false and 'root' in parents`);
+        const searchRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&spaces=drive`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+
+        if (searchRes.status === 401) {
+          accessToken = null;
+          syncState = 'error';
+          updateSyncUI();
+          return;
+        }
+        if (!searchRes.ok) throw new Error('Error buscando archivo en Drive');
+
+        const searchData = await searchRes.json();
+        const existingFile = searchData.files && searchData.files[0];
+
+        if (existingFile) {
+          driveFileId = existingFile.id;
+          const fileRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+          if (!fileRes.ok) throw new Error('Error descargando mis-apps.json');
+
+          const remoteData = await fileRes.json();
+          const remoteApps = Array.isArray(remoteData) ? remoteData : (remoteData.apps || []);
+
+          // Fusiona apps remotas con las locales evitando duplicados por URL
+          const merged = mergeAppsLists(remoteApps, apps);
+          apps = merged;
+          saveAppsToLocal();
+          renderAppsList();
+
+          // Si había apps locales nuevas que no estaban en Drive, sube la lista fusionada
+          if (merged.length !== remoteApps.length) {
+            await pushAppsToGoogleDrive();
+          } else {
+            syncState = 'synced';
+            lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
+            updateSyncUI();
+          }
+          showToast('Sincronizado con Mi unidad de Google Drive');
+        } else {
+          // Crea mis-apps.json en la raíz de "Mi unidad"
+          await createDriveFileInRoot();
+          showToast('Creado mis-apps.json en Mi unidad');
+        }
+      } catch (err) {
+        console.error(err);
+        syncState = 'error';
+        updateSyncUI();
+        showToast('Error al sincronizar con Google Drive', 'err');
+      }
+    }
+
+    function mergeAppsLists(remoteList, localList) {
+      const seenUrls = new Set();
+      const result = [];
+      for (const item of [...localList, ...remoteList]) {
+        if (!item || !item.url) continue;
+        const key = item.url.trim().toLowerCase();
+        if (!seenUrls.has(key)) {
+          seenUrls.add(key);
+          result.push(item);
+        }
+      }
+      return result;
+    }
+
+    async function createDriveFileInRoot() {
+      const metadata = {
+        name: DRIVE_FILENAME,
+        mimeType: 'application/json',
+        parents: ['root']
+      };
+      const fileContent = JSON.stringify(
+        { app: 'Mis Apps', updatedAt: new Date().toISOString(), apps },
+        null,
+        2
+      );
+
+      const boundary = '-------314159265358979323846';
+      const delimiter = `
+--${boundary}
+`;
+      const closeDelim = `
+--${boundary}--`;
+
+      const multipartBody =
+        delimiter +
+        'Content-Type: application/json; charset=UTF-8
+
+' +
+        JSON.stringify(metadata) +
+        delimiter +
+        'Content-Type: application/json
+
+' +
+        fileContent +
+        closeDelim;
+
+      const res = await fetch(
+        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            'Content-Type': `multipart/related; boundary="${boundary}"`
+          },
+          body: multipartBody
+        }
+      );
+
+      if (!res.ok) throw new Error('Error creando mis-apps.json en Drive');
+      const created = await res.json();
+      driveFileId = created.id;
+      syncState = 'synced';
+      lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
+      updateSyncUI();
+    }
+
+    // Actualiza automáticamente mis-apps.json en Google Drive mediante PATCH multipart
+    async function pushAppsToGoogleDrive() {
+      if (!accessToken) return;
+      if (!driveFileId) {
+        await initialDriveSync();
+        return;
+      }
+
+      syncState = 'syncing';
+      updateSyncUI();
+
+      try {
+        const metadata = { name: DRIVE_FILENAME, mimeType: 'application/json' };
+        const fileContent = JSON.stringify(
+          { app: 'Mis Apps', updatedAt: new Date().toISOString(), apps },
+          null,
+          2
+        );
+
+        const boundary = '-------314159265358979323846';
+        const delimiter = `
+--${boundary}
+`;
+        const closeDelim = `
+--${boundary}--`;
+
+        const multipartBody =
+          delimiter +
+          'Content-Type: application/json; charset=UTF-8
+
+' +
+          JSON.stringify(metadata) +
+          delimiter +
+          'Content-Type: application/json
+
+' +
+          fileContent +
+          closeDelim;
+
+        const res = await fetch(
+          `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`,
+          {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': `multipart/related; boundary="${boundary}"`
+            },
+            body: multipartBody
+          }
+        );
+
+        if (res.status === 401) {
+          accessToken = null;
+          syncState = 'error';
+          updateSyncUI();
+          showToast('Sesión de Google caducada · Pulsa Reconectar Drive', 'err');
+          return;
+        }
+        if (!res.ok) throw new Error('Error al actualizar en Google Drive');
+
+        syncState = 'synced';
+        lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
+        updateSyncUI();
+      } catch (err) {
+        console.error(err);
+        syncState = 'error';
+        updateSyncUI();
+        showToast('No se pudo actualizar en Drive', 'err');
+      }
+    }
+
+    async function syncNowWithDrive() {
+      const clientId = getSavedClientId();
+      if (!clientId) {
+        openDriveModal();
+        return;
+      }
+      if (!accessToken) {
+        requestGoogleAccessToken(clientId, false);
+        return;
+      }
+      await initialDriveSync();
+    }
+
+    function disconnectGoogleDrive() {
+      if (accessToken && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(accessToken, () => {});
+      }
+      accessToken = null;
+      driveFileId = null;
+      localStorage.removeItem(DRIVE_CONNECTED_FLAG);
+      syncState = 'disconnected';
+      updateSyncUI();
+      closeDriveModal();
+      showToast('Desconectado de Google Drive');
+    }
+
+    // --- Alternativa secundaria: Exportar / Importar JSON manual ---
+    function exportManualJSON() {
+      const payload = JSON.stringify({ app: 'Mis Apps', exportedAt: new Date().toISOString(), apps }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = DRIVE_FILENAME;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Descargado mis-apps.json');
+    }
+
+    function importManualJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const loadedList = Array.isArray(parsed) ? parsed : parsed.apps;
+          if (!Array.isArray(loadedList)) throw new Error('Formato inválido');
+          apps = mergeAppsLists(loadedList, apps);
+          saveAppsToLocal();
+          renderAppsList();
+          closeDriveModal();
+          showToast('Enlaces importados correctamente');
+          if (accessToken) await pushAppsToGoogleDrive();
+        } catch (err) {
+          showToast('Archivo JSON no válido', 'err');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Inicialización al cargar
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAppsList();
+      updateSyncUI();
+
+      // Si ya estaba conectado previamente y hay Client ID guardado, intenta reconexión silenciosa
+      const savedClientId = getSavedClientId();
+      const wasConnected = localStorage.getItem(DRIVE_CONNECTED_FLAG) === '1';
+      if (savedClientId && wasConnected && window.location.protocol !== 'file:') {
+        setTimeout(() => {
+          requestGoogleAccessToken(savedClientId, true);
+        }, 700);
+      }
+    });
+  </script>
+</body>
+</html>
