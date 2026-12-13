@@ -988,22 +988,15 @@
       );
 
       const boundary = '-------314159265358979323846';
-      const delimiter = `
---${boundary}
-`;
-      const closeDelim = `
---${boundary}--`;
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelim = `\r\n--${boundary}--`;
 
       const multipartBody =
         delimiter +
-        'Content-Type: application/json; charset=UTF-8
-
-' +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
         JSON.stringify(metadata) +
         delimiter +
-        'Content-Type: application/json
-
-' +
+        'Content-Type: application/json\r\n\r\n' +
         fileContent +
         closeDelim;
 
@@ -1047,22 +1040,15 @@
         );
 
         const boundary = '-------314159265358979323846';
-        const delimiter = `
---${boundary}
-`;
-        const closeDelim = `
---${boundary}--`;
+        const delimiter = `\r\n--${boundary}\r\n`;
+        const closeDelim = `\r\n--${boundary}--`;
 
         const multipartBody =
           delimiter +
-          'Content-Type: application/json; charset=UTF-8
-
-' +
+          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
           JSON.stringify(metadata) +
           delimiter +
-          'Content-Type: application/json
-
-' +
+          'Content-Type: application/json\r\n\r\n' +
           fileContent +
           closeDelim;
 
@@ -1179,3 +1165,4 @@
   </script>
 </body>
 </html>
+
