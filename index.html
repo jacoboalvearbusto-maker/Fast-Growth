@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -462,7 +463,7 @@
       let subtitle = cleanUrl;
 
       try {
-        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(cleanUrl);
+        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+-.]*:/.test(cleanUrl);
         const looksLikeDomain = !cleanUrl.startsWith('.') && !cleanUrl.startsWith('/') && /^[\w-]+(\.[\w-]+)+/.test(cleanUrl);
         if (!hasProtocol && looksLikeDomain) {
           cleanUrl = 'https://' + cleanUrl;
@@ -485,7 +486,7 @@
             subtitle = u.hostname.replace(/^www\./i, '') + (u.pathname !== '/' ? u.pathname : '');
           }
         } else {
-          const normalized = cleanUrl.replace(/\/g, '/');
+          const normalized = cleanUrl.replace(/\\/g, '/');
           const fileName = normalized.split('/').filter(Boolean).pop() || cleanUrl;
           title = cleanFilenameToTitle(fileName);
           subtitle = isLocalFileUrl(cleanUrl)
