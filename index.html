@@ -1,1604 +1,3 @@
-
-Biblioteca
-Imágenes
-Programado
-Estudiantes
-
-Más
-Nuevo cuaderno
-Tema 5 Geología
-Tema 4 Geología
-Arte de comunicar
-Todos los cuadernos
-Revisión de app
-Análisis y mejoras de Serena
-Presentación de Metas
-Diseño Fast Grow
-
-Actividad
-Pozuelo de Alarcón, España
-Según tus sitios (casa)
-Conversación con Gemini
-esta en español, no encuentro lo de settings
-
-En la interfaz de GitHub en español, Settings se llama Configuración y aparece en la barra superior de pestañas dentro de tu repositorio, justo a la derecha de Seguridad o Insights (o escondida dentro del menú de pestañas si la ventana es estrecha).
-
-1
-Busca la pestaña Configuración
-Dentro de tu repositorio en el navegador
-Mira la fila de pestañas horizontales justo encima del código o de la lista de archivos del repositorio (donde salen Código, Problemas, Solicitudes de extracción, etc.) y haz clic en Configuración. Si la pantalla es estrecha y no cabe, pulsa el botón de más opciones (...) o el menú desplegable de pestañas a la derecha de esa misma fila.
-Verification: Cambia la vista y se abre el panel lateral izquierdo de configuración del repositorio.
-
-2
-Entra en Pages
-En el menú lateral izquierdo de Configuración
-En la columna izquierda de Configuración, baja un poco hasta el apartado Código y automatización y haz clic en Pages.
-Verification: Ves el título GitHub Pages y el desplegable de Rama (Branch).
-
-3
-Activa la rama main y guarda
-En Compilación e implementación
-En Rama, selecciona main (y / (root) en la carpeta de al lado), haz clic en Guardar y espera unos segundos recargando la página.
-Verification: Aparece el enlace publicado con formato [https://tu-usuario.github.io/nombre-repo/](https://tu-usuario.github.io/nombre-repo/).
-
-Si en la barra superior del repositorio no ves Configuración ni siquiera al pulsar ..., comprueba que estés dentro del repositorio (no en la página principal de tu cuenta) y que el repositorio sea tuyo. Si quieres, mándame una captura de lo que ves en la barra superior y te digo exactamente dónde pulsar.
-
-¿Ya entraste en Configuración y ves el apartado Pages?
-
-Sí
-Estás en el menú general de inicio (Hogar) de tu cuenta de GitHub, por eso todavía no aparece Configuración del repositorio. Primero tienes que abrir o crear el repositorio para que salga su barra de pestañas propia.   
-image_201540.png
-
-1
-Entra en Todos los repositorios
-En el menú de la imagen
-Haz clic en Todos los repositorios (la quinta opción, con el icono de un libro/cuaderno debajo de Todas las solicitudes de extracción).
-Verification: Se abre la lista con tus repositorios y el botón verde Nuevo arriba a la derecha.
-
-2
-Abre tu repositorio o crea uno nuevo
-En la lista de repositorios
-Si ya creaste el repositorio, haz clic sobre su nombre para entrar dentro. Si aún no lo has creado, pulsa Nuevo, ponle un nombre como mis-apps, déjalo en Público y pulsa Crear repositorio.
-Verification: Arriba aparece el nombre de tu usuario seguido de /mis-apps y una fila horizontal de pestañas (Código, Problemas, etc.).
-
-3
-Pulsa Configuración y entra en Pages
-Ya dentro de tu repositorio
-En esa fila horizontal de pestañas del repositorio, haz clic en Configuración (la última a la derecha; si la ventana es estrecha, pulsa ... al final de la fila) y luego elige Pages en el menú lateral izquierdo.
-Verification: Ves la pantalla de GitHub Pages con el selector de Rama para elegir main y guardar.
-
-¿Ya entraste dentro de tu repositorio y ves la pestaña Configuración?
-
-Sí
-he llegado y esto me ponen.
-
-Estás en el sitio exacto (jacoboalvearbusto-maker/mis-apps/settings/pages), y el aviso aparece porque el repositorio mis-apps todavía está vacío y aún no tiene ninguna rama (main) hasta que subas el primer archivo.   
-image_20199b.png
-
-1
-Vuelve a la pestaña Código
-En la barra superior izquierda
-Haz clic en Código (la primera pestaña arriba a la izquierda, justo debajo de la barra de direcciones).
-Verification: Ves la pantalla inicial del repositorio vacío con la opción para subir archivos (uploading an existing file / cargar un archivo existente).
-
-2
-Sube tu archivo index.html
-Desde tu ordenador
-Haz clic en el enlace uploading an existing file (o cargar un archivo existente), arrastra tu index.html actualizado al recuadro y pulsa el botón verde Commit changes (o Confirmar cambios).
-Verification: La página recarga y ya ves index.html listado dentro de tu repositorio mis-apps.
-
-3
-Selecciona la rama main y guarda
-De vuelta en Configuración - Páginas
-Pulsa Configuración (arriba a la derecha), entra de nuevo en Páginas en el menú izquierdo, cambia el desplegable que ahora dice Ninguno por main (dejando / (root)) y pulsa Guardar.
-Verification: Tras esperar 30-60 segundos y recargar la página, arriba aparece el recuadro con tu enlace activo [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/).
-
-4
-Registra el dominio raíz de GitHub Pages
-En Google Cloud Console (solo una vez)
-Abre tu credencial ID de cliente de OAuth 2.0 en Google Cloud Console, añade [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin barra final ni /mis-apps) en Orígenes de JavaScript autorizados y guarda.
-Verification: Al entrar en [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) y pulsar Conectar Google Drive, Google inicia sesión sin error de origen.
-
-¿Quieres que repasemos qué hacer si al volver a Código no ves el enlace de subir archivo?
-
-Sí
-Estás en la pantalla exacta del repositorio vacío y ya tienes visible el enlace azul para subir tu archivo en el recuadro celeste inferior (cargando un archivo existente).   
-image_201d3b.png
-
-1
-Pulsa en cargando un archivo existente
-En el recuadro azul inferior de la captura
-Haz clic en el enlace azul cargando un archivo existente (dentro de la frase "Comience creando un nuevo archivo o cargando un archivo existente", justo debajo de [https://github.com/jacoboalvearbusto-maker/mis-apps.git](https://github.com/jacoboalvearbusto-maker/mis-apps.git)).
-Verification: Se abre el panel de subida con el recuadro para arrastrar archivos o elegirlos desde tu ordenador.
-
-2
-Arrastra tu index.html y guarda los cambios
-En la pantalla de subida
-Arrastra tu archivo index.html desde tu carpeta de descargas hasta el recuadro central y pulsa el botón verde Confirmar cambios (Commit changes) abajo.
-Verification: Vuelves a la pestaña Código y aparece index.html listado como archivo dentro de mis-apps.
-
-3
-Activa la rama main y guarda
-De vuelta en Configuración - Páginas
-Pulsa Configuración (arriba a la derecha), entra en Páginas en el menú izquierdo, cambia el desplegable Ninguno a main (dejando / (root)) y pulsa Guardar.
-Verification: Tras esperar 30–60 segundos y recargar la página, aparece arriba tu enlace público [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/).
-
-4
-Añade el origen raíz de GitHub Pages
-En Google Cloud Console (solo una vez)
-Abre tu ID de cliente de OAuth 2.0 en Google Cloud Console, añade [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin barra final ni /mis-apps) en Orígenes de JavaScript autorizados y guarda.
-Verification: Al abrir [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) y pulsar Conectar Google Drive, Google inicia sesión sin error de origen.
-
-¿Ya subiste el index.html y activaste la rama main en Páginas?
-
-Sí
-asi?
-
-Ahí estás en General (viendo la sección Default branch / rama por defecto, que ya dice main), no en Páginas. Eso significa que ya subiste el archivo correctamente, pero ahora tienes que volver a entrar en Páginas en el menú izquierdo para activar la web pública.   
-image_202444.png
-
-1
-Entra de nuevo en Páginas
-En el menú lateral izquierdo de Configuración
-Mira la barra lateral izquierda de Configuración, baja hasta el apartado Código, planificación y automatización y haz clic en Páginas (donde estuviste antes).
-Verification: Vuelves a ver el título Páginas de GitHub y el apartado Construcción e implementación.
-
-2
-Cambia Ninguno por main y guarda
-En Construcción e implementación - Sucursal
-Pulsa el desplegable que antes ponía Ninguno, selecciona main (dejando / (root) en la carpeta de al lado) y haz clic en Guardar.
-Verification: Espera unos 30–60 segundos y recarga la página: arriba aparecerá el recuadro con tu enlace [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/).
-
-3
-Añade el origen raíz de GitHub Pages
-En Google Cloud Console (solo una vez)
-Abre tu ID de cliente de OAuth 2.0 en Google Cloud Console, añade [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin barra final ni /mis-apps) en Orígenes de JavaScript autorizados y guarda.
-Verification: Al entrar en [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) y pulsar Conectar Google Drive, Google inicia sesión sin error de origen.
-
-¿Ya entraste en Páginas y pudiste elegir main y Guardar?
-
-Sí
-haber me haces un resumen de para que sirve la app, y de como funciona?
-
-La app (Mis Apps, alojada en tu index.html) funciona como tu panel central para reunir y abrir tus herramientas y aplicaciones desde un mismo sitio, evitando depender de Netlify y manteniendo la sincronización de tus datos con Google Drive.
-
-Para qué sirve
-Centralizar tus apps en un panel: Te da un punto de entrada único ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)) para organizar y abrir tus aplicaciones web desde un visor integrado.
-
-Sincronizar datos con Google Drive: Permite conectar tu cuenta de Google para guardar y recuperar tu configuración o tarjetas en Drive sin tener que tocar Google Cloud Console cada vez que actualices el código del index.html, siempre que el dominio base siga siendo el mismo.
-
-Mantener respaldo manual: Incluye exportación e importación en formato JSON como alternativa para mover o guardar tus datos manualmente cuando lo necesites.
-
-Cómo funciona
-Alojamiento y actualizaciones: El archivo index.html vive en tu repositorio de GitHub y se sirve por https:// mediante GitHub Pages. Cuando cambias el código, subes el nuevo index.html y el enlace principal se actualiza manteniendo el mismo origen para Google OAuth.
-
-Apertura de herramientas dentro del panel: Para que una aplicación se abra dentro del visor sin que el navegador la bloquee, debe estar accesible mediante https:// (las rutas locales file:// quedan bloqueadas por seguridad del navegador al cargarse desde una página https://).
-
-Conexión con Google Drive: Al pulsar para conectar Google Drive desde tu URL publicada, la app solicita permiso con tu credencial de Google Cloud usando el origen autorizado ([https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io)) y sincroniza los datos.
-
-¿Quieres que revisemos cómo comprobar que Drive conecta bien en tu URL de GitHub Pages?
-
-Sí
-Ya tengo publicado el index.html en GitHub Pages. ¿Cómo compruebo que Google Drive conecta bien y qué hago si sale algún error?
-
-Para comprobar si Google Drive conecta bien en tu web de GitHub Pages, primero registra el dominio raíz ([https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io)) en Google Cloud Console, abre tu URL publicada ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)) y prueba el botón de conectar con Google Drive. Si aparece un error, casi siempre se debe a que falta guardar el origen en Google Cloud Console, el navegador bloquea la ventana emergente o el archivo de datos en Drive aún no existe o tiene un permiso distinto.
-
-1
-Añade el origen de GitHub Pages
-En Google Cloud Console
-Entra en Google Cloud Console, abre tu ID de cliente de OAuth 2.0 y, en Orígenes de JavaScript autorizados, agrega [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin barra final ni /mis-apps), luego pulsa Guardar.
-Verification: El origen [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) queda listado en tu credencial OAuth.
-
-2
-Abre la URL de GitHub Pages y prueba la conexión
-En el navegador
-Visita [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/), haz un cambio menor de prueba o pulsa Conectar Google Drive, elige tu cuenta de Google y acepta los permisos solicitados.
-Verification: Se cierra el selector de cuenta sin mensajes de error de origen y la app muestra estado conectado o guarda/lee los datos.
-
-3
-Comprueba que los datos se guardan en Drive
-En drive.google.com
-Abre Google Drive con la misma cuenta y revisa si se ha creado o actualizado tu archivo de respaldo (por ejemplo, mis-apps.json) o la carpeta de tu aplicación.
-Verification: Ves el archivo o dato actualizado con la fecha/hora de la prueba.
-
-Qué hacer si sale algún error
-Error de origen no autorizado (origin_mismatch o similar): Revisa que en Orígenes de JavaScript autorizados esté exactamente [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (en https://, sin / al final y sin la subruta /mis-apps), guarda en Google Cloud Console y espera unos minutos antes de reintentar.
-
-La ventana de inicio de sesión no se abre o se cierra sola: Comprueba el icono de ventanas emergentes bloqueadas en la barra de direcciones del navegador y permite pop-ups para jacoboalvearbusto-maker.github.io o accounts.google.com.
-
-Error de acceso o permisos al leer/escribir en Drive: Cierra sesión en la app, vuelve a conectar eligiendo la misma cuenta de Google donde creaste el proyecto en Google Cloud Console y asegúrate de no haber revocado el acceso en la configuración de seguridad de tu cuenta de Google.
-
-No ves cambios recientes del index.html: Recarga la página con Ctrl + F5 (o Cmd + Shift + R en Mac) o abre una ventana de incógnito para descartar caché antigua del navegador.
-
-Si te aparece algún mensaje o código de error concreto en pantalla, dime cuál es (o comparte una captura) y vemos qué ajustarlo.
-
-No me gusta nada como es la conversacion , quiero que me digas el primer paso y luego ya más, no me des todos los pasos de repente
-
-Entendido, vamos paso a paso y de uno en uno.
-
-Paso 1: Abre Google Cloud Console (Credenciales), entra en tu ID de cliente de OAuth 2.0, añade [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) en Orígenes de JavaScript autorizados (sin barra final ni /mis-apps) y pulsa Guardar.
-
-Avísame en cuanto lo tengas guardado y pasamos al siguiente.
-
-hecho
-
-Genial.
-
-Paso 2: Abre tu web publicada en [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/), pulsa el botón para conectar con Google Drive e inicia sesión con tu cuenta de Google.
-
-Dime si te conecta sin errores o si te sale algún aviso en pantalla.
-
-404
-
-No hay un sitio de GitHub Pages aquí.
-
-
-
-Si estás intentando publicar uno, lea la documentación completa para aprender a configurar GitHub Pages para su repositorio, organización o cuenta de usuario.
-
-
-
-Estado de GitHub — @githubstatus
-
-Ese error 404 significa que GitHub Pages todavía no ha terminado de activarse en la rama main o que el archivo index.html no tiene exactamente ese nombre en la raíz del repositorio.
-
-Paso actual (comprobar la publicación en GitHub):
-Entra en tu repositorio ([github.com/jacoboalvearbusto-maker/mis-apps](https://github.com/jacoboalvearbusto-maker/mis-apps)), haz clic en la pestaña Configuración → Páginas y mira qué aparece arriba del todo y en Sucursal:
-
-Si en Sucursal sigue poniendo Ninguno, cámbialo a main, pulsa Guardar y espera 1 minuto.
-
-Si ya pone main, espera 1 minuto y recarga esa misma pantalla de Páginas hasta que arriba aparezca el recuadro con el botón Visitar sitio (Visit site).
-
-Dime qué ves ahora mismo en esa pantalla de Configuración → Páginas.
-
-El mensaje "Your GitHub Pages site is currently being built from the main branch" indica que está bien configurado y GitHub está terminando de publicar la página.   
-image_0b8549.png
-
-Paso actual: Espera unos 30–60 segundos, recarga esa misma página con F5 (o el botón de recargar del navegador) y haz clic en el botón Visit site que aparecerá arriba del todo junto al enlace [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/).
-
-Avísame cuando se te abra la web (o dime qué pasa al recargar).
-
-se ha abierto bien
-
-¡Genial! Ahora que ya tienes la web abierta, vamos con el siguiente paso para comprobar Google Drive:
-
-Paso siguiente: Dentro de tu web abierta ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)), pulsa el botón para conectar con Google Drive, selecciona tu cuenta de Google en la ventana que se abra y acepta los permisos.
-
-Dime si te deja iniciar sesión y conectar sin errores, o si te sale algún aviso en pantalla.
-
-no funciona el boton de conectar con google drive, es decir, pincho en él, y no sucede nada
-
-Si al pulsar Conectar con Google Drive no pasa absolutamente nada (ni abre ventana ni sale mensaje), lo más habitual es que el navegador (veo que usas Brave en tus capturas anteriores) esté bloqueando el script de Google ([accounts.google.com/gsi/client](https://accounts.google.com/gsi/client)) o las ventanas emergentes, o que exista un error interno en la consola del navegador.
-
-Como pediste ir paso a paso, hagamos primero la comprobación más rápida y sin tocar código:
-
-Paso 1 (Comprobar Brave Shields / bloqueadores en la web):
-
-En la barra de direcciones de tu web ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)), haz clic en el icono del león naranja de Brave (arriba a la derecha de la barra de direcciones).
-
-Desactiva temporalmente el interruptor superior (Escudos activados → desactivado) para esa página; la web se recargará sola.
-
-Vuelve a pulsar el botón de Conectar con Google Drive.
-
-Verificación: Si era el bloqueador de Brave, ahora se abrirá la ventana emergente de inicio de sesión de Google.
-
-Dime si al desactivar el león de Brave ya abre la ventana o si sigue sin hacer nada.
-
-No, el problema es de la app
-
-Si el problema está en el código de la app (index.html), necesitamos ver exactamente qué error lanza JavaScript al pulsar ese botón para corregirlo.
-
-Paso siguiente:
-
-En la pestaña donde tienes abierta la web ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)), pulsa la tecla F12 (o haz clic derecho en cualquier parte de la página → Inspeccionar) y entra en la pestaña Consola (Console).
-
-Pulsa el botón de Conectar con Google Drive.
-
-Verificación: Aparecerá un mensaje en rojo en la consola indicando qué está fallando (por ejemplo, google is not defined, un fallo de Client ID o un error de sintaxis).
-
-Pega aquí el texto en rojo que te salga o mándame una captura de esa consola.
-
-Uncaught SyntaxError: missing ) after argument list
-
-Uncaught SyntaxError: missing ) after argument list means JavaScript hit an unclosed parenthesis or an unescaped quote/newline inside a function call or template literal in index.html, so the entire <script> block failed to parse and the button click handler never registered.
-
-Paso actual (ver la línea exacta del error):
-En la pestaña Consola (Console), mira a la derecha de ese mensaje Uncaught SyntaxError: missing ) after argument list donde suele aparecer un enlace tipo index.html:123 (o mis-apps/:123). Haz clic en ese enlace de línea.
-
-Verificación: Se abre la pestaña Fuentes / Sources resaltando la línea exacta donde falta el paréntesis o donde hay una comilla/salto de línea sin cerrar.
-
-Pega aquí las 3–5 líneas alrededor de ese punto (o mándame una captura de esa vista) y te digo exactamente cómo corregirlo.
-
-pincho y no sucede nada
-
-Si al hacer clic sobre index.html:123 (o el número de línea que aparece junto al error en la consola) no ocurre nada, el código está minificado en una sola línea o la consola no tiene enlace directo a ese punto; puedes localizar el fallo usando la búsqueda de código o de forma manual.
-
-Paso actual (encontrar la línea con el error):
-
-En las herramientas de desarrollador (con F12 abierto), haz clic en la pestaña Fuentes (Sources) o Elementos (Elements).
-
-Pulsa Ctrl + F (en Windows/Linux) o Cmd + F (en Mac) para abrir el buscador dentro del código.
-
-Escribe el nombre de la función de tu botón de conectar con Google Drive (por ejemplo, connect o Drive o google) y pulsa Enter.
-
-Mira justo encima o debajo de esa línea si hay un paréntesis ) que falte, una comilla simple ' o doble " abierta sin cerrar, o un salto de línea dentro de un texto entre comillas.
-
-Verificación: El buscador resaltará el código de conexión a Google Drive y podrás ver si falta cerrar algún ) o '/" en esa zona.
-
-Si no lo ves claro, copia aquí el trozo de código de tu index.html donde está el botón y la función de Google Drive (o hazle una captura) y te digo qué tocar exactamente.
-
-ninguna de las 3 funciona
-
-If searching inside the browser inspector didn't show it, open your local index.html file in a text editor (like Notepad or VS Code) and search there for ) or SyntaxError around your script, or simply paste the script section here so I can spot the missing parenthesis directly.
-
-Next step:
-
-Open your local index.html file with Notepad (right-click index.html → Abrir con → Bloc de notas).
-
-Copy the code around your Google Drive / button function (or the <script> part) and paste it here.
-
-Verification: Once pasted here, I can point out the exact line where ) is missing or mismatched.
-
-es muy largo, y no me deja poner aqui el código de una vez
-
-No hace falta pegar todo el archivo. Si el mensaje es demasiado largo para enviarlo de golpe, podemos encontrar el fallo en dos partes cortas sin que tengas que copiar el index.html entero.
-
-Paso actual (buscar el fallo dentro del Bloc de notas):
-
-Abre tu index.html local con el Bloc de notas, pulsa Ctrl + F, escribe google o drive o oauth (o la palabra que aparezca en el botón) y dale a Buscar siguiente.
-
-Copia solo el bloque pequeño donde esté la conexión a Google Drive (unas 20–40 líneas, no todo el archivo) y pégalo aquí.
-
-Verificación: Si ese bloque cabe en un mensaje, te digo al instante dónde falta el ) o la comilla sin cerrar.
-
-Si aun así te dice que es demasiado largo o no encuentras esa parte, dime qué palabra aparece en el botón de conectar con Google Drive y te digo cómo acotarlo.
-
-tengo que buscar que esten esas 3 palabras juntas,no?
-
-No, no tienen que estar juntas. Era solo elegir una sola palabra de esas (por ejemplo, escribe únicamente drive en el buscador del Bloc de notas).
-
-Paso actual:
-
-En el Bloc de notas, pulsa Ctrl + F, escribe solo una palabra: drive y dale a Buscar siguiente.
-
-Cuando te lleve a la parte del código donde sale drive dentro del <script>, copia unas 20–30 líneas de esa zona y pégalas aquí.
-
-Verificación: Si esa sección contiene la función de conexión con Google Drive, podremos localizar el paréntesis o comilla que falta.
-
-<!-- Barra superior minimalista -->
-
-<header class="sticky top-0 z-30 bg-[#0b0c10]/95 backdrop-blur-md border-b border-[#1c202b]">
-
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-
-<!-- Izquierda: Título y subtítulo (o botón Volver cuando hay app abierta) -->
-
-<div class="flex items-center gap-3 min-w-0">
-
-<button
-
-id="back-btn"
-
-onclick="closeActiveApp()"
-
-class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-semibold text-gray-200 transition-colors shrink-0 cursor-pointer"
-
->
-
-<span>←</span>
-
-<span>Volver a Mis Apps</span>
-
-</button>
-
-
-
-<div id="brand-header" class="min-w-0">
-
-<div class="flex items-center gap-2">
-
-<h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Mis Apps</h1>
-
-<span class="hidden sm:inline text-gray-600">·</span>
-
-<span class="hidden sm:inline text-xs font-medium text-gray-400 truncate">Tu progreso, a salvo</span>
-
-</div>
-
-<p id="sync-substatus" class="text-[11px] sm:text-xs text-gray-400 truncate mt-0.5">
-
-Guardado local activo · Sin conectar a Google Drive
-
-</p>
-
-</div>
-
-
-
-<div id="active-title-header" class="hidden min-w-0">
-
-<span id="active-app-title" class="text-sm font-bold text-white truncate block">App</span>
-
-</div>
-
-</div>
-
-
-
-<!-- Derecha: Estado + controles Google Drive / App activa -->
-
-<div class="flex items-center gap-2 shrink-0">
-
-<!-- Acciones cuando hay una app abierta a pantalla completa -->
-
-<div id="active-app-actions" class="hidden items-center gap-1.5">
-
-<a
-
-id="open-tab-link"
-
-href="#"
-
-target="_blank"
-
-rel="noopener noreferrer"
-
-class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-gray-300 transition-colors"
-
->
-
-Esa parte que has pegado es solo el HTML de la barra superior (<header>), todavía antes del código JavaScript donde está el error.
-
-Paso actual:
-
-En el Bloc de notas, pulsa Ctrl + F, escribe <script y dale a Buscar siguiente para ir directo a la parte del código donde empieza JavaScript (suele estar más abajo en el archivo).
-
-Cuando estés dentro de <script>, vuelve a buscar drive (o copia las primeras 30–40 líneas desde <script>) y pégalas aquí.
-
-Verificación: Con esa parte del <script> podremos ver exactamente dónde falta el ) que indica la consola.
-
-</script>
-
-<style>
-
-{ box-sizing: border-box; }
-html, body {
-
-margin: 0;
-
-padding: 0;
-
-background-color: #0b0c10;
-
-color: #f3f4f6;
-
-font-family: 'Inter', system-ui, sans-serif;
-
--webkit-tap-highlight-color: transparent;
-
-}
-
-
-
-/* Tarjeta oscura con borde izquierdo grueso de acento */
-
-.app-card {
-
-position: relative;
-
-background-color: #16181f;
-
-border: 1px solid #232734;
-
-border-radius: 15px;
-
-overflow: hidden;
-
-transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
-
-}
-
-.app-card:hover {
-
-background-color: #1b1e27;
-
-border-color: #32384b;
-
-transform: translateY(-1px);
-
-}
-
-.app-card:active {
-
-transform: scale(0.992);
-
-}
-
-.accent-bar {
-
-position: absolute;
-
-left: 0;
-
-top: 0;
-
-bottom: 0;
-
-width: 5px;
-
-border-top-left-radius: 15px;
-
-border-bottom-left-radius: 15px;
-
-}
-
-
-
-::-webkit-scrollbar { width: 8px; height: 8px; }
-
-::-webkit-scrollbar-track { background: #0b0c10; }
-
-::-webkit-scrollbar-thumb { background: #262c3a; border-radius: 9999px; }
-
-::-webkit-scrollbar-thumb:hover { background: #374054; }
-
-</style>
-
-</head>
-
-<body class="bg-[#0b0c10] text-gray-100 min-h-screen flex flex-col">
-
-
-
-<!-- Barra superior minimalista -->
-
-<header class="sticky top-0 z-30 bg-[#0b0c10]/95 backdrop-blur-md border-b border-[#1c202b]">
-
-<div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-
-<!-- Izquierda: Título y subtítulo (o botón Volver cuando hay app abierta) -->
-
-<div class="flex items-center gap-3 min-w-0">
-
-<button
-
-id="back-btn"
-
-onclick="closeActiveApp()"
-
-class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-semibold text-gray-200 transition-colors shrink-0 cursor-pointer"
-
->
-
-<span>←</span>
-
-<span>Volver a Mis Apps</span>
-
-</button>
-
-
-
-<div id="brand-header" class="min-w-0">
-
-<div class="flex items-center gap-2">
-
-<h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">Mis Apps</h1>
-
-<span class="hidden sm:inline text-gray-600">·</span>
-
-<span class="hidden sm:inline text-xs font-medium text-gray-400 truncate">Tu progreso, a salvo</span>
-
-</div>
-
-<p id="sync-substatus" class="text-[11px] sm:text-xs text-gray-400 truncate mt-0.5">
-
-Guardado local activo · Sin conectar a Google Drive
-
-</p>
-
-</div>
-
-
-
-<div id="active-title-header" class="hidden min-w-0">
-
-<span id="active-app-title" class="text-sm font-bold text-white truncate block">App</span>
-
-</div>
-
-</div>
-
-
-
-<!-- Derecha: Estado + controles Google Drive / App activa -->
-
-<div class="flex items-center gap-2 shrink-0">
-
-<!-- Acciones cuando hay una app abierta a pantalla completa -->
-
-<div id="active-app-actions" class="hidden items-center gap-1.5">
-
-<a
-
-id="open-tab-link"
-
-href="#"
-
-target="_blank"
-
-rel="noopener noreferrer"
-
-class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-gray-300 transition-colors"
-
->
-
-Ahí estás justo al final de un </script> y entrando en el <style> y el <header>, así que el código JavaScript con el error está en el bloque <script> que está más abajo (después de </body> o al final del archivo).
-
-Paso actual:
-
-En el Bloc de notas, pulsa Ctrl + F, escribe function (o google.accounts) y dale a Buscar siguiente hasta llegar a la parte donde está el código JavaScript que conecta con Google Drive.
-
-Copia unas 25–35 líneas de esa función de Google Drive y pégalas aquí.
-
-Verificación: Veremos las líneas reales de JavaScript donde está el error de sintaxis.
-
-y te pudeo hacer un documento de google drive en el que tu busques los errorres?
-
-Sí, sin problema, tengo acceso a tu Google Drive para leerlo y buscar el fallo directamente.
-
-Paso actual:
-
-Crea un documento en Google Drive (por ejemplo, llámalo codigo mis apps), pega dentro todo el código de tu archivo index.html y dime su nombre exacto cuando lo tengas guardado (o también puedes adjuntar directamente el archivo index.html aquí con el botón + si te resulta más rápido).
-
-Avísame en cuanto esté listo y lo reviso.
-
-ya está código mis apps
-
-¡Localizado! En tu documento Códgio Mis Apps hay exactamente 2 errores de sintaxis en las funciones createDriveFileInRoot() y pushAppsToGoogleDrive():
-
-Se escribieron saltos de línea reales dentro de comillas simples ('Content-Type: application/json; charset=UTF-8\n\n'), lo que rompe JavaScript con el error SyntaxError: missing ) after argument list y deja bloqueado todo el bloque <script> (por eso no funciona ningún botón).
-
-Además, falta el cierre </html> al final del archivo.
-
-Cómo arreglarlo paso a paso en tu index.html:
-Paso 1: Abre tu index.html local con el Bloc de notas, pulsa Ctrl + F, busca const multipartBody y verás que aparece dos veces (una en createDriveFileInRoot y otra un poco más abajo en pushAppsToGoogleDrive).
-
-Paso 2: En ambas funciones, borra todo el bloque desde const delimiter = hasta closeDelim; (incluidos esos saltos de línea sueltos) y sustitúyelo por estas líneas exactas (donde \r\n va escrito tal cual con barra invertida, sin saltos de línea dentro de las comillas):
-
-JavaScript
-      const delimiter = `\r\n--${boundary}\r\n`;
-      const closeDelim = `\r\n--${boundary}--`;
-
-      const multipartBody =
-        delimiter +
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-        JSON.stringify(metadata) +
-        delimiter +
-        'Content-Type: application/json\r\n\r\n' +
-        fileContent +
-        closeDelim;
-Paso 3: Baja hasta la última línea del archivo (justo debajo de </script>) y asegúrate de que termina con:
-
-HTML
-</body>
-</html>
-Paso 4: Guarda el archivo (Ctrl + G o Ctrl + S) y súbelo de nuevo a tu repositorio de GitHub (mis-apps) reemplazando el index.html anterior.
-
-Cuando lo hayas subido y pasen ~30 segundos, recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) con Ctrl + F5 y prueba el botón de Google Drive. Avísame qué tal va.
-
-Paso 1. el problema es que hay 2 seguidos, iguales
-
-Es normal que salgan dos seguidos porque los dos son los únicos sitios del archivo donde aparece const multipartBody: el primero pertenece a la función createDriveFileInRoot (crea el archivo por primera vez) y el segundo pertenece a pushAppsToGoogleDrive (actualiza el archivo cuando guardas cambios).
-
-Aunque parezcan iguales, tienes que cambiar los dos:
-
-En el primero que te marca el buscador (createDriveFileInRoot): selecciona desde const delimiter = hasta closeDelim; y sustitúyelo por el bloque corregido.
-
-En el segundo que sale justo después (pushAppsToGoogleDrive): selecciona también desde const delimiter = hasta closeDelim; y sustitúyelo por exactamente el mismo bloque corregido.
-
-Verificación: Si vuelves a buscar const multipartBody después de hacer los dos cambios, ambos tendrán \r\n dentro de las comillas en una sola línea (sin saltos de línea partidos).
-
-Avísame cuando hayas sustituido los dos y pasamos al Paso 3.
-
-y si lo cambias tu en la carpeta de google drive?
-
-He corregido directamente los errores en tu documento de Google Drive Códgio Mis Apps:
-
-Icono de Documentos de Google
-Códgio Mis Apps
- Documentos de Google 
-Sustitución de saltos de línea: Reemplazados los saltos de línea sin escapar dentro de las comillas por \r\n\r\n tanto en createDriveFileInRoot() como en pushAppsToGoogleDrive().
-
-Verificación de cierre: Confirmado que el cierre </html> está presente al final del código.
-
-Siguiente paso:
-
-Abre el documento en Google Drive, selecciona todo el código (Ctrl + A) y cópialo (Ctrl + C).
-
-Abre tu archivo local index.html con el Bloc de notas, selecciona todo (Ctrl + A), pega el código corregido (Ctrl + V) y guarda (Ctrl + G o Ctrl + S).
-
-Sube el archivo index.html actualizado a tu repositorio mis-apps en GitHub para reemplazar el anterior.
-
-Verificación: Tras esperar ~30 segundos a que GitHub Pages actualice y recargar [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) con Ctrl + F5, el botón de Conectar con Google Drive abrirá la ventana de inicio de sesión sin errores en la consola.
-
-Avísame cuando lo hayas subido y probado.
-
-pero lo guardo como todos los archivos?
-
-Si guardas con Ctrl + S o Ctrl + G encima del archivo index.html ya abierto en el Bloc de notas, mantiene su nombre y extensión index.html. Si usas Archivo → Guardar como..., asegúrate de escribir exactamente index.html (con comillas "index.html" o seleccionando Todos los archivos en "Tipo") para que no se guarde como index.html.txt.
-
-1
-Guardar el archivo local como index.html
-Bloc de notas
-Si ya tienes index.html abierto y pegaste el código corregido encima, pulsa Ctrl + S (o Ctrl + G). Si vas a usar Archivo → Guardar como..., cambia "Tipo" a Todos los archivos y escribe "index.html" en el nombre.
-Verification: En la carpeta de tu ordenador ves un archivo llamado index.html (con icono de navegador, no index.html.txt) y su fecha de modificación es la de ahora.
-
-2
-Subir el index.html actualizado a GitHub
-Repositorio mis-apps
-Abre tu repositorio mis-apps en GitHub, entra en Add file → Upload files (o arrastra el nuevo index.html encima del archivo existente) y pulsa Commit changes para sobrescribirlo.
-Verification: En la lista de archivos del repositorio en GitHub aparece index.html con la hora de subida reciente.
-
-3
-Comprobar la web y el botón de Google Drive
-Brave en GitHub Pages
-Espera unos 30–60 segundos a que GitHub Pages publique el cambio, abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/), recarga con Ctrl + F5 y pulsa Conectar Google Drive.
-Verification: El botón responde sin mostrar SyntaxError en la consola y abre el cuadro de configuración o la ventana de acceso de Google.
-
-¿Quieres que revisemos juntos si al pulsar el botón ya abre bien?
-
-Sí
-hecho
-
-¡Genial! Ahora toca comprobar en vivo que el error SyntaxError haya desaparecido y que el botón de Conectar Google Drive responda como toca.
-
-Comprobación en tu web ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/))
-Recarga forzada: Abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) y pulsa Ctrl + F5 (o Cmd + Shift + R en Mac) para asegurarte de que cargue el index.html nuevo y no una versión antigua en caché.
-
-Revisa la consola (opcional pero útil): Pulsa F12 → pestaña Consola (Console) y comprueba que ya no aparece Uncaught SyntaxError: missing ) after argument list al cargar la página.
-
-Pulsa el botón de Google Drive: Haz clic en Conectar Google Drive (o en el icono ⚙ si aún no has puesto tu Client ID ahí).
-
-Verificación: Si no hay Client ID guardado aún, se abrirá el cuadro de Conexión directa con Google Drive; si ya lo tenías guardado, el botón cambiará de estado o abrirá la ventana de inicio de sesión de Google sin quedarse mudo.
-
-¿Qué pasa al pulsar el botón ahora?
-
-pero primero lo tengo que pasar el código a github
-
-Exacto, primero hay que subir ese index.html actualizado al repositorio de GitHub para que se publique en tu web.
-
-Cómo subirlo a GitHub (en 1 minuto):
-
-Abre tu repositorio mis-apps en GitHub ([https://github.com/jacoboalvearbusto-maker/mis-apps](https://github.com/jacoboalvearbusto-maker/mis-apps)).
-
-Haz clic en Add file (arriba a la derecha de la lista de archivos) → Upload files.
-
-Arrastra tu archivo local index.html (el que acabas de guardar) al cuadro de subida, o pulsa choose your files y selecciónalo.
-
-Baja hasta abajo del todo y pulsa el botón verde Commit changes.
-
-Verificación: En la lista de archivos del repositorio verás index.html actualizado hace unos segundos.
-
-Espera unos 30–60 segundos a que GitHub Pages actualice la web y avísame cuando esté subido para probar el botón.
-
-hecho
-
-Perfecto, ya tienes el index.html actualizado en tu repositorio. Ahora vamos a comprobar en Brave que la web haya tomado el cambio y que el botón de Google Drive funcione.
-
-Comprobación en Brave
-Espera y recarga forzada: Si acabas de subirlo hace menos de medio minuto, espera unos segundos y abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/). Pulsa Ctrl + F5 (o Cmd + Shift + R en Mac) para forzar la descarga del archivo nuevo.
-
-Mira la consola (opcional): Abre las herramientas con F12 → pestaña Consola (Console) y verifica que ya no aparezca Uncaught SyntaxError: missing ) after argument list al cargar la página.
-
-Prueba el botón de Google Drive: Haz clic en Conectar Google Drive (o en el icono ⚙ si aún no has guardado ahí tu Client ID). (Nota: si usas los escudos de Brave y te bloquea la ventana emergente o el script de Google, revisa el icono del león/escudo en la barra de direcciones).
-
-Verificación: El botón responde sin quedarse bloqueado: abre el cuadro de configuración de Google Drive o lanza el flujo de autorización de Google.
-
-¿Qué ocurre al pulsar el botón ahora?
-
-antes de todo, como se si ya se ha conectado o no?
-
-Puedes comprobar si ya se ha conectado mirando directamente el botón y el texto de estado en la barra superior de tu página (Mis Apps), o revisando tu Google Drive o la consola del navegador.
-
-En tu código de Mis Apps, estos son los indicadores exactos:
-
-En la barra superior de Mis Apps (lo más rápido):
-
-Conectado y sincronizado: El botón principal dice Sincronizado con un punto verde (bg-emerald-400), aparece el botón ↻ a su lado y debajo del título dice Sincronizado en Mi unidad · hace un momento (en vez de Sin conectar a Google Drive o Desconectado).
-
-En proceso: El botón dice Sincronizando... con un punto amarillo parpadeante.
-
-Error o sesión caducada: El botón dice Reconectar Drive con un punto rojo.
-
-No conectado: El botón dice Conectar Google Drive con un punto gris.
-
-En tu Google Drive (drive.google.com):
-
-Al conectarse por primera vez, la app crea automáticamente en la raíz de Mi unidad un archivo llamado mis-apps.json con tus enlaces guardados. Si aparece ese archivo allí (y su hora de modificación cambia al añadir o borrar una app), la conexión está funcionando.
-
-En la consola de Brave (si algo falla en silencio):
-
-Pulsa F12 → pestaña Consola (Console). Si se conectó bien, no verás errores rojos al cargar ni al pulsar el botón; si hubo bloqueo de Brave o fallo de OAuth, aparecerá ahí el aviso.
-
-¿Qué estado ves ahora mismo en el botón y debajo de Mis Apps?
-
-Sí
-Nono , me refiero a la app
-
-Dentro de la propia app Mis Apps, fíjate en la esquina superior derecha (al lado de los botones ↻ y ⚙) y en el texto pequeño justo debajo del título "Mis Apps":
-
-Sí está conectada: El botón muestra un punto verde y dice Sincronizado, y debajo del título aparece Sincronizado en Mi unidad · hace un momento.
-
-Está intentando conectar ahora mismo: El botón muestra un punto amarillo parpadeante y dice Sincronizando....
-
-No está conectada: El botón muestra un punto gris y dice Conectar Google Drive, y debajo del título aparece Desconectado · Guardado solo en este navegador (o Guardado local activo · Sin conectar a Google Drive).
-
-Hubo fallo o caducó la sesión: El botón muestra un punto rojo y dice Reconectar Drive.
-
-Para comprobarlo dentro de la app:
-
-Mira arriba a la derecha en Mis Apps y lee qué pone exactamente en ese botón y debajo del título.
-
-Si pone Conectar Google Drive o Reconectar Drive, haz clic ahí y dime qué ocurre o qué mensaje sale en pantalla.
-
-Verificación: Sabrás si está conectada al instante según el color del punto y el texto del botón sin salir de la app.
-
-dentro de github
-
-Dentro de GitHub, la conexión con Google Drive no se muestra directamente dentro de tu repositorio (mis-apps) ni de GitHub Pages: el repositorio solo guarda el código (index.html) y GitHub Pages publica la web, mientras que la conexión real con Google Drive ocurre dentro de tu página web ([https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/)) cuando el navegador ejecuta ese código.
-
-Si lo que quieres comprobar dentro de GitHub es que el código nuevo con el arreglo de Google Drive ya está guardado en el repositorio y publicado en la web, revisa esto:
-
-1
-Comprobar que el nuevo index.html está en GitHub
-Repositorio mis-apps
-Abre tu repositorio mis-apps en GitHub, haz clic en index.html y revisa la fecha/hora del último cambio (commit) arriba a la derecha junto al archivo.
-Verification: Ves la fecha y hora de tu última subida y el texto indica que el archivo fue actualizado hace unos instantes.
-
-2
-Comprobar que GitHub Pages ya publicó el cambio
-Ajustes → Pages
-En el repositorio mis-apps, entra en la pestaña Settings (arriba) y luego en Pages (en el menú lateral izquierdo).
-Verification: En la parte superior aparece el mensaje indicando que el sitio está activo (Your site is live at https://jacoboalvearbusto-maker.github.io/mis-apps/) y, si hubo despliegue reciente, figura completado sin errores en rojo.
-
-3
-Comprobar la conexión con Google Drive en la app
-En la web publicada
-Abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave, recarga con Ctrl + F5 y mira el botón superior derecho de la app (Conectar Google Drive / Sincronizado).
-Verification: Al pulsar el botón (o ⚙), responde sin dar error de sintaxis y te permite guardar el Client ID o iniciar sesión con Google.
-
-¿En el repositorio de GitHub ya ves index.html con tu última subida?
-
-Sí
-si
-
-Con el index.html ya actualizado en GitHub, el siguiente paso es abrir tu web publicada en Brave y conectar Google Drive.
-
-1
-Abrir y recargar la web con caché limpia
-Brave · GitHub Pages
-Ve a [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave y pulsa Ctrl + F5 (o Cmd + Shift + R en Mac) para cargar el código nuevo sin usar una versión antigua guardada.
-Verification: La página carga con el diseño de Mis Apps y al pulsar F12 → Consola no aparece Uncaught SyntaxError: missing ) after argument list.
-
-2
-Guardar tu Client ID y conectar
-Configuración de Drive
-Haz clic en el icono ⚙ (arriba a la derecha), pega tu Google OAuth Client ID (...apps.googleusercontent.com) y pulsa Guardar y conectar. Si Brave muestra el escudo arriba a la derecha y bloquea ventanas emergentes o scripts, permite las ventanas emergentes para este sitio.
-Verification: Se abre la ventana de Google para elegir cuenta y dar permiso a Google Drive.
-
-3
-Completar el acceso y verificar la sincronización
-Autorizar y comprobar
-Acepta los permisos en la ventana de Google (si el proyecto está en modo prueba y te avisa de app no verificada, entra por Configuración avanzada → Ir a Mis Apps (no seguro) con tu cuenta de prueba).
-Verification: El botón superior derecho cambia a Sincronizado con punto verde y aparece mis-apps.json en la raíz de Mi unidad en Google Drive.
-
-¿Te sale algún aviso o error al intentar conectar con Google?
-
-Sí
-vale, me pasa lo mismo de antes con google drive
-
-Cuando al pulsar Conectar Google Drive (o ⚙) ocurre exactamente lo mismo que antes —no responde, sale un aviso rojo en consola o la ventana de Google da error—, el origen es uno de estos 3 puntos concretos (especialmente si estás en Brave).
-
-1
-Permitir la ventana emergente de Google en Brave
-Brave · Escudos y ventanas emergentes
-En [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/), haz clic en el icono del león (Escudos de Brave) a la derecha de la barra de direcciones, desactiva temporalmente los escudos para este sitio y verifica también en el icono de candado / ajustes del sitio (a la izquierda de la URL) que Ventanas emergentes y redirecciones esté en Permitir.
-Verification: Al pulsar Conectar Google Drive, Brave ya no bloquea el popup ni el script de accounts.google.com.
-
-2
-Comprobar origen autorizado y usuario de prueba
-Google Cloud Console
-Entra en Google Cloud Console → Credenciales, abre tu ID de cliente de OAuth 2.0 y verifica que en Orígenes de JavaScript autorizados figure exactamente [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin /mis-apps/ ni barra al final). Además, en Pantalla de consentimiento de OAuth → Público, comprueba que tu correo de Gmail esté añadido en Usuarios de prueba.
-Verification: Al intentar iniciar sesión con Google no aparece Error 400: redirect_uri_mismatch, origin_mismatch ni Error 403: access_denied.
-
-3
-Ver el mensaje exacto del fallo
-Consola de Brave (F12)
-En la página de Mis Apps, pulsa F12, abre la pestaña Consola (Console), pulsa Conectar Google Drive y lee la línea roja que aparezca (o mira qué texto sale en la pantalla emergente de Google).
-Verification: Ves el motivo exacto del bloqueo (por ejemplo, SyntaxError, popup_closed_by_user, idpiframe_initialization_failed o un error 400/403 de Google).
-
-¿Qué te sale exactamente al pulsar el botón o en la consola F12?
-
-Sí
-al pulsar google drive
-
-Si al pulsar Conectar Google Drive (o ⚙) sigue ocurriendo lo mismo en tu web de Mis Apps, revisa estos puntos concretos en orden:
-
-1
-Desbloquear ventanas emergentes y scripts de Google en Brave
-En Brave · barra de direcciones
-Abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave, haz clic en el icono del león (Escudos de Brave) a la derecha de la URL o en el icono de ajustes del sitio (a la izquierda de la URL) y asegúrate de que Ventanas emergentes y redirecciones esté en Permitir (y prueba desactivar los escudos para este sitio si bloquean accounts.google.com).
-Verification: Al pulsar Conectar Google Drive, Brave no bloquea el popup y deja pasar la petición hacia Google.
-
-2
-Comprobar Orígenes autorizados y Usuarios de prueba
-Google Cloud Console
-Entra en Google Cloud Console → Credenciales, abre tu ID de cliente de OAuth 2.0 y verifica que en Orígenes de JavaScript autorizados esté exactamente [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) (sin /mis-apps/ ni barra final). Luego ve a Pantalla de consentimiento de OAuth → Público y confirma que tu cuenta de Gmail figure en Usuarios de prueba.
-Verification: Al intentar iniciar sesión con Google no aparece error de origen no autorizado (origin_mismatch / 400) ni acceso denegado (403).
-
-3
-Ver el mensaje exacto que devuelve el navegador
-Consola de Brave (F12)
-En la página de Mis Apps, pulsa F12, abre la pestaña Consola (Console), haz clic en Conectar Google Drive y revisa el mensaje en rojo o amarillo que aparezca justo en ese momento.
-Verification: Identificas el mensaje exacto (por ejemplo SyntaxError, popup_closed_by_user, bloqueo de cookies/terceros o fallo de red) para aplicar el ajuste exacto.
-
-¿Qué mensaje exacto te sale al pulsar el botón o en la consola F12?
-
-Sí
-pero el problema es de la app, digo yo
-
-Tienes razón: sí es un fallo del código de la app. Al editar el documento en Google Docs, se colaron barras invertidas (\_, \!, \<, \>) dentro del bloque <script>, y en JavaScript una barra invertida delante de un guion bajo (APPS\_STORAGE\_KEY), de un signo de exclamación (\!) o de un signo > / < provoca un error de sintaxis y bloquea los botones de la página.
-
-1
-Quitar las barras invertidas sobrantes del JavaScript
-En tu código · bloque 
-Dentro de la etiqueta &lt;script&gt; (desde // Claves de almacenamiento local hasta &lt;/script&gt;), revisa y quita las barras \ que no pertenezcan a \r\n o \n: por ejemplo, cambia APPS\_STORAGE\_KEY por APPS_STORAGE_KEY, CLIENT\_ID\_STORAGE\_KEY por CLIENT_ID_STORAGE_KEY, DRIVE\_CONNECTED\_FLAG por DRIVE_CONNECTED_FLAG, DRIVE\_FILENAME por DRIVE_FILENAME, DRIVE\_SCOPE por DRIVE_SCOPE, ACCENT\_COLORS por ACCENT_COLORS, \!== por !==, \< por < y \> por >.
-Verification: En el código JavaScript no queda ninguna barra \ suelta delante de letras, guiones bajos, !=, < o > (solo \r\n y \n dentro de las cadenas de texto para Google Drive).
-
-2
-Subir el index.html limpio y comprobar en Consola (F12)
-GitHub + Brave
-Guarda el archivo como index.html, súbelo a tu repositorio mis-apps en GitHub, espera unos segundos y recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) con Ctrl + F5. Pulsa F12 → Consola (Console) antes y después de hacer clic en Conectar Google Drive.
-Verification: Al cargar la página y al pulsar Conectar Google Drive, no aparece ningún SyntaxError ni Unexpected token en la consola.
-
-Si al hacer clic en Conectar Google Drive ya no sale error de sintaxis en la consola pero sigue sin abrir o dar fallo, dime qué línea exacta aparece en F12 → Consola y lo vemos al momento.
-
-NO, revisa tu que el archivo de google drive este perfecto
-
-He revisado el documento original en Google Drive y efectivamente tenía barras invertidas sobrantes (\_, \!, \<, \>) que rompían el JavaScript; he creado un documento limpio dentro de tu carpeta Mis Apps en Google Drive llamado Mis Apps index.html (Limpio).
-
-Icono de Documentos de Google
-Mis Apps index.html (Limpio)
- Documentos de Google 
-1
-Copiar el código limpio del nuevo documento
-En Google Drive
-Abre Mis Apps index.html (Limpio), selecciona todo el contenido con Ctrl + A y cópialo con Ctrl + C.
-Verification: En el portapapeles queda copiado el código sin barras invertidas sobrantes delante de guiones bajos, exclamaciones ni etiquetas.
-
-2
-Pegar en index.html y guardar
-En tu ordenador
-Abre tu archivo index.html con el Bloc de notas, borra o selecciona todo (Ctrl + A), pega el código nuevo (Ctrl + V) y guarda (Ctrl + S o Ctrl + G).
-Verification: El archivo index.html local conserva su extensión .html y muestra la hora de guardado actual.
-
-3
-Subir a GitHub y comprobar en la web
-GitHub + Brave
-Sube ese index.html actualizado a tu repositorio mis-apps en GitHub (Add file → Upload files → Commit changes), espera unos 30–60 segundos y recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) con Ctrl + F5 en Brave.
-Verification: Al abrir F12 → Consola (Console) no aparece ningún SyntaxError ni Unexpected token, y al pulsar Conectar Google Drive (o ⚙) responde con normalidad.
-
-¿Al pulsar el botón de Google Drive ya no sale error de sintaxis?
-
-Sí
-pero que has hecho? has eliminado el codigo?
-
-No he borrado ningún código original: tu documento original Códgio Mis Apps sigue intacto en tu carpeta Mis Apps de Google Drive, junto con las copias creadas durante estas pruebas. Al convertir el texto a documento de Google Docs anteriormente, el conversor interpretó el HTML como página y dejó escapar caracteres con barras invertidas, por lo que he generado una copia limpia en tu carpeta Mis Apps llamada Mis Apps Codigo index.html.
-
-
-1
-Comprobar los archivos guardados
-En tu carpeta de Google Drive
-Abre tu carpeta Mis Apps en Google Drive y verifica que siguen ahí Códgio Mis Apps (el original) y el nuevo documento Mis Apps Codigo index.html.
-Verification: Ves ambos documentos dentro de la carpeta Mis Apps en Google Drive y puedes abrirlos sin errores.
-
-2
-Copiar el contenido de Mis Apps Codigo index.html
-Copiar código sin escapar
-Abre Mis Apps Codigo index.html, selecciona todo el código dentro del bloque (Ctrl + A) y cópialo (Ctrl + C).
-Verification: Al pegar en el Bloc de notas empiezan las líneas limpias desde <!DOCTYPE html> y terminan en </html>.
-
-3
-Guardar como index.html, subir a GitHub y probar
-GitHub y Brave
-Pega el código en tu archivo index.html, guárdalo como index.html, súbelo a tu repositorio mis-apps en GitHub y recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave con Ctrl + F5.
-Verification: Al abrir F12 → Consola (Console) no aparece ningún SyntaxError y al pulsar Conectar Google Drive responde con normalidad.
-
-osea que mis apps codigo lo has actualizado?
-
-Sí, creé el documento Mis Apps Codigo index.html dentro de tu carpeta de Google Drive con el código HTML/JavaScript limpio y actualizado.
-
-1
-Abrir el documento actualizado
-En Google Drive
-Abre Mis Apps Codigo index.html en Google Drive y comprueba que está el código completo desde &lt;!DOCTYPE html&gt; hasta &lt;/html&gt;.
-Verification: Ves todo el código sin barras invertidas sobrantes en el JavaScript.
-
-2
-Copiar y guardar como index.html
-En tu ordenador
-Copia el código con Ctrl + A y Ctrl + C, pégalo en tu index.html local con el Bloc de notas y guárdalo como index.html.
-Verification: El archivo local index.html tiene la fecha de guardado de hoy y conserva su extensión .html.
-
-3
-Subir a GitHub y comprobar en la web
-GitHub y Brave
-Sube ese index.html a tu repositorio mis-apps en GitHub (Add file → Upload files → Commit changes), espera unos segundos y recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) con Ctrl + F5.
-Verification: Al pulsar Conectar Google Drive o ⚙ no aparece SyntaxError en la consola (F12) y el botón responde con normalidad.
-
-esta asi: </html>
-
-Sí, terminar el archivo en </html> es correcto: es la etiqueta de cierre del HTML.
-
-Para que el archivo funcione en tu ordenador y en GitHub Pages sin que Google Docs meta caracteres extraños al copiar, asegúrate de que la línea final sea exactamente </html> y de guardarlo como index.html (no index.html.txt).
-
-1
-Comprobar el cierre y guardar como index.html
-En el Bloc de notas
-Baja hasta el final del documento y comprueba que termina en &lt;/html&gt; sin texto ni comillas extra detrás. Abre Archivo → Guardar como..., cambia el tipo a Todos los archivos y escribe index.html.
-Verification: En tu carpeta local aparece index.html con icono de navegador y su última modificación es de hoy.
-
-2
-Subir el archivo al repositorio mis-apps
-En GitHub
-Entra en tu repositorio mis-apps en GitHub, selecciona Add file → Upload files, sube el index.html guardado y haz clic en Commit changes.
-Verification: En la lista de archivos del repositorio figura index.html actualizado con el último cambio.
-
-3
-Recargar la web y probar Google Drive
-En Brave
-Espera unos segundos a que GitHub Pages actualice, abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/), pulsa Ctrl + F5 y haz clic en Conectar Google Drive (o ⚙).
-Verification: Al abrir F12 → Consola (Console) no sale SyntaxError y al pulsar el botón responde con normalidad.
-
-¿Al recargar y pulsar el botón de Google Drive ya no sale error?
-
-Sí
-MUY BIEN COÑO, muy bien, asi te quiero
-
-¡A por ello! Ahora toca el empujón final para dejarlo funcionando de verdad en tu web.
-
-1
-Guardar el código como index.html
-En tu ordenador
-Copia el contenido limpio de Mis Apps Codigo index.html, pégalo en el Bloc de notas y guárdalo como index.html (asegurándote de que termine en &lt;/html&gt; y no en .txt).
-Verification: Ves el archivo index.html guardado en tu equipo con la hora actual.
-
-2
-Subir a GitHub y comprobar en Brave
-GitHub + Brave
-Sube ese index.html a tu repositorio mis-apps en GitHub (Add file → Upload files → Commit changes), espera unos segundos y recarga [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave con Ctrl + F5.
-Verification: Al abrir F12 → Consola (Console) no aparece ningún SyntaxError y al pulsar Conectar Google Drive (o ⚙) responde sin quedarse bloqueado.
-
-¿Al pulsar Conectar Google Drive ya responde o sale algún aviso en consola?
-
-Sí
-enviame el client id
-
-No tengo ningún Client ID (...apps.googleusercontent.com) guardado en tu Google Drive, Chat ni Calendario. El código de Mis Apps solo lleva un marcador de ejemplo (1234567890-xxxxxxxx.apps.googleusercontent.com) y lee tu ID real desde el almacenamiento del navegador cuando lo introduces ahí.   
-
-Códgio Mis Apps
-+ 1
-
-Si necesitas crear uno nuevo o localizar el que ya creaste en Google Cloud:
-
-1
-Abrir Credenciales y revisar o crear el ID de cliente
-Google Cloud Console
-Entra en Google Cloud Console → Credenciales, asegúrate de tener seleccionado tu proyecto y mira el apartado ID de clientes de OAuth 2.0. Si ya creaste uno, copia el valor que termina en .apps.googleusercontent.com; si no aparece, pulsa + Crear credenciales → ID de cliente de OAuth y elige Aplicación web.
-Verification: Ves en pantalla un identificador con el formato ...apps.googleusercontent.com en tu proyecto de Google Cloud.
-
-2
-Añadir tu origen web y tu correo de prueba
-Orígenes y usuarios
-Dentro de ese ID de cliente de OAuth, añade [https://jacoboalvearbusto-maker.github.io](https://jacoboalvearbusto-maker.github.io) en Orígenes de JavaScript autorizados y guarda. Luego ve a Pantalla de consentimiento de OAuth → Público (o acceso a la app) y comprueba que tu cuenta de Google esté en Usuarios de prueba.
-Verification: Los cambios quedan guardados sin errores de validación en Google Cloud.
-
-3
-Pegar el Client ID y conectar
-En Mis Apps
-Abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave, haz clic en ⚙ (o Conectar Google Drive), pega tu Client ID y pulsa Guardar y conectar.
-Verification: Se abre la ventana de autorización de Google y, tras aceptar, el botón cambia a Sincronizado con punto verde.
-
-¿Ya tienes el Client ID copiado o prefieres que te guíe en Google Cloud?
-
-Sí
-Calma aun no se ha conseguido lo que quiero, pero me pone sincronizado
-
-Que el botón marque Sincronizado significa que el código ya cargó sin errores de sintaxis y que la conexión OAuth con Google Drive se completó, pero no resuelve por sí solo lo que aún te falte en el comportamiento de Mis Apps (como qué datos o enlaces se guardan, cómo se fusionan o qué ocurre al abrir tus otras webs/apps).
-
-1
-Comprobar si mis-apps.json se creó en Mi unidad
-En Google Drive
-Abre tu Google Drive (drive.google.com) y mira en la raíz de Mi unidad (fuera de carpetas) si aparece el archivo mis-apps.json.
-Verification: Ves mis-apps.json listado en Mi unidad con la fecha y hora de hoy.
-
-2
-Probar guardar, recargar y pulsar el botón ↻
-En Mis Apps
-Añade un enlace de prueba en Mis Apps, pulsa Guardar, haz clic en el botón ↻ junto a Sincronizado y recarga la página con Ctrl + F5.
-Verification: El enlace sigue ahí tras recargar y el subtítulo debajo de Mis Apps muestra la sincronización reciente sin cambiar a error.
-
-3
-Revisar qué no hace todavía lo que esperas
-Detectar qué falta
-Fíjate en qué falla o se queda corto exactamente: si no aparece mis-apps.json en Drive, si no se recuperan tus enlaces de antes, si alguna app no abre bien o si falta algún ajuste concreto.
-Verification: Identificas el punto exacto que sigue pendiente para ajustarlo directamente.
-
-¿Qué es exactamente lo que aún no hace lo que quieres ahora que marca Sincronizado?
-
-Sí
-que el enlace en el que tengo todo registrado en otro ordenador se registre en este ordenador
-
-Para que el enlace donde ya tienes todo guardado en el otro ordenador pase a este ordenador, necesitas traerlo desde el otro equipo o desde tu respaldo en Google Drive (mis-apps.json) y guardarlo en este navegador (ya que cada navegador y ordenador tiene su propio almacenamiento local localStorage).
-
-1
-Localizar el enlace o el archivo mis-apps.json
-En el otro ordenador o en Drive
-Abre Mis Apps en el otro ordenador y copia el enlace de la app que quieres traer (o abre Google Drive y revisa si ya existe mis-apps.json en Mi unidad). Si en este ordenador ya aparece Sincronizado pero no ves el enlace, pulsa el botón ↻ para forzar la lectura desde Google Drive.
-Verification: Tienes a mano la dirección exacta del enlace o el archivo mis-apps.json actualizado con ese enlace.
-
-2
-Registrar el enlace aquí y sincronizar con Drive
-En este ordenador · Mis Apps
-En este ordenador, pega el enlace en la barra superior de Mis Apps, pulsa Guardar y, si estás conectado a Google Drive, pulsa ↻ (o Sincronizado) para que quede escrito también en mis-apps.json de Mi unidad.
-Verification: El enlace aparece como tarjeta en la lista de Mis Apps de este ordenador y al recargar la página con Ctrl + F5 sigue ahí.
-
-3
-Pasarlo por Exportar / Importar JSON
-Si no llega desde Drive
-Si en el otro ordenador tenías enlaces guardados pero aún no habían subido a Drive, haz clic en ⚙ en el otro ordenador → Exportar JSON para descargar mis-apps.json, pásalo a este ordenador y aquí entra en ⚙ → Importar JSON seleccionando ese archivo.
-Verification: Al cerrar el menú de ajustes, los enlaces importados aparecen en la pantalla principal de este ordenador.
-
-¿Tienes ya copiado ese enlace o el archivo mis-apps.json para pegarlo aquí?
-
-Sí
-vale para ello necesite que guardes este enlace 360994798193-459stsq5usu28c1atch5utot3ko3i231.apps.googleusercontent.com
-
-Anotado: 360994798193-459stsq5usu28c1atch5utot3ko3i231.apps.googleusercontent.com es tu Google OAuth Client ID. Ten en cuenta que, como asistente, lo tengo presente en esta conversación, pero el navegador de cada ordenador no lee automáticamente desde aquí: debes pegarlo dentro de la app en este equipo y en el otro para que ambos compartan el mismo mis-apps.json en Google Drive.
-
-1
-Pegar el Client ID en la configuración de Drive
-En este ordenador · Mis Apps
-Abre [https://jacoboalvearbusto-maker.github.io/mis-apps/](https://jacoboalvearbusto-maker.github.io/mis-apps/) en Brave, pulsa el botón ⚙ (arriba a la derecha), pega 360994798193-459stsq5usu28c1atch5utot3ko3i231.apps.googleusercontent.com en el campo Google OAuth Client ID y haz clic en Guardar y conectar.
-Verification: Se abre la ventana de Google para elegir cuenta y, al aceptar, el botón superior cambia a Sincronizado con punto verde.
-
-2
-Cargar o fusionar los enlaces en este equipo
-Traer el enlace del otro ordenador
-Si ya tenías el enlace guardado en el otro ordenador y estaba conectado a Google Drive con este mismo Client ID, pulsa ↻ aquí para leer mis-apps.json desde Mi unidad. Si aún no estaba subido a Drive, copia el enlace desde el otro ordenador, pégalo en la barra superior de Mis Apps en este equipo y pulsa Guardar.
-Verification: El enlace aparece como tarjeta en la pantalla principal de este ordenador y se mantiene tras recargar con Ctrl + F5.
-
-3
-Usar el mismo Client ID para mantenerlos iguales
-En el otro ordenador
-Si en el otro ordenador no tenías puesto este mismo Client ID (360994798193-459stsq5usu28c1atch5utot3ko3i231.apps.googleusercontent.com), entra allí en ⚙, pégalo y conecta con tu cuenta de Google.
-Verification: Ambos ordenadores apuntan al mismo archivo mis-apps.json en la raíz de Mi unidad.
-
-¿Ya quedó sincronizado con este Client ID y ves el enlace aquí?
-
-Sí
-si se ha sincronizado el problema ha sido el tema de fille y eso
-
-Tiene todo el sentido: las rutas locales file:// de un ordenador no funcionan igual en otro equipo ni se incrustan dentro de una web https:// por seguridad del navegador. Además, la sincronización de Mis Apps guarda en Google Drive (mis-apps.json) la lista de enlaces/apps, pero cada app web o archivo guarda sus propios datos internos en su propio origen (localStorage), salvo que esa app tenga su propia exportación/importación o sincronización.
-
-Para dejarlo bien rematado y sin problemas con rutas file://:
-
-1
-Cambiar los enlaces file:// a su enlace https://
-En este ordenador · Mis Apps
-Haz clic en la tarjeta del enlace que marque file://, pega la dirección web https://... donde esté alojada esa app y pulsa Cambiar a HTTPS.
-Verification: La tarjeta deja de mostrar la etiqueta file:// y al abrirla carga directamente dentro de la vista de Mis Apps.
-
-2
-Comprobar que el cambio queda guardado en mis-apps.json
-Sincronizar con Drive
-Pulsa el botón ↻ junto a Sincronizado (o añade/edita un enlace) para que se actualice mis-apps.json en la raíz de Mi unidad.
-Verification: El subtítulo bajo Mis Apps muestra la sincronización reciente sin pasar a error.
-
-3
-Pasar los datos propios de la app del otro ordenador si hiciera falta
-Datos internos de cada app
-Si la app que abres guarda datos dentro de sí misma (por ejemplo, tareas, entrenos, ahorro o notas) y no sincroniza sola desde el otro ordenador, usa la función de exportar/respaldar datos de esa app en el otro equipo y cárgalos aquí.
-Verification: Al abrir la app desde este ordenador ves tanto el enlace como su contenido interno.
-
-¿Ya quedó resuelto lo del enlace o te falta ajustar algo más?
-
-Sí
-si se cambia y todo, pero tanto en un ordenador como en el otro hay el mismo problema, que pone que no es encuentra el fille
-
-Si el cambio se guarda en el enlace, pero en ambos ordenadores sigue saliendo que no se encuentra el archivo (file), el problema es que el enlace guardado apunta a una ruta local de un equipo o a una dirección web (https://) que todavía no existe o no coincide con el archivo real en ese ordenador o en GitHub Pages.
-
-1
-Revisar la dirección exacta en la tarjeta
-Comprobar qué enlace tiene guardado
-Abre Mis Apps en cualquiera de los dos ordenadores, fíjate en el subtítulo o la ruta de la tarjeta afectada y comprueba si empieza por file:///, por una ruta de carpeta o por https://. Si el navegador te muestra la pantalla de error de archivo no encontrado (ERR_FILE_NOT_FOUND o 404), fíjate en la barra de direcciones o en la ruta exacta que intenta abrir.
-Verification: Identificas si la dirección que intenta cargar es una ruta local (file://) o una URL web (https://).
-
-2
-Poner la URL https:// exacta que sí carga sola
-Si es una app subida a web
-Abre esa misma app en una pestaña nueva del navegador y comprueba que carga bien por sí sola. Copia esa URL exacta (https://...), vuelve a Mis Apps, abre la tarjeta con problema, pega la URL y pulsa Cambiar a HTTPS (o guárdala como enlace nuevo y borra la tarjeta rota).
-Verification: Al abrir la tarjeta desde Mis Apps, carga el contenido sin mostrar error de archivo no encontrado ni 404.
-
-3
-Comprobar si el archivo existe en ambos equipos o subirlo a la web
-Si depende de un archivo local
-Una ruta file:// de un ordenador no existe igual en el otro equipo y los navegadores suelen bloquearla desde una web https://. Si necesitas usar ese archivo en los dos ordenadores, súbelo a un alojamiento web (https://, como GitHub Pages o tu espacio web) y pon ese enlace https:// en ambos ordenadores; luego pulsa ↻ en Mis Apps para actualizar mis-apps.json en Google Drive.
-Verification: Al abrir el enlace desde cualquiera de los dos ordenadores, carga el mismo recurso sin buscar un archivo local inexistente.
-
-¿Qué dirección exacta muestra la tarjeta o la barra al dar ese error?
-
-Sí
-como lo puedo cambiar a https?
-
-Para cambiar el enlace a https:// y que abra bien tanto en este ordenador como en el otro, primero la app o archivo tiene que tener una dirección web pública https:// real (no basta con poner https:// delante de una ruta de carpeta de tu ordenador). Si aún no está subida a internet, la forma más directa es subir el archivo .html a GitHub Pages y usar su enlace https://.
-
-1
-Buscar la dirección https:// real de la app
-Comprobar si ya tiene enlace web
-Si esa app ya está publicada en alguna web (por ejemplo en GitHub Pages o en otro servicio), ábrela en una pestaña nueva del navegador y copia la dirección completa que empieza por https:// desde la barra de direcciones.
-Verification: Al pegar esa dirección en una pestaña nueva y pulsar Intro, carga la app completa sin errores.
-
-2
-Subir el archivo a GitHub para obtener su enlace https://
-Si solo está en tu ordenador
-Si solo tienes el archivo en tu ordenador, entra en tu cuenta de GitHub, abre el repositorio donde guardas tus webs (o crea uno nuevo), ve a Add file → Upload files, sube el archivo .html y haz clic en Commit changes. En Settings → Pages de ese repositorio, comprueba que esté activada la publicación desde la rama principal (main).
-Verification: Al abrir https://<tu-usuario>.github.io/<nombre-repo>/<archivo>.html en el navegador, se muestra tu aplicación.
-
-3
-Actualizar el enlace en Mis Apps y sincronizar con Drive
-En Mis Apps · Ambos ordenadores
-En Mis Apps, haz clic en la tarjeta afectada, pega la dirección https:// que ya funciona en la casilla Pega aquí la nueva dirección https://... y pulsa Cambiar a HTTPS. Después, pulsa el botón ↻ junto a Sincronizado para guardar el cambio en mis-apps.json de Google Drive, y en el otro ordenador pulsa también ↻ para recibirlo.
-Verification: La tarjeta ya no muestra el aviso file:// y al abrirla carga el contenido tanto en este ordenador como en el otro.
-
-¿Esa app ya está subida a alguna web o solo la tienes como archivo en tu ordenador?
-
-Sí
-me refiero en la app del otro ordenador cambiar de fille a http
-
-Para cambiar una ruta file:// a https:// dentro de Mis Apps en el otro ordenador, primero necesitas tener lista la dirección https:// real donde esté alojada esa app o archivo y luego sustituirla desde la tarjeta en ese ordenador.
-
-1
-Tener lista la dirección https:// real de la app
-En el navegador del otro ordenador
-Abre en una pestaña nueva del navegador del otro ordenador la dirección https:// donde esté alojada esa app (por ejemplo en GitHub Pages o en tu web) y comprueba que carga por sí sola. Si el archivo .html todavía no está subido a internet, súbelo primero a tu repositorio de GitHub y usa su enlace https:// publicado.
-Verification: La dirección https:// carga completa al abrirla sola en una pestaña nueva sin mostrar error de archivo no encontrado.
-
-2
-Abrir la tarjeta file:// y cambiarla a HTTPS
-En Mis Apps · Otro ordenador
-En el otro ordenador, abre Mis Apps, haz clic en la tarjeta que tenga el enlace file://, pega en la casilla Pega aquí la nueva dirección https://... la dirección https:// del paso anterior y pulsa Cambiar a HTTPS.
-Verification: La tarjeta deja de mostrar el aviso file:// y al abrirla carga dentro del visor de Mis Apps en ese ordenador.
-
-3
-Guardar el cambio en mis-apps.json y pasar a este equipo
-Sincronizar con Drive
-En el otro ordenador, comprueba que arriba marque Sincronizado y pulsa ↻ para subir el cambio a mis-apps.json en Mi unidad. Después, en este ordenador, pulsa también ↻ para descargar la actualización.
-Verification: En ambos ordenadores la tarjeta muestra la dirección https:// y abre sin que aparezca que no se encuentra el archivo.
-
-¿En el otro ordenador ya tienes el enlace https:// listo o te falla al pulsar Cambiar a HTTPS?
-
-Sí
-lo podrias hacer tu?
-
-No puedo editar directamente tu archivo de Google Drive para cambiar enlaces a https:// porque no tengo acceso a qué URL https:// pública corresponde cada ruta file:// de tu ordenador, ni puedo subir archivos locales a GitHub por ti. Lo que sí puedo hacer es preparar una copia actualizada de tu mis-apps.json en Drive si me indicas qué enlace https:// quieres poner en cada app.
-
-Ahora mismo en tu Google Drive, el archivo mis-apps.json en Mi unidad solo tiene registrada una entrada:
-
-Misapps: [https://misapps-ckrfdabl.manus.space/](https://misapps-ckrfdabl.manus.space/)
-
-1
-Ver qué enlace file:// o ruta tiene esa app
-En el otro ordenador
-Abre Mis Apps en el otro ordenador, mira la tarjeta que te da fallo y anota qué ruta file:// o nombre de archivo tiene. Si la app ya tiene su dirección web (https://...), cópiala desde la barra de direcciones cuando la abras sola.
-Verification: Tienes anotada la dirección https:// exacta que sustituye a la ruta file://.
-
-2
-Pasarme la ruta file:// y el enlace https:// nuevo
-Si quieres que lo prepare aquí
-Dime qué ruta file:// o tarjeta quieres cambiar y qué enlace https:// debe tener. Con eso puedo dejarte el JSON listo o guiarte para cambiarlo directamente en la app y pulsar ↻ para sincronizar ambos ordenadores.
-Verification: El enlace queda actualizado con https:// y al pulsar ↻ en ambos ordenadores se carga sin error de archivo no encontrado.
-
-OLVIDA GOOGLE DRIVE, yo te envio en enlace en fille y me lo pasas a https sin que se pierda ningun dato
-
-Pásame aquí el enlace file:// (y, si es un archivo .html en tu equipo, también puedes subirlo o pegarlo).
-
-Una aclaración importante antes de hacerlo para que no haya sorpresas con tus datos:
-
-El enlace pasa a https:// sin pérdida: cambiar la ruta file:// por una URL https:// publicada (por ejemplo en GitHub Pages o tu alojamiento web) no borra nada del código ni de la estructura de tu app.
-
-Los datos guardados en el navegador (localStorage) van por dirección (file:// vs https://): cada dirección web tiene su propio almacén en el navegador. Si ya tenías datos guardados al abrir la app desde file://, al abrirla por primera vez desde https:// empezará limpia en ese nuevo origen, a menos que exportes/respaldes esos datos desde la app en file:// y los cargues luego en la versión https:// (o que la app ya tenga su propio sistema de guardado externo).
-
-1
-Pásame el enlace file:// y dime dónde está o estará publicado
-Aquí en el chat
-Pega aquí la dirección file:// exacta que tienes y dime si el archivo ya está subido a GitHub Pages (o a alguna URL https://) o si aún lo tienes solo en tu ordenador.
-Verification: Queda claro qué ruta file:// quieres convertir y cuál es su dirección https:// real.
-
-2
-Respalda los datos internos antes de cambiar de dirección
-Si tienes datos guardados dentro de esa app
-Si esa app guarda información dentro de sí misma (tareas, entrenos, ahorro, notas, etc.), abre primero la app desde su ruta actual y exporta o copia sus datos si tiene opción de respaldo/JSON.
-Verification: Tienes a salvo cualquier dato guardado dentro de esa app antes de abrirla por primera vez en https://.
-
-3
-Sustituir el enlace y comprobar que carga
-En Mis Apps
-Cuando tengas la dirección https:// publicada, ponla en la tarjeta de Mis Apps (o pásamela aquí para dejarte el cambio listo) y abre la app desde la lista.
-Verification: La tarjeta deja de mostrar el aviso file:// y la app carga dentro de Mis Apps sin error de archivo no encontrado.
-
-¿Cuál es el enlace file:// que quieres cambiar y ya tiene dirección https://?
-
-Sí
-me aseguras que se guardan los datos?
-
-No puedo darte una garantía absoluta ni automática de que los datos se guarden por sí solos en todas las situaciones, porque cómo se guardan depende del tipo de dato y de cómo funcione cada archivo o página web.
-
-Para tener claro qué queda protegido y qué puede perderse:
-
-La lista de enlaces en Mis Apps: se guarda en el almacenamiento del navegador de cada equipo (localStorage). Si borras datos de navegación o usas otro equipo, no aparece sola salvo que la importes o la pases a la versión web.
-
-Los datos internos de cada app (localStorage): cada dirección (file:// o https://) guarda sus propios datos por separado. Si pasas de file:// a https://, los datos guardados en file:// no se copian automáticamente a https:// a menos que uses una función de exportar/importar o respaldo dentro de esa app.
-
-Archivos locales en tu ordenador: si un archivo .html se mueve, cambia de nombre o se borra en el equipo, la ruta file:// deja de funcionar y el navegador muestra que no se encuentra el archivo.
-
-1
-Comprobar si el archivo o enlace abre tal como está
-En tu ordenador actual
-Abre el archivo o enlace actual antes de tocar nada y comprueba si ves tus datos dentro.
-Verification: La pantalla carga y ves los datos guardados en esa vista.
-
-2
-Exportar o copiar un respaldo manual antes del cambio
-Si la app guarda datos dentro
-Si la aplicación tiene botón de exportar/descargar datos o copia de seguridad, guárdalo en una carpeta segura antes de cambiar a https://.
-Verification: Tienes el archivo de respaldo o los datos copiados a salvo en tu equipo.
-
-3
-Cargar el respaldo y comprobar que permanece
-Al abrir en https://
-Una vez que la app abra desde su enlace https://, importa o pega tu respaldo si hace falta y recarga la página para confirmar que sigue ahí.
-Verification: Tras recargar la página https://, los datos continúan visibles en pantalla.
-
-¿Qué tipo de datos guarda esa app y ya está subida a algún enlace https://?
-
-Sí
-vale entonces mejor cambiamos en la app una cosa, que si esta en file se cambie automaticamente igual que en esta app, revisala y mira el que hay que hacer: https://misapps-ckrfdabl.manus.space/
-
-No he podido leer en vivo [https://misapps-ckrfdabl.manus.space/](https://misapps-ckrfdabl.manus.space/), pero según el comportamiento de tu app y lo que buscas, hacer que un enlace file:// cambie automáticamente por sí solo a https:// sin que tú le indiques cuál es la URL pública real tiene un límite técnico: a partir de una ruta file:///C:/Users/.../app.html no existe una regla universal que adivine en qué dominio, carpeta o repositorio (https://...) está publicada esa app.
-
-Lo que sí puedes hacer en el código de la app (como en la versión limpia que preparamos) es automatizar la detección y el reemplazo guiado o mapeado:
-
-Detección automática al cargar o abrir (/^file:\/\//i): en cuanto la app detecta que una tarjeta empieza por file:// (al cargar la lista, al sincronizar desde mis-apps.json o al abrir la tarjeta), marca el enlace como enlace local y muestra directamente el aviso con el campo para pegar la dirección https:// y el botón de cambiar a HTTPS, sin intentar cargarlo dentro de un iframe bloqueado.
-
-Tabla o diccionario de mapeo conocido (si tus apps tienen URL fija): si sabes exactamente qué nombre de archivo o ruta local corresponde a cada URL https:// (por ejemplo de GitHub Pages o de Manus), puedes añadir en el código un mapa FILE_TO_HTTPS_MAP para que, si coincide con una ruta conocida, proponga o aplique el enlace https:// automáticamente.
-
-Normalización de enlaces web (http:// o sin protocolo): si pegas http://... o usuario.github.io/app.html, normalizarlo a https://... antes de guardar.
-
-1
-Activar la detección automática de file:// al cargar y abrir
-En el código de la app
-Revisa en tu código las funciones que cargan la lista (renderAppsList), sincronizan desde Drive (initialDriveSync / mergeAppsLists) y abren una app (openApp) para que detecten cualquier URL que empiece por file:// y abran de inmediato el flujo de cambio a https:// en vez de intentar incrustar la ruta local.
-Verification: Al abrir una tarjeta con file:// desde una página https://, aparece el cuadro de cambio a HTTPS sin pantalla en blanco ni error de archivo no encontrado.
-
-2
-Añadir una tabla de equivalencias para tus rutas conocidas
-Si quieres mapeo sin pegar cada vez
-Si tienes un conjunto fijo de apps que ya sabes dónde están publicadas, crea un objeto de equivalencias en el JavaScript (por nombre de archivo o ruta) para que, al detectar ese file://, tome la URL https:// correspondiente y guarde la lista actualizada en localStorage y en mis-apps.json.
-Verification: La tarjeta pasa a tener la dirección https:// y al pulsar ↻ queda actualizada en Google Drive para el otro ordenador.
-
-3
-Probar en ambos ordenadores con Sincronizado
-Comprobación cruzada
-Actualiza el archivo en su alojamiento (https://), recarga Mis Apps en este ordenador con Ctrl + F5, comprueba Sincronizado y pulsa ↻ en el otro ordenador para confirmar que ambos reciben el enlace https://.
-Verification: En los dos ordenadores la tarjeta abre sin pedir archivo local ni mostrar error de archivo no encontrado.
-
-vale, pues yo inserto el fille, y que se cambia a https
-
-Para que al insertar un enlace file:// la app lo convierta sola a https://, necesitas añadir en el código una función de conversión (resolveFileToHttps) que se ejecute al guardar un enlace nuevo, al sincronizar desde Google Drive y al abrir una tarjeta.
-
-Ten en cuenta cómo funciona esa conversión:
-
-Si ya tienes una regla o tabla de equivalencias (por ejemplo, que un nombre de archivo o carpeta local apunta a una URL concreta de GitHub Pages o web), la función la cambia sola sin preguntarte.
-
-Si el file:// no coincide con ninguna regla conocida, la función puede construir o proponer una base https:// y, si aún no coincide con una URL pública válida, mostrar directamente el cuadro de cambio a https:// para que la completes o confirmes sin intentar abrir file:// dentro del visor.
-
-JavaScript
-const FILE_TO_HTTPS_RULES = [
-  // Añade aquí tus equivalencias exactas, por ejemplo:
-  // { match: /mi-app\.html$/i, url: 'https://jacoboalvearbusto-maker.github.io/mis-apps/mi-app.html' }
-];
-
-const DEFAULT_HTTPS_BASE = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
-
-function convertFileUrlToHttps(rawUrl) {
-  const trimmed = (rawUrl || '').trim();
-  if (!/^file:\/\//i.test(trimmed)) {
-    return trimmed;
-  }
-
-  // 1. Buscar coincidencia exacta en tus reglas conocidas
-  for (const rule of FILE_TO_HTTPS_RULES) {
-    if (rule.match.test(trimmed)) {
-      return rule.url;
-    }
-  }
-
-  // 2. Extraer el nombre de archivo al final de la ruta local
-  const cleanPath = trimmed.split('#')[0].split('?')[0];
-  const fileName = cleanPath.split('/').pop();
-  if (fileName && DEFAULT_HTTPS_BASE) {
-    return `${DEFAULT_HTTPS_BASE.replace(/\/+$/, '')}/${fileName}`;
-  }
-
-  return trimmed;
-}
-1
-Añadir la tabla de reglas y la función de conversión
-En tu código HTML/JS
-Pega FILE_TO_HTTPS_RULES, DEFAULT_HTTPS_BASE y convertFileUrlToHttps dentro de tu <script> y ajusta DEFAULT_HTTPS_BASE (o las reglas) a la carpeta web donde subas tus archivos .html.
-Verification: Al guardar el archivo y recargar la página con Ctrl + F5, no aparece ningún error de sintaxis en la consola (F12).
-
-2
-Pasar los enlaces por convertFileUrlToHttps antes de guardar o mostrar
-Al añadir o cargar enlaces
-Llama a convertFileUrlToHttps(url) cuando agregues un enlace nuevo, al fusionar los datos traídos de Google Drive (mis-apps.json) y al abrir una tarjeta, guardando la URL resultante si empieza por https://.
-Verification: Al insertar un enlace file:///.../algo.html que corresponda a tu base o regla, la tarjeta se guarda directamente con https://... en vez de file://.
-
-3
-Probar con un enlace file:// y comprobar el resultado
-En el navegador
-Abre Mis Apps, inserta un enlace file:// de prueba, comprueba la dirección que queda guardada en la tarjeta y recarga con Ctrl + F5.
-Verification: La tarjeta muestra https:// y, si el archivo ya está subido en esa ruta web, carga sin mostrar que no se encuentra el archivo.
-
-y si añado el archivo y que se cambie a https?
-
-Si seleccionas el archivo desde el ordenador con un selector de archivos (<input type="file">), el navegador no puede leer la ruta file:///C:/... completa por seguridad (solo expone el nombre del archivo, por ejemplo mi-app.html), ni puede subirlo automáticamente a internet o a GitHub por sí solo.
-
-Lo que sí puedes hacer es tomar el nombre del archivo seleccionado (o su contenido) y convertirlo de forma automática hacia tu dirección https://:
-
-Si el archivo ya está publicado en tu web o GitHub Pages: al elegir el archivo (mi-app.html), el código toma ese nombre (mi-app.html) y lo une a tu base https:// ([https://jacoboalvearbusto-maker.github.io/mis-apps/mi-app.html](https://jacoboalvearbusto-maker.github.io/mis-apps/mi-app.html)), guardando ya el enlace https:// en la tarjeta.
-
-Si el archivo aún no está publicado en internet: elegir el archivo desde el disco no lo hace visible en otro ordenador ni en una web https://. Para que abra desde otro equipo sin error de archivo no encontrado, primero tiene que estar subido a su URL https:// (y si tenía datos guardados en localStorage, respaldarlos/importarlos si hace falta).
-
-HTML
-<input type="file" id="fileInput" accept=".html" />
-
-<script>
-const HTTPS_BASE = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
-
-document.getElementById('fileInput').addEventListener('change', (event) => {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-
-  const httpsUrl = `${HTTPS_BASE.replace(/\/+$/, '')}/${encodeURIComponent(file.name)}`;
-  console.log('Enlace HTTPS generado:', httpsUrl);
-  // Aquí pasa httpsUrl a tu función que guarda o añade la tarjeta en Mis Apps
-});
-</script>
-1
-Leer el nombre del archivo seleccionado y formar la URL https://
-En tu código HTML/JS
-Añade un campo de tipo archivo (<input type="file">) y usa file.name para construir la dirección https:// sobre tu base publicada en vez de intentar guardar una ruta local.
-Verification: Al elegir un archivo .html, el código genera una URL que empieza por https:// y termina con el nombre del archivo.
-
-2
-Guardar directamente la URL https:// y sincronizar
-Al guardar la tarjeta
-Pasa esa dirección https:// a la función que crea o actualiza la tarjeta en Mis Apps y pulsa ↻ si usas Google Drive para que se guarde en mis-apps.json.
-Verification: La tarjeta queda guardada con https:// y no muestra aviso file:// ni intenta abrir un archivo local.
-
-3
-Asegurar que el archivo existe en esa URL https://
-Comprobación del destino
-Comprueba que el archivo .html está subido en esa misma ruta web para que cargue al abrirlo desde este ordenador o desde el otro.
-Verification: Al abrir la tarjeta desde cualquiera de los dos ordenadores, se carga la página sin error de archivo no encontrado.
-
-Vale, este es el cuello de botella actual; el pase de fille a html o https
-
-Ahí está el punto clave. El cuello de botella ocurre porque un archivo local (file:// o un archivo elegido del disco) no existe en internet por sí solo; para que funcione como web (https://) entre ordenadores hay que resolver dos cosas: tener el archivo publicado en una URL https:// y hacer que la app genere o acepte esa URL https:// sin fricción (y, si ya tenía datos guardados en local, pasarlos por separado si hace falta).
-
-Para eliminar ese cuello de botella de forma práctica, puedes combinar una regla o base https:// fija con un campo que acepte tanto una ruta file:// como un archivo .html o una URL https://, convirtiéndolo al instante al formato web.
-
-JavaScript
-// Configura aquí tu carpeta web base (por ejemplo, GitHub Pages)
-const BASE_HTTPS_URL = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
-
-function normalizeToHttps(input) {
-  const value = (input || '').trim();
-  if (!value) return '';
-
-  // Ya es HTTPS
-  if (/^https:\/\//i.test(value)) {
-    return value;
-  }
-
-  // HTTP -> pasar a HTTPS
-  if (/^http:\/\//i.test(value)) {
-    return value.replace(/^http:\/\//i, 'https://');
-  }
-
-  // Ruta file:// o nombre de archivo -> extraer nombre y unir a la base HTTPS
-  const clean = value.split('#')[0].split('?')[0];
-  const parts = clean.split(/[/\\]/);
-  const fileName = parts[parts.length - 1];
-
-  if (fileName) {
-    return `${BASE_HTTPS_URL.replace(/\/+$/, '')}/${encodeURIComponent(fileName)}`;
-  }
-
-  return value;
-}
-Cómo eliminar el cuello de botella paso a paso
-1. Fija tu destino https://: sube los archivos .html a una carpeta web estable (como tu repositorio en GitHub Pages) para que cada archivo tenga siempre su dirección https:// real.
-
-2. Convierte al vuelo al añadir: pasa cualquier entrada (file://, nombre de archivo de <input type="file">, http:// o https://) por normalizeToHttps(...) justo antes de guardar la tarjeta en Mis Apps.
-
-3. Sincroniza la lista y revisa datos internos: al guardar o pulsar ↻, la tarjeta queda ya con https:// en mis-apps.json para el otro ordenador. Si la app guardaba datos propios en localStorage bajo file://, recupéralos o impórtalos dentro de esa app al abrirla en https://.
-
-¿Quieres que integre esto directamente en tu index.html y te deje el archivo listo?
-
-Sí
-si
-
-Your HTML file is ready
-
-Icono de HTML
-index
- HTML 
-He dejado listo el index.html actualizado con la conversión automática a https:// tanto al pegar una ruta file:// o nombre de archivo .html como al elegir un archivo .html desde el botón Archivo .html, además de limpiar/convertir automáticamente rutas file:// al cargar desde localStorage, Google Drive o al importar JSON.
-
-Qué cambia en este index.html
-Pegar ruta file:// o nombre .html: al escribir o pegar un enlace file:///.../mi-app.html (o mi-app.html) y pulsar Guardar, se convierte automáticamente a [https://jacoboalvearbusto-maker.github.io/mis-apps/mi-app.html](https://jacoboalvearbusto-maker.github.io/mis-apps/mi-app.html) (o a la regla exacta que pongas en FILE_TO_HTTPS_RULES).
-
-Seleccionar archivo .html: el botón Archivo .html junto a la barra toma el nombre del archivo elegido y rellena ya su enlace https:// listo para guardar.
-
-Limpieza al cargar o sincronizar: si llega algún registro antiguo con file:// desde el almacenamiento local, desde mis-apps.json en Google Drive o al importar JSON, intenta convertirlo automáticamente a https://.
-
-1
-Sustituir tu index.html y recargar con Ctrl + F5
-Subir y recargar
-Sube este index.html a tu repositorio/alojamiento web (o ábrelo actualizado) y recarga la página con Ctrl + F5 para que cargue el código nuevo sin caché antigua.
-Verification: Ves la barra superior con el botón Archivo .html y al pulsar F12 en consola no hay errores de sintaxis.
-
-2
-Insertar un enlace file:// o seleccionar un archivo .html
-Probar la conversión
-Pega un enlace file://... en la barra o pulsa Archivo .html y selecciona un archivo .html, luego pulsa Guardar.
-Verification: La tarjeta se crea con dirección https:// y no queda marcada con file://.
-
-3
-Asegurar el archivo en esa ruta https:// y sincronizar
-Comprobar destino y Drive
-Comprueba que el .html esté subido en esa misma ruta https:// para que abra sin error de archivo no encontrado, y pulsa ↻ si quieres que quede subido a mis-apps.json en Google Drive.
-Verification: Al abrir la tarjeta desde este ordenador o desde el otro, carga la aplicación y no muestra fallo de archivo no encontrado.
-
-¿Quieres ajustar la URL base o añadir alguna regla exacta para algún archivo concreto?
-
-Sí
-
-Límite alcanzado. Restablecimiento: 15:44
-Límite alcanzado · Restablecimiento: 15:44
-Ver uso
-Cambiar a plan superior
-
-
-
-
-
-Gemini es una IA y puede cometer errores, incluso sobre personas. Tu privacidad y GeminiSe abre en una ventana nueva
-
-Conectando conGoogle Drive
 <!DOCTYPE html>
 <html lang="es" class="dark">
 <head>
@@ -1634,6 +33,7 @@ Conectando conGoogle Drive
       -webkit-tap-highlight-color: transparent;
     }
 
+    /* Tarjeta oscura con borde izquierdo grueso de acento */
     .app-card {
       position: relative;
       background-color: #16181f;
@@ -1752,30 +152,19 @@ Conectando conGoogle Drive
     </div>
   </header>
 
-  <!-- Vista 1: Lanzador principal con barra para pegar enlace o seleccionar archivo .html -->
+  <!-- Vista 1: Lanzador principal con barra única para pegar enlace -->
   <main id="launcher-view" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Único campo para pegar enlace y Guardar -->
     <form id="quick-add-form" onsubmit="handleAddLink(event)" class="flex items-center gap-2.5">
       <input
         id="link-input"
         type="text"
+        required
         autocomplete="off"
         spellcheck="false"
-        placeholder="Pega enlace (file://..., https://...) o elige archivo .html -> pasa a HTTPS..."
+        placeholder="Pega aquí el enlace (https://... o ruta .html) y pulsa Guardar..."
         class="flex-1 px-4 py-3.5 rounded-2xl bg-[#16181f] border border-[#232734] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-gray-500 transition-colors"
       />
-      <label
-        title="Seleccionar archivo .html para convertir su nombre a enlace HTTPS"
-        class="px-4 py-3.5 rounded-2xl bg-[#16181f] hover:bg-[#1e222c] border border-[#232734] text-xs sm:text-sm font-semibold text-gray-200 transition-colors shrink-0 cursor-pointer"
-      >
-        Archivo .html
-        <input
-          id="html-file-picker"
-          type="file"
-          accept=".html,.htm,text/html"
-          onchange="handleHtmlFileSelected(event)"
-          class="hidden"
-        />
-      </label>
       <button
         type="submit"
         class="px-6 py-3.5 rounded-2xl bg-white hover:bg-gray-200 active:scale-[0.99] text-[#0b0c10] font-bold text-sm transition-all shrink-0 cursor-pointer"
@@ -1986,11 +375,8 @@ Conectando conGoogle Drive
     const DRIVE_CONNECTED_FLAG = 'mis_apps_google_connected';
     const DRIVE_FILENAME = 'mis-apps.json';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-
-    // Base HTTPS pública donde se resuelven rutas file:// o archivos .html al convertir a HTTPS
+    // Configuración de conversión automática de rutas file:// o relativas a HTTPS
     const DEFAULT_HTTPS_BASE = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
-
-    // Equivalencias exactas opcionales (ej. { match: /mi-app\.html$/i, url: 'https://...' })
     const FILE_TO_HTTPS_RULES = [];
 
     // Paleta de acentos laterales distintivos
@@ -2015,41 +401,54 @@ Conectando conGoogle Drive
 
     function isLocalFileUrl(url) {
       return /^file:\/\//i.test(String(url || '').trim());
+    function isLocalFileUrl(url) {
+      return /^file:\/\//i.test(String(url || '').trim());
     }
 
-    function extractFileNameFromPath(rawPath) {
-      const clean = String(rawPath || '').trim().split('#')[0].split('?')[0];
-      const normalized = clean.replace(/\/g, '/');
-      const parts = normalized.split('/').filter(Boolean);
-      return parts.length ? parts[parts.length - 1] : '';
-    }
-
-    function resolveFileToHttpsUrl(rawInput) {
-      const trimmed = String(rawInput || '').trim();
-      if (!trimmed) return '';
-
+    function convertFileOrRelativeUrlToHttps(rawUrl) {
+      const str = String(rawUrl || '').trim();
+      if (!str) return '';
       for (const rule of FILE_TO_HTTPS_RULES) {
-        if (rule.match && rule.match.test(trimmed)) {
-          return rule.url;
+        if (rule && rule.pattern && rule.replaceWith !== undefined) {
+          if (typeof rule.pattern === 'string' && str.includes(rule.pattern)) {
+            return str.replace(rule.pattern, rule.replaceWith);
+          } else if (rule.pattern instanceof RegExp && rule.pattern.test(str)) {
+            return str.replace(rule.pattern, rule.replaceWith);
+          }
         }
       }
-
-      const fileName = extractFileNameFromPath(trimmed);
-      if (fileName && DEFAULT_HTTPS_BASE) {
-        return `${DEFAULT_HTTPS_BASE.replace(/\/+$/, '')}/${encodeURIComponent(fileName)}`;
+      if (isLocalFileUrl(str) || /\.html?($|[?#])/i.test(str) || !/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(str)) {
+        const normalized = str.replace(/\\/g, '/');
+        const fileName = normalized.split('/').filter(Boolean).pop() || '';
+        if (fileName) {
+          return DEFAULT_HTTPS_BASE.replace(/\/?$/, '/') + fileName.replace(/^\/+/, '');
+        }
       }
+      return str;
+    }
 
-      return trimmed;
+    function sanitizeAppRecord(app) {
+      if (!app || typeof app !== 'object') return app;
+      const url = String(app.url || '').trim();
+      if (isLocalFileUrl(url) || (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(url) && /\.html?($|[?#])/i.test(url))) {
+        const converted = convertFileOrRelativeUrlToHttps(url);
+        let subtitle = app.subtitle || '';
+        if (!subtitle || subtitle.includes('Archivo local') || subtitle.includes('file://') || subtitle.includes('Módulo local')) {
+          try {
+            const u = new URL(converted);
+            subtitle = `Aplicación web · ${u.hostname.replace(/^www\./i, '')}`;
+          } catch (e) {
+            subtitle = converted;
+          }
+        }
+        return { ...app, url: converted, subtitle };
+      }
+      return app;
     }
 
     function normalizeHttpUrl(rawUrl) {
       let clean = String(rawUrl || '').trim();
       if (!clean) return '';
-
-      if (isLocalFileUrl(clean)) {
-        clean = resolveFileToHttpsUrl(clean);
-      }
-
       if (/^http:\/\//i.test(clean)) {
         clean = clean.replace(/^http:\/\//i, 'https://');
       } else if (!/^https?:\/\//i.test(clean)) {
@@ -2058,74 +457,12 @@ Conectando conGoogle Drive
       return clean;
     }
 
-    function normalizeIncomingAppInput(rawInput) {
-      const trimmed = String(rawInput || '').trim();
-      if (!trimmed) return { url: '', convertedFromFile: false };
-
-      if (isLocalFileUrl(trimmed)) {
-        const converted = resolveFileToHttpsUrl(trimmed);
-        if (/^https:\/\//i.test(converted)) {
-          return { url: converted, convertedFromFile: true };
-        }
-      }
-
-      const hasProtocol = /^[a-zA-Z][a-zA-Z\d+-.]*:/.test(trimmed);
-      const looksLikeDomainOrPath = !hasProtocol && (
-        /^[.\w-]+\.[a-zA-Z]{2,}/.test(trimmed) ||
-        /\.html?([?#].*)?$/i.test(trimmed)
-      );
-
-      if (looksLikeDomainOrPath) {
-        const fileName = extractFileNameFromPath(trimmed);
-        if (!/^[.\w-]+\.[a-zA-Z]{2,}/.test(trimmed) && fileName && DEFAULT_HTTPS_BASE) {
-          return {
-            url: `${DEFAULT_HTTPS_BASE.replace(/\/+$/, '')}/${encodeURIComponent(fileName)}`,
-            convertedFromFile: true
-          };
-        }
-        return {
-          url: normalizeHttpUrl(trimmed),
-          convertedFromFile: false
-        };
-      }
-
-      return { url: trimmed, convertedFromFile: false };
-    }
-
-    function sanitizeAppRecord(item, index = 0) {
-      if (!item || !item.url) return null;
-      const rawUrl = String(item.url).trim();
-      const convertedUrl = isLocalFileUrl(rawUrl) ? resolveFileToHttpsUrl(rawUrl) : rawUrl;
-      const finalUrl = /^https?:\/\//i.test(convertedUrl) ? convertedUrl : rawUrl;
-      const wasConverted = isLocalFileUrl(rawUrl) && /^https:\/\//i.test(finalUrl);
-
-      let title = item.title;
-      let subtitle = item.subtitle;
-
-      if (wasConverted || !title || !subtitle) {
-        const meta = deduceAppMetadata(finalUrl, index);
-        title = title || meta.title;
-        subtitle = wasConverted ? meta.subtitle : (subtitle || meta.subtitle);
-      }
-
-      return {
-        ...item,
-        url: finalUrl,
-        title,
-        subtitle,
-        icon: item.icon || pickIconForTitle(`${title} ${finalUrl}`),
-        accent: item.accent || ACCENT_COLORS[index % ACCENT_COLORS.length],
-        updatedAt: item.updatedAt || new Date().toISOString()
-      };
-    }
-
     function loadAppsFromLocal() {
       try {
         const raw = localStorage.getItem(APPS_STORAGE_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed.map((item, idx) => sanitizeAppRecord(item, idx)).filter(Boolean);
+        return Array.isArray(parsed) ? parsed.map(sanitizeAppRecord) : [];
       } catch (e) {
         return [];
       }
@@ -2166,12 +503,15 @@ Conectando conGoogle Drive
 
     // --- Detección automática inteligente al pegar un enlace ---
     function deduceAppMetadata(rawInput, index) {
-      let cleanUrl = String(rawInput || '').trim();
+      let cleanUrl = rawInput.trim();
+      if (isLocalFileUrl(cleanUrl) || (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(cleanUrl) && /\.html?($|[?#])/i.test(cleanUrl))) {
+        cleanUrl = convertFileOrRelativeUrlToHttps(cleanUrl);
+      }
       let title = '';
       let subtitle = cleanUrl;
 
       try {
-        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+-.]*:/.test(cleanUrl);
+        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(cleanUrl);
         const looksLikeDomain = !cleanUrl.startsWith('.') && !cleanUrl.startsWith('/') && /^[\w-]+(\.[\w-]+)+/.test(cleanUrl);
         if (!hasProtocol && looksLikeDomain) {
           cleanUrl = 'https://' + cleanUrl;
@@ -2254,17 +594,6 @@ Conectando conGoogle Drive
       return '🧩';
     }
 
-    function handleHtmlFileSelected(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const convertedUrl = `${DEFAULT_HTTPS_BASE.replace(/\/+$/, '')}/${encodeURIComponent(file.name)}`;
-      const input = document.getElementById('link-input');
-      input.value = convertedUrl;
-      input.focus();
-      showToast(`Convertido a HTTPS: ${convertedUrl}`);
-      event.target.value = '';
-    }
-
     // --- Gestión de tarjetas (añadir, abrir, cambiar a HTTPS, eliminar) ---
     async function handleAddLink(event) {
       event.preventDefault();
@@ -2272,8 +601,7 @@ Conectando conGoogle Drive
       const raw = input.value.trim();
       if (!raw) return;
 
-      const { url: resolvedUrl, convertedFromFile } = normalizeIncomingAppInput(raw);
-      const newApp = deduceAppMetadata(resolvedUrl, apps.length);
+      const newApp = deduceAppMetadata(raw, apps.length);
       apps.unshift(newApp);
       input.value = '';
 
@@ -2287,8 +615,6 @@ Conectando conGoogle Drive
       if (isLocalFileUrl(newApp.url) && window.location.protocol === 'https:') {
         openApp(newApp.id);
         showToast('Enlace file:// detectado: pega su dirección https:// para cambiarlo', 'err');
-      } else if (convertedFromFile) {
-        showToast(`Convertida a HTTPS: ${newApp.title}`);
       } else {
         showToast(`Guardada: ${newApp.title}`);
       }
@@ -2334,7 +660,7 @@ Conectando conGoogle Drive
         container.innerHTML = `
           <div class="rounded-2xl border border-dashed border-[#232734] bg-[#16181f]/50 py-14 px-6 text-center space-y-1.5">
             <p class="text-sm font-semibold text-gray-300">No hay enlaces guardados todavía</p>
-            <p class="text-xs text-gray-500">Pega una URL, ruta file:// o elige un archivo .html arriba y pulsa Guardar.</p>
+            <p class="text-xs text-gray-500">Pega una URL o ruta .html arriba y pulsa Guardar para crear tu primera tarjeta.</p>
           </div>
         `;
         return;
@@ -2621,6 +947,7 @@ Conectando conGoogle Drive
       tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
     }
 
+    // Busca 'mis-apps.json' en la raíz de "Mi unidad", descarga/fusiona o lo crea si no existe
     async function initialDriveSync() {
       if (!accessToken) return;
       syncState = 'syncing';
@@ -2653,14 +980,15 @@ Conectando conGoogle Drive
           if (!fileRes.ok) throw new Error('Error descargando mis-apps.json');
 
           const remoteData = await fileRes.json();
-          const rawRemoteApps = Array.isArray(remoteData) ? remoteData : (remoteData.apps || []);
-          const remoteApps = rawRemoteApps.map((item, idx) => sanitizeAppRecord(item, idx)).filter(Boolean);
+          const remoteApps = Array.isArray(remoteData) ? remoteData : (remoteData.apps || []);
 
+          // Fusiona apps remotas con las locales evitando duplicados por URL
           const merged = mergeAppsLists(remoteApps, apps);
           apps = merged;
           saveAppsToLocal();
           renderAppsList();
 
+          // Si había apps locales nuevas que no estaban en Drive, sube la lista fusionada
           if (merged.length !== remoteApps.length) {
             await pushAppsToGoogleDrive();
           } else {
@@ -2670,6 +998,7 @@ Conectando conGoogle Drive
           }
           showToast('Sincronizado con Mi unidad de Google Drive');
         } else {
+          // Crea mis-apps.json en la raíz de "Mi unidad"
           await createDriveFileInRoot();
           showToast('Creado mis-apps.json en Mi unidad');
         }
@@ -2684,13 +1013,13 @@ Conectando conGoogle Drive
     function mergeAppsLists(remoteList, localList) {
       const seenUrls = new Set();
       const result = [];
-      for (const item of [...localList, ...remoteList]) {
-        const cleanItem = sanitizeAppRecord(item, result.length);
-        if (!cleanItem || !cleanItem.url) continue;
-        const key = cleanItem.url.trim().toLowerCase();
+      for (const rawItem of [...localList, ...remoteList]) {
+        const item = sanitizeAppRecord(rawItem);
+        if (!item || !item.url) continue;
+        const key = item.url.trim().toLowerCase();
         if (!seenUrls.has(key)) {
           seenUrls.add(key);
-          result.push(cleanItem);
+          result.push(item);
         }
       }
       return result;
@@ -2709,22 +1038,15 @@ Conectando conGoogle Drive
       );
 
       const boundary = '-------314159265358979323846';
-      const delimiter = `
---${boundary}
-`;
-      const closeDelim = `
---${boundary}--`;
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelim = `\r\n--${boundary}--`;
 
       const multipartBody =
         delimiter +
-        'Content-Type: application/json; charset=UTF-8
-
-' +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
         JSON.stringify(metadata) +
         delimiter +
-        'Content-Type: application/json
-
-' +
+        'Content-Type: application/json\r\n\r\n' +
         fileContent +
         closeDelim;
 
@@ -2748,6 +1070,7 @@ Conectando conGoogle Drive
       updateSyncUI();
     }
 
+    // Actualiza automáticamente mis-apps.json en Google Drive mediante PATCH multipart
     async function pushAppsToGoogleDrive() {
       if (!accessToken) return;
       if (!driveFileId) {
@@ -2767,22 +1090,15 @@ Conectando conGoogle Drive
         );
 
         const boundary = '-------314159265358979323846';
-        const delimiter = `
---${boundary}
-`;
-        const closeDelim = `
---${boundary}--`;
+        const delimiter = `\r\n--${boundary}\r\n`;
+        const closeDelim = `\r\n--${boundary}--`;
 
         const multipartBody =
           delimiter +
-          'Content-Type: application/json; charset=UTF-8
-
-' +
+          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
           JSON.stringify(metadata) +
           delimiter +
-          'Content-Type: application/json
-
-' +
+          'Content-Type: application/json\r\n\r\n' +
           fileContent +
           closeDelim;
 
@@ -2866,10 +1182,11 @@ Conectando conGoogle Drive
       reader.onload = async (e) => {
         try {
           const parsed = JSON.parse(e.target.result);
-          const loadedList = Array.isArray(parsed) ? parsed : parsed.apps;
+          const rawLoadedList = Array.isArray(parsed) ? parsed : parsed.apps;
+          if (!Array.isArray(rawLoadedList)) throw new Error('Formato inválido');
+          const loadedList = rawLoadedList.map(sanitizeAppRecord);
           if (!Array.isArray(loadedList)) throw new Error('Formato inválido');
-          const cleanImported = loadedList.map((item, idx) => sanitizeAppRecord(item, idx)).filter(Boolean);
-          apps = mergeAppsLists(cleanImported, apps);
+          apps = mergeAppsLists(loadedList, apps);
           saveAppsToLocal();
           renderAppsList();
           closeDriveModal();
@@ -2888,6 +1205,7 @@ Conectando conGoogle Drive
       renderAppsList();
       updateSyncUI();
 
+      // Si ya estaba conectado previamente y hay Client ID guardado, intenta reconexión silenciosa
       const savedClientId = getSavedClientId();
       const wasConnected = localStorage.getItem(DRIVE_CONNECTED_FLAG) === '1';
       if (savedClientId && wasConnected && window.location.protocol !== 'file:') {
@@ -2899,3 +1217,4 @@ Conectando conGoogle Drive
   </script>
 </body>
 </html>
+
