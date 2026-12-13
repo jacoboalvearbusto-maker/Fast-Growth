@@ -371,10 +371,13 @@
   <script>
     // Claves de almacenamiento local
     const APPS_STORAGE_KEY = 'mis_apps_v2_items';
+    const DELETED_URLS_STORAGE_KEY = 'mis_apps_v2_deleted_urls';
     const CLIENT_ID_STORAGE_KEY = 'mis_apps_google_client_id';
+    const DRIVE_FILE_ID_STORAGE_KEY = 'mis_apps_google_file_id';
     const DRIVE_CONNECTED_FLAG = 'mis_apps_google_connected';
     const DRIVE_FILENAME = 'mis-apps.json';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+
     // Configuración de conversión automática de rutas file:// o relativas a HTTPS
     const DEFAULT_HTTPS_BASE = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
     const FILE_TO_HTTPS_RULES = [];
@@ -390,22 +393,35 @@
     ];
 
     let apps = loadAppsFromLocal();
+    let deletedUrlsMap = loadDeletedUrlsFromLocal();
     let activeAppId = null;
 
     // Estado de Google OAuth y Drive API v3
     let tokenClient = null;
     let accessToken = null;
-    let driveFileId = null;
+    let driveFileId = localStorage.getItem(DRIVE_FILE_ID_STORAGE_KEY) || null;
     let syncState = 'disconnected'; // 'disconnected' | 'syncing' | 'synced' | 'error'
+    let lastSyncIso = null;
     let lastSyncText = '';
+    let driveSyncQueue = Promise.resolve();
 
     function isLocalFileUrl(url) {
       return /^file:\/\//i.test(String(url || '').trim());
     }
 
+    function isSafeHttpUrl(url) {
+      const clean = String(url || '').trim();
+      return /^https?:\/\/[^\s"'<>]+$/i.test(clean);
+    }
+
+    function isSafeHexColor(color) {
+      return /^#[0-9a-fA-F]{3,8}$/.test(String(color || '').trim());
+    }
+
     function convertFileOrRelativeUrlToHttps(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str) return '';
+
       for (const rule of FILE_TO_HTTPS_RULES) {
         if (rule && rule.pattern && rule.replaceWith !== undefined) {
           if (typeof rule.pattern === 'string' && str.includes(rule.pattern)) {
@@ -415,33 +431,45 @@
           }
         }
       }
-      if (isLocalFileUrl(str) || /\.html?($|[?#])/i.test(str) || !/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(str)) {
+
+      if (isLocalFileUrl(str) || /\.html?($|[?#])/i.test(str) || !/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(str)) {
         const normalized = str.replace(/\\/g, '/');
         const fileName = normalized.split('/').filter(Boolean).pop() || '';
         if (fileName) {
           return DEFAULT_HTTPS_BASE.replace(/\/?$/, '/') + fileName.replace(/^\/+/, '');
         }
       }
+
       return str;
     }
 
     function sanitizeAppRecord(app) {
-      if (!app || typeof app !== 'object') return app;
-      const url = String(app.url || '').trim();
-      if (isLocalFileUrl(url) || (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(url) && /\.html?($|[?#])/i.test(url))) {
-        const converted = convertFileOrRelativeUrlToHttps(url);
-        let subtitle = app.subtitle || '';
-        if (!subtitle || subtitle.includes('Archivo local') || subtitle.includes('file://') || subtitle.includes('Módulo local')) {
-          try {
-            const u = new URL(converted);
-            subtitle = `Aplicación web · ${u.hostname.replace(/^www\./i, '')}`;
-          } catch (e) {
-            subtitle = converted;
-          }
-        }
-        return { ...app, url: converted, subtitle };
+      if (!app || typeof app !== 'object') return null;
+      let url = String(app.url || '').trim();
+      if (isLocalFileUrl(url) || (!/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(url) && /\.html?($|[?#])/i.test(url))) {
+        url = convertFileOrRelativeUrlToHttps(url);
       }
-      return app;
+      if (!url) return null;
+
+      let subtitle = String(app.subtitle || '').trim();
+      if (/^https?:\/\//i.test(url) && (!subtitle || subtitle.includes('Archivo local') || subtitle.includes('file://') || subtitle.includes('Módulo local'))) {
+        try {
+          const u = new URL(url);
+          subtitle = `Aplicación web · ${u.hostname.replace(/^www\./i, '')}`;
+        } catch (e) {
+          subtitle = url;
+        }
+      }
+      const accent = isSafeHexColor(app.accent) ? app.accent.trim() : ACCENT_COLORS[0];
+      return {
+        id: String(app.id || ('app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))),
+        url,
+        title: String(app.title || 'App').trim() || 'App',
+        subtitle: subtitle || url,
+        icon: String(app.icon || '🧩').trim() || '🧩',
+        accent,
+        updatedAt: app.updatedAt || new Date().toISOString()
+      };
     }
 
     function normalizeHttpUrl(rawUrl) {
@@ -460,9 +488,20 @@
         const raw = localStorage.getItem(APPS_STORAGE_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed.map(sanitizeAppRecord) : [];
+        return Array.isArray(parsed) ? parsed.map(sanitizeAppRecord).filter(Boolean) : [];
       } catch (e) {
         return [];
+      }
+    }
+
+    function loadDeletedUrlsFromLocal() {
+      try {
+        const raw = localStorage.getItem(DELETED_URLS_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
       }
     }
 
@@ -474,6 +513,28 @@
       }
     }
 
+    function saveDeletedUrlsToLocal() {
+      try {
+        localStorage.setItem(DELETED_URLS_STORAGE_KEY, JSON.stringify(deletedUrlsMap));
+      } catch (e) {
+        // Ignorar errores de cuota
+      }
+    }
+
+    function markUrlAsDeleted(url, deletedAtIso = new Date().toISOString()) {
+      const key = String(url || '').trim().toLowerCase();
+      if (!key) return;
+      deletedUrlsMap[key] = deletedAtIso;
+      saveDeletedUrlsToLocal();
+    }
+
+    function clearDeletedUrlMark(url) {
+      const key = String(url || '').trim().toLowerCase();
+      if (!key || !deletedUrlsMap[key]) return;
+      delete deletedUrlsMap[key];
+      saveDeletedUrlsToLocal();
+    }
+
     function escapeHtml(text) {
       return String(text ?? '')
         .replace(/&/g, '&amp;')
@@ -481,6 +542,27 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    async function copyTextToClipboard(text, successMessage) {
+      const value = String(text || '');
+      if (!value) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          showToast(successMessage);
+          return;
+        }
+      } catch (e) {
+        // Continúa al respaldo con execCommand
+      }
+      const tempInput = document.createElement('input');
+      tempInput.value = value;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast(successMessage);
     }
 
     function showToast(message, type = 'ok') {
@@ -502,14 +584,14 @@
     // --- Detección automática inteligente al pegar un enlace ---
     function deduceAppMetadata(rawInput, index) {
       let cleanUrl = rawInput.trim();
-      if (isLocalFileUrl(cleanUrl) || (!/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//i.test(cleanUrl) && /\.html?($|[?#])/i.test(cleanUrl))) {
+      if (isLocalFileUrl(cleanUrl) || (!/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(cleanUrl) && /\.html?($|[?#])/i.test(cleanUrl))) {
         cleanUrl = convertFileOrRelativeUrlToHttps(cleanUrl);
       }
       let title = '';
       let subtitle = cleanUrl;
 
       try {
-        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(cleanUrl);
+        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+-.]*:/.test(cleanUrl);
         const looksLikeDomain = !cleanUrl.startsWith('.') && !cleanUrl.startsWith('/') && /^[\w-]+(\.[\w-]+)+/.test(cleanUrl);
         if (!hasProtocol && looksLikeDomain) {
           cleanUrl = 'https://' + cleanUrl;
@@ -532,7 +614,7 @@
             subtitle = u.hostname.replace(/^www\./i, '') + (u.pathname !== '/' ? u.pathname : '');
           }
         } else {
-          const normalized = cleanUrl.replace(/\/g, '/');
+          const normalized = cleanUrl.replace(/\\/g, '/');
           const fileName = normalized.split('/').filter(Boolean).pop() || cleanUrl;
           title = cleanFilenameToTitle(fileName);
           subtitle = isLocalFileUrl(cleanUrl)
@@ -600,6 +682,7 @@
       if (!raw) return;
 
       const newApp = deduceAppMetadata(raw, apps.length);
+      clearDeletedUrlMark(newApp.url);
       apps.unshift(newApp);
       input.value = '';
 
@@ -607,7 +690,7 @@
       renderAppsList();
 
       if (accessToken) {
-        await pushAppsToGoogleDrive();
+        await enqueueDrivePush();
       }
 
       if (isLocalFileUrl(newApp.url) && window.location.protocol === 'https:') {
@@ -624,7 +707,7 @@
 
       const input = document.getElementById('replacement-https-input');
       const nextUrl = normalizeHttpUrl(input.value);
-      if (!nextUrl || isLocalFileUrl(nextUrl)) {
+      if (!nextUrl || isLocalFileUrl(nextUrl) || !isSafeHttpUrl(nextUrl)) {
         showToast('Introduce un enlace web https:// válido', 'err');
         return;
       }
@@ -633,6 +716,7 @@
       if (idx === -1) return;
 
       const updatedMeta = deduceAppMetadata(nextUrl, idx);
+      clearDeletedUrlMark(nextUrl);
       apps[idx] = {
         ...apps[idx],
         url: nextUrl,
@@ -647,7 +731,7 @@
       showToast('Enlace cambiado a HTTPS');
 
       if (accessToken) {
-        await pushAppsToGoogleDrive();
+        await enqueueDrivePush();
       }
     }
 
@@ -669,13 +753,14 @@
         const badgeHtml = isBlockedFile
           ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 shrink-0">file://</span>`
           : '';
+        const safeAccent = isSafeHexColor(app.accent) ? app.accent : ACCENT_COLORS[0];
 
         return `
           <div
             onclick="openApp('${escapeHtml(app.id)}')"
             class="app-card cursor-pointer px-5 py-4 flex items-center justify-between gap-4 select-none group"
           >
-            <span class="accent-bar" style="background-color: ${escapeHtml(app.accent)};"></span>
+            <span class="accent-bar" style="background-color: ${escapeHtml(safeAccent)};"></span>
 
             <div class="flex items-center gap-4 min-w-0">
               <div class="w-11 h-11 rounded-xl bg-[#1f222c] border border-[#2a2f3e] flex items-center justify-center text-xl shrink-0">
@@ -730,7 +815,8 @@
       actions.classList.remove('hidden');
       actions.classList.add('flex');
 
-      document.getElementById('open-tab-link').href = app.url;
+      const safeHref = isSafeHttpUrl(app.url) || isLocalFileUrl(app.url) ? app.url : 'about:blank';
+      document.getElementById('open-tab-link').href = safeHref;
 
       const notice = document.getElementById('local-file-notice');
       const iframe = document.getElementById('app-iframe');
@@ -740,24 +826,18 @@
         iframe.classList.add('hidden');
         notice.classList.remove('hidden');
         document.getElementById('local-file-url-display').textContent = app.url;
-        document.getElementById('notice-open-tab-link').href = app.url;
+        document.getElementById('notice-open-tab-link').href = safeHref;
       } else {
         notice.classList.add('hidden');
         iframe.classList.remove('hidden');
-        iframe.src = app.url;
+        iframe.src = isSafeHttpUrl(app.url) ? app.url : 'about:blank';
       }
     }
 
     function copyActiveAppUrl() {
       const app = apps.find(a => a.id === activeAppId);
       if (!app) return;
-      const tempInput = document.createElement('input');
-      tempInput.value = app.url;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast('Ruta copiada');
+      copyTextToClipboard(app.url, 'Ruta copiada');
     }
 
     function closeActiveApp() {
@@ -785,30 +865,50 @@
 
     async function deleteAppById(event, id) {
       event.stopPropagation();
+      const target = apps.find(a => a.id === id);
+      if (target) {
+        markUrlAsDeleted(target.url);
+      }
       apps = apps.filter(a => a.id !== id);
       saveAppsToLocal();
       renderAppsList();
       showToast('App eliminada');
 
       if (accessToken) {
-        await pushAppsToGoogleDrive();
+        await enqueueDrivePush();
       }
     }
 
     async function deleteActiveApp() {
       if (!activeAppId) return;
       const id = activeAppId;
+      const target = apps.find(a => a.id === id);
+      if (target) {
+        markUrlAsDeleted(target.url);
+      }
       apps = apps.filter(a => a.id !== id);
       saveAppsToLocal();
       closeActiveApp();
       showToast('App eliminada');
 
       if (accessToken) {
-        await pushAppsToGoogleDrive();
+        await enqueueDrivePush();
       }
     }
 
     // --- Integración oficial Google Drive API v3 + Google Identity Services (OAuth 2.0) ---
+    function formatSyncTimestamp(isoString) {
+      if (!isoString) return 'hace un momento';
+      const parsed = new Date(isoString);
+      if (Number.isNaN(parsed.getTime())) return 'hace un momento';
+      const diffSec = Math.max(0, Math.floor((Date.now() - parsed.getTime()) / 1000));
+      if (diffSec < 30) return 'hace un momento';
+      if (diffSec < 60) return `hace ${diffSec} s`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `hace ${diffMin} min`;
+      return parsed.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
     function updateSyncUI() {
       const dot = document.getElementById('drive-status-dot');
       const label = document.getElementById('drive-status-label');
@@ -825,7 +925,8 @@
       } else if (syncState === 'synced' && accessToken) {
         dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
         label.textContent = 'Sincronizado';
-        substatus.textContent = lastSyncText || 'Sincronizado en Mi unidad · hace un momento';
+        const timeLabel = formatSyncTimestamp(lastSyncIso);
+        substatus.textContent = lastSyncText || `Sincronizado en Mi unidad · ${timeLabel}`;
         syncNowBtn.classList.remove('hidden');
         disconnectBtn.classList.remove('hidden');
       } else if (syncState === 'error') {
@@ -889,13 +990,7 @@
         showToast('Abre la web desde http://localhost o https:// primero', 'err');
         return;
       }
-      const tempInput = document.createElement('input');
-      tempInput.value = origin;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-      showToast(`Origen copiado: ${origin}`);
+      copyTextToClipboard(origin, `Origen copiado: ${origin}`);
     }
 
     function saveClientIdAndConnect() {
@@ -929,7 +1024,7 @@
         scope: DRIVE_SCOPE,
         callback: async (tokenResponse) => {
           if (tokenResponse.error) {
-            syncState = 'disconnected';
+            syncState = silent ? 'disconnected' : 'error';
             updateSyncUI();
             if (!silent) {
               showToast('No se pudo autorizar Google Drive', 'err');
@@ -942,7 +1037,12 @@
         }
       });
 
-      tokenClient.requestAccessToken({ prompt: silent ? '' : 'consent' });
+      tokenClient.requestAccessToken({ prompt: silent ? 'none' : 'consent' });
+    }
+
+    function enqueueDrivePush() {
+      driveSyncQueue = driveSyncQueue.then(() => pushAppsToGoogleDrive()).catch(() => {});
+      return driveSyncQueue;
     }
 
     // Busca 'mis-apps.json' en la raíz de "Mi unidad", descarga/fusiona o lo crea si no existe
@@ -952,46 +1052,82 @@
       updateSyncUI();
 
       try {
-        const query = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false and 'root' in parents`);
-        const searchRes = await fetch(
-          `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&spaces=drive`,
-          { headers: { Authorization: `Bearer ${accessToken}` } }
-        );
-
-        if (searchRes.status === 401) {
-          accessToken = null;
-          syncState = 'error';
-          updateSyncUI();
-          return;
+        let existingFile = null;
+        if (driveFileId) {
+          const metaRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?fields=id,name,trashed`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+          if (metaRes.status === 401) {
+            accessToken = null;
+            syncState = 'error';
+            updateSyncUI();
+            return;
+          }
+          if (metaRes.ok) {
+            const metaData = await metaRes.json();
+            if (!metaData.trashed) {
+              existingFile = metaData;
+            } else {
+              driveFileId = null;
+              localStorage.removeItem(DRIVE_FILE_ID_STORAGE_KEY);
+            }
+          } else {
+            driveFileId = null;
+            localStorage.removeItem(DRIVE_FILE_ID_STORAGE_KEY);
+          }
         }
-        if (!searchRes.ok) throw new Error('Error buscando archivo en Drive');
 
-        const searchData = await searchRes.json();
-        const existingFile = searchData.files && searchData.files[0];
+        if (!existingFile) {
+          const query = encodeURIComponent(`name='${DRIVE_FILENAME}' and trashed=false and 'root' in parents`);
+          const searchRes = await fetch(
+            `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&spaces=drive`,
+            { headers: { Authorization: `Bearer ${accessToken}` } }
+          );
+
+          if (searchRes.status === 401) {
+            accessToken = null;
+            syncState = 'error';
+            updateSyncUI();
+            return;
+          }
+          if (!searchRes.ok) throw new Error('Error buscando archivo en Drive');
+
+          const searchData = await searchRes.json();
+          existingFile = searchData.files && searchData.files[0];
+        }
 
         if (existingFile) {
           driveFileId = existingFile.id;
+          localStorage.setItem(DRIVE_FILE_ID_STORAGE_KEY, driveFileId);
           const fileRes = await fetch(
-            `https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`,
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media`,
             { headers: { Authorization: `Bearer ${accessToken}` } }
           );
           if (!fileRes.ok) throw new Error('Error descargando mis-apps.json');
 
           const remoteData = await fileRes.json();
           const remoteApps = Array.isArray(remoteData) ? remoteData : (remoteData.apps || []);
+          const remoteDeleted = (!Array.isArray(remoteData) && remoteData && typeof remoteData.deletedUrls === 'object')
+            ? remoteData.deletedUrls
+            : {};
 
-          // Fusiona apps remotas con las locales evitando duplicados por URL
-          const merged = mergeAppsLists(remoteApps, apps);
+          const mergedDeleted = mergeDeletedMaps(deletedUrlsMap, remoteDeleted);
+          const merged = mergeAppsLists(remoteApps, apps, mergedDeleted);
+          const listChanged = hasAppsListChanged(apps, merged) || JSON.stringify(deletedUrlsMap) !== JSON.stringify(mergedDeleted);
+
+          deletedUrlsMap = mergedDeleted;
           apps = merged;
+          saveDeletedUrlsToLocal();
           saveAppsToLocal();
           renderAppsList();
 
-          // Si había apps locales nuevas que no estaban en Drive, sube la lista fusionada
-          if (merged.length !== remoteApps.length) {
+          if (listChanged) {
             await pushAppsToGoogleDrive();
           } else {
+            lastSyncIso = new Date().toISOString();
+            lastSyncText = '';
             syncState = 'synced';
-            lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
             updateSyncUI();
           }
           showToast('Sincronizado con Mi unidad de Google Drive');
@@ -1008,19 +1144,69 @@
       }
     }
 
-    function mergeAppsLists(remoteList, localList) {
-      const seenUrls = new Set();
-      const result = [];
+    function mergeDeletedMaps(localMap, remoteMap) {
+      const merged = { ...(localMap || {}) };
+      if (!remoteMap || typeof remoteMap !== 'object') return merged;
+      for (const [key, val] of Object.entries(remoteMap)) {
+        if (!key) continue;
+        const prevTime = new Date(merged[key] || 0).getTime();
+        const nextTime = new Date(val || 0).getTime();
+        if (!merged[key] || nextTime >= prevTime) {
+          merged[key] = val || new Date().toISOString();
+        }
+      }
+      return merged;
+    }
+
+    function hasAppsListChanged(beforeList, afterList) {
+      if (beforeList.length !== afterList.length) return true;
+      const beforeKeys = beforeList.map(a => `${String(a.url || '').trim().toLowerCase()}|${a.title}|${a.url}`);
+      const afterKeys = afterList.map(a => `${String(a.url || '').trim().toLowerCase()}|${a.title}|${a.url}`);
+      return beforeKeys.some((v, idx) => v !== afterKeys[idx]);
+    }
+
+    function mergeAppsLists(remoteList, localList, mergedDeletedMap = deletedUrlsMap) {
+      const byUrl = new Map();
+      const orderedKeys = [];
+
       for (const rawItem of [...localList, ...remoteList]) {
         const item = sanitizeAppRecord(rawItem);
         if (!item || !item.url) continue;
         const key = item.url.trim().toLowerCase();
-        if (!seenUrls.has(key)) {
-          seenUrls.add(key);
-          result.push(item);
+        const itemTime = new Date(item.updatedAt || 0).getTime();
+        const deletedAtIso = mergedDeletedMap[key];
+        const deletedTime = deletedAtIso ? new Date(deletedAtIso).getTime() : 0;
+
+        if (deletedAtIso && deletedTime >= itemTime) {
+          continue;
+        }
+
+        if (!byUrl.has(key)) {
+          orderedKeys.push(key);
+          byUrl.set(key, item);
+        } else {
+          const prev = byUrl.get(key);
+          const prevTime = new Date(prev.updatedAt || 0).getTime();
+          if (itemTime >= prevTime) {
+            byUrl.set(key, { ...prev, ...item });
+          }
         }
       }
-      return result;
+
+      return orderedKeys.map(k => byUrl.get(k)).filter(Boolean);
+    }
+
+    function buildDrivePayload() {
+      return JSON.stringify(
+        {
+          app: 'Mis Apps',
+          updatedAt: new Date().toISOString(),
+          apps,
+          deletedUrls: deletedUrlsMap
+        },
+        null,
+        2
+      );
     }
 
     async function createDriveFileInRoot() {
@@ -1029,11 +1215,7 @@
         mimeType: 'application/json',
         parents: ['root']
       };
-      const fileContent = JSON.stringify(
-        { app: 'Mis Apps', updatedAt: new Date().toISOString(), apps },
-        null,
-        2
-      );
+      const fileContent = buildDrivePayload();
 
       const boundary = '-------314159265358979323846';
       const delimiter = `\r\n--${boundary}\r\n`;
@@ -1063,8 +1245,10 @@
       if (!res.ok) throw new Error('Error creando mis-apps.json en Drive');
       const created = await res.json();
       driveFileId = created.id;
+      localStorage.setItem(DRIVE_FILE_ID_STORAGE_KEY, driveFileId);
+      lastSyncIso = new Date().toISOString();
+      lastSyncText = '';
       syncState = 'synced';
-      lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
       updateSyncUI();
     }
 
@@ -1081,11 +1265,7 @@
 
       try {
         const metadata = { name: DRIVE_FILENAME, mimeType: 'application/json' };
-        const fileContent = JSON.stringify(
-          { app: 'Mis Apps', updatedAt: new Date().toISOString(), apps },
-          null,
-          2
-        );
+        const fileContent = buildDrivePayload();
 
         const boundary = '-------314159265358979323846';
         const delimiter = `\r\n--${boundary}\r\n`;
@@ -1101,7 +1281,7 @@
           closeDelim;
 
         const res = await fetch(
-          `https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=multipart`,
+          `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveFileId)}?uploadType=multipart`,
           {
             method: 'PATCH',
             headers: {
@@ -1121,8 +1301,9 @@
         }
         if (!res.ok) throw new Error('Error al actualizar en Google Drive');
 
+        lastSyncIso = new Date().toISOString();
+        lastSyncText = '';
         syncState = 'synced';
-        lastSyncText = 'Sincronizado en Mi unidad · hace un momento';
         updateSyncUI();
       } catch (err) {
         console.error(err);
@@ -1151,7 +1332,9 @@
       }
       accessToken = null;
       driveFileId = null;
+      lastSyncIso = null;
       localStorage.removeItem(DRIVE_CONNECTED_FLAG);
+      localStorage.removeItem(DRIVE_FILE_ID_STORAGE_KEY);
       syncState = 'disconnected';
       updateSyncUI();
       closeDriveModal();
@@ -1160,7 +1343,7 @@
 
     // --- Alternativa secundaria: Exportar / Importar JSON manual ---
     function exportManualJSON() {
-      const payload = JSON.stringify({ app: 'Mis Apps', exportedAt: new Date().toISOString(), apps }, null, 2);
+      const payload = buildDrivePayload();
       const blob = new Blob([payload], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1182,14 +1365,19 @@
           const parsed = JSON.parse(e.target.result);
           const rawLoadedList = Array.isArray(parsed) ? parsed : parsed.apps;
           if (!Array.isArray(rawLoadedList)) throw new Error('Formato inválido');
-          const loadedList = rawLoadedList.map(sanitizeAppRecord);
-          if (!Array.isArray(loadedList)) throw new Error('Formato inválido');
-          apps = mergeAppsLists(loadedList, apps);
+          const importedDeleted = (!Array.isArray(parsed) && parsed && typeof parsed.deletedUrls === 'object')
+            ? parsed.deletedUrls
+            : {};
+          const mergedDeleted = mergeDeletedMaps(deletedUrlsMap, importedDeleted);
+          const loadedList = rawLoadedList.map(sanitizeAppRecord).filter(Boolean);
+          apps = mergeAppsLists(loadedList, apps, mergedDeleted);
+          deletedUrlsMap = mergedDeleted;
+          saveDeletedUrlsToLocal();
           saveAppsToLocal();
           renderAppsList();
           closeDriveModal();
           showToast('Enlaces importados correctamente');
-          if (accessToken) await pushAppsToGoogleDrive();
+          if (accessToken) await enqueueDrivePush();
         } catch (err) {
           showToast('Archivo JSON no válido', 'err');
         }
@@ -1215,4 +1403,3 @@
   </script>
 </body>
 </html>
-
