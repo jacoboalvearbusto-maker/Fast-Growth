@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mis Apps · Tu progreso, a salvo</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Identity Services (OAuth 2.0) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <!-- Fuente Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -32,8 +29,6 @@
       font-family: 'Inter', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
-    /* Tarjeta oscura con borde izquierdo grueso de acento */
     .app-card {
       position: relative;
       background-color: #16181f;
@@ -59,7 +54,6 @@
       border-top-left-radius: 15px;
       border-bottom-left-radius: 15px;
     }
-
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0b0c10; }
     ::-webkit-scrollbar-thumb { background: #262c3a; border-radius: 9999px; }
@@ -68,10 +62,9 @@
 </head>
 <body class="bg-[#0b0c10] text-gray-100 min-h-screen flex flex-col">
 
-  <!-- Barra superior minimalista -->
+  <!-- Barra superior -->
   <header class="sticky top-0 z-30 bg-[#0b0c10]/95 backdrop-blur-md border-b border-[#1c202b]">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <!-- Izquierda: Título y subtítulo (o botón Volver cuando hay app abierta) -->
       <div class="flex items-center gap-3 min-w-0">
         <button
           id="back-btn"
@@ -98,16 +91,21 @@
         </div>
       </div>
 
-      <!-- Derecha: Estado + controles Google Drive / App activa -->
       <div class="flex items-center gap-2 shrink-0">
-        <!-- Acciones cuando hay una app abierta a pantalla completa -->
         <div id="active-app-actions" class="hidden items-center gap-1.5">
+          <button
+            type="button"
+            onclick="openEditActiveAppModal()"
+            class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-gray-300 transition-colors cursor-pointer"
+          >
+            Editar
+          </button>
           <a
             id="open-tab-link"
             href="#"
             target="_blank"
             rel="noopener noreferrer"
-            class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-gray-300 transition-colors"
+            class="px-2.5 py-1.5 rounded-xl bg-[#16181f] hover:bg-[#1e222c] border border-[#252a38] text-xs font-medium text-emerald-300 transition-colors"
           >
             Abrir en pestaña nueva ↗
           </a>
@@ -119,7 +117,6 @@
           </button>
         </div>
 
-        <!-- Botón principal de estado y conexión con Google Drive -->
         <div id="drive-controls" class="flex items-center gap-1.5">
           <button
             id="drive-main-btn"
@@ -152,9 +149,8 @@
     </div>
   </header>
 
-  <!-- Vista 1: Lanzador principal con barra única para pegar enlace -->
+  <!-- Vista 1: Lanzador principal -->
   <main id="launcher-view" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Único campo para pegar enlace y Guardar -->
     <form id="quick-add-form" onsubmit="handleAddLink(event)" class="flex items-center gap-2.5">
       <input
         id="link-input"
@@ -162,7 +158,7 @@
         required
         autocomplete="off"
         spellcheck="false"
-        placeholder="Pega aquí el enlace (https://... o ruta .html) y pulsa Guardar..."
+        placeholder="Pega aquí la URL web (https://...) o nombre de archivo .html y pulsa Guardar..."
         class="flex-1 px-4 py-3.5 rounded-2xl bg-[#16181f] border border-[#232734] focus:border-blue-500 focus:outline-none text-sm text-white placeholder-gray-500 transition-colors"
       />
       <button
@@ -173,13 +169,11 @@
       </button>
     </form>
 
-    <!-- Lista vertical de tarjetas oscuras -->
     <section id="apps-list" class="space-y-3"></section>
   </main>
 
-  <!-- Vista 2: Visor a pantalla completa dentro de Mis Apps -->
+  <!-- Vista 2: Visor a pantalla completa -->
   <section id="fullscreen-view" class="hidden flex-1 w-full flex flex-col bg-[#0b0c10]">
-    <!-- Aviso y cambio directo a https:// cuando la app apunta a file:// -->
     <div id="local-file-notice" class="hidden flex-1 w-full flex items-center justify-center p-6">
       <div class="max-w-lg w-full rounded-2xl bg-[#16181f] border border-amber-500/35 p-6 space-y-4 shadow-2xl">
         <div class="space-y-1.5">
@@ -190,7 +184,7 @@
             Este enlace apunta a un archivo local (file://)
           </h2>
           <p class="text-xs sm:text-sm text-gray-400 leading-relaxed">
-            Los navegadores bloquean incrustar rutas <code class="text-amber-300">file://</code> en una web <code class="text-cyan-400">https://</code>. Sustituye aquí abajo la ruta por tu enlace <code class="text-cyan-400">https://</code>:
+            Al abrir en pestaña nueva desde <code class="text-cyan-400">https://</code>, los archivos <code class="text-amber-300">file://</code> no comparten datos con la web. Sustituye aquí por tu enlace publicado en GitHub Pages (<code class="text-cyan-400">https://...</code>):
           </p>
         </div>
 
@@ -242,7 +236,6 @@
               Volver
             </button>
           </div>
-
           <button
             type="button"
             onclick="deleteActiveApp()"
@@ -264,7 +257,32 @@
     ></iframe>
   </section>
 
-  <!-- Modal de Configuración y Conexión Directa con Google Drive (OAuth 2.0) -->
+  <!-- Modal de Edición de App -->
+  <div id="edit-app-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#16181f] border border-[#252a38] rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-bold text-white">Editar aplicación</h2>
+        <button onclick="closeEditAppModal()" class="text-gray-400 hover:text-white px-2 py-1 rounded-lg cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveEditedApp(event)" class="space-y-3">
+        <input type="hidden" id="edit-app-id" />
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Nombre</label>
+          <input id="edit-app-title" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0c10] border border-[#252a38] focus:border-blue-500 focus:outline-none text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">URL (https://...)</label>
+          <input id="edit-app-url" type="text" required spellcheck="false" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0c10] border border-[#252a38] focus:border-blue-500 focus:outline-none text-xs text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEditAppModal()" class="px-3.5 py-2 rounded-xl bg-[#1c202b] text-xs font-semibold text-gray-300 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white cursor-pointer">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Configuración de Google Drive -->
   <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#16181f] border border-[#252a38] rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-5 my-auto">
       <div class="flex items-start justify-between gap-3">
@@ -277,15 +295,13 @@
         <button onclick="closeDriveModal()" class="text-gray-400 hover:text-white text-base px-2 py-1 rounded-lg cursor-pointer">✕</button>
       </div>
 
-      <!-- Aviso automático si se abre desde file:// -->
       <div id="file-protocol-warning" class="hidden p-3.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-xs text-amber-200 space-y-1.5">
         <p class="font-bold text-amber-300">⚠ Estás abriendo este archivo localmente (file://)</p>
         <p class="leading-relaxed">
-          Por seguridad de Google, el inicio de sesión OAuth requiere abrir la app desde <code class="bg-black/40 px-1 rounded">http://localhost</code> o una URL <code class="bg-black/40 px-1 rounded">https://</code>. Si ahora estás sin servidor, usa los botones de <strong>Exportar / Importar JSON</strong> de abajo.
+          Google OAuth requiere abrir la app desde <code class="bg-black/40 px-1 rounded">https://jacoboalvearbusto-maker.github.io</code>. Si ahora estás en local, usa <strong>Exportar / Importar JSON</strong>.
         </p>
       </div>
 
-      <!-- Campo para Google OAuth Client ID -->
       <div class="space-y-2">
         <label for="client-id-input" class="block text-xs font-semibold text-gray-200">
           Google OAuth Client ID
@@ -308,7 +324,6 @@
         </div>
       </div>
 
-      <!-- Guía ultrabreve en 4 puntos + botón Copiar origen -->
       <div class="p-3.5 rounded-xl bg-[#0b0c10] border border-[#232734] space-y-2.5 text-xs text-gray-300">
         <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-[#1c202b]">
           <span class="text-gray-400 truncate">Origen actual: <code id="current-origin-text" class="text-cyan-400"></code></span>
@@ -320,24 +335,11 @@
             Copiar origen
           </button>
         </div>
-
-        <ol class="list-decimal list-inside space-y-1.5 text-gray-400 leading-relaxed">
-          <li>
-            Abre <a href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Google Cloud Console</a> y crea o selecciona un proyecto.
-          </li>
-          <li>
-            Activa <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Google Drive API</a> en la biblioteca de APIs.
-          </li>
-          <li>
-            En <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" class="text-blue-400 hover:underline font-medium">Credenciales</a>, crea un <strong>ID de cliente de OAuth → Aplicación web</strong> (añade tu correo en <em>Usuarios de prueba</em> si está en modo prueba).
-          </li>
-          <li>
-            En <strong>Orígenes de JavaScript autorizados</strong>, pega el origen copiado arriba y pega aquí tu Client ID.
-          </li>
-        </ol>
+        <p class="text-gray-400 leading-relaxed">
+          Asegúrate de tener <code class="text-cyan-400">https://jacoboalvearbusto-maker.github.io</code> añadido en <strong>Orígenes de JavaScript autorizados</strong> dentro de Google Cloud Console.
+        </p>
       </div>
 
-      <!-- Acciones de sesión activa o alternativa manual JSON -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#232734]">
         <div class="flex items-center gap-2">
           <button
@@ -365,11 +367,9 @@
     </div>
   </div>
 
-  <!-- Contenedor de notificaciones toast -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    // Claves de almacenamiento local
     const APPS_STORAGE_KEY = 'mis_apps_v2_items';
     const DELETED_URLS_STORAGE_KEY = 'mis_apps_v2_deleted_urls';
     const CLIENT_ID_STORAGE_KEY = 'mis_apps_google_client_id';
@@ -378,29 +378,19 @@
     const DRIVE_FILENAME = 'mis-apps.json';
     const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
-    // Configuración de conversión automática de rutas file:// o relativas a HTTPS
+    const DEFAULT_CLIENT_ID = '360994798193-459stsq5usu28c1atch5utot3ko3i231.apps.googleusercontent.com';
     const DEFAULT_HTTPS_BASE = 'https://jacoboalvearbusto-maker.github.io/mis-apps/';
-    const FILE_TO_HTTPS_RULES = [];
 
-    // Paleta de acentos laterales distintivos
-    const ACCENT_COLORS = [
-      '#f59e0b', // Ámbar
-      '#06b6d4', // Cian
-      '#f43f5e', // Rosa
-      '#3b82f6', // Azul
-      '#10b981', // Esmeralda
-      '#8b5cf6'  // Violeta
-    ];
+    const ACCENT_COLORS = ['#f59e0b', '#06b6d4', '#f43f5e', '#3b82f6', '#10b981', '#8b5cf6'];
 
     let apps = loadAppsFromLocal();
     let deletedUrlsMap = loadDeletedUrlsFromLocal();
     let activeAppId = null;
 
-    // Estado de Google OAuth y Drive API v3
     let tokenClient = null;
     let accessToken = null;
     let driveFileId = localStorage.getItem(DRIVE_FILE_ID_STORAGE_KEY) || null;
-    let syncState = 'disconnected'; // 'disconnected' | 'syncing' | 'synced' | 'error'
+    let syncState = 'disconnected';
     let lastSyncIso = null;
     let lastSyncText = '';
     let driveSyncQueue = Promise.resolve();
@@ -418,35 +408,32 @@
       return /^#[0-9a-fA-F]{3,8}$/.test(String(color || '').trim());
     }
 
+    function sanitizeFilenameForGithub(rawName) {
+      return decodeURIComponent(String(rawName || ''))
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-zA-Z0-9._-]/g, '');
+    }
+
     function convertFileOrRelativeUrlToHttps(rawUrl) {
       const str = String(rawUrl || '').trim();
       if (!str) return '';
 
-      for (const rule of FILE_TO_HTTPS_RULES) {
-        if (rule && rule.pattern && rule.replaceWith !== undefined) {
-          if (typeof rule.pattern === 'string' && str.includes(rule.pattern)) {
-            return str.replace(rule.pattern, rule.replaceWith);
-          } else if (rule.pattern instanceof RegExp && rule.pattern.test(str)) {
-            return str.replace(rule.pattern, rule.replaceWith);
-          }
-        }
-      }
-
-      if (isLocalFileUrl(str) || /\.html?($|[?#])/i.test(str) || !/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(str)) {
+      if (isLocalFileUrl(str) || /\.html?($|[?#])/i.test(str) || !/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//i.test(str)) {
         const normalized = str.replace(/\\/g, '/');
-        const fileName = normalized.split('/').filter(Boolean).pop() || '';
-        if (fileName) {
-          return DEFAULT_HTTPS_BASE.replace(/\/?$/, '/') + fileName.replace(/^\/+/, '');
+        const rawFileName = normalized.split('/').filter(Boolean).pop() || '';
+        const cleanFileName = sanitizeFilenameForGithub(rawFileName);
+        if (cleanFileName) {
+          return DEFAULT_HTTPS_BASE.replace(/\/?$/, '/') + cleanFileName.replace(/^\/+/, '');
         }
       }
-
       return str;
     }
 
     function sanitizeAppRecord(app) {
       if (!app || typeof app !== 'object') return null;
       let url = String(app.url || '').trim();
-      if (isLocalFileUrl(url) || (!/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(url) && /\.html?($|[?#])/i.test(url))) {
+      if (isLocalFileUrl(url) || (!/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//i.test(url) && /\.html?($|[?#])/i.test(url))) {
         url = convertFileOrRelativeUrlToHttps(url);
       }
       if (!url) return null;
@@ -516,9 +503,7 @@
     function saveDeletedUrlsToLocal() {
       try {
         localStorage.setItem(DELETED_URLS_STORAGE_KEY, JSON.stringify(deletedUrlsMap));
-      } catch (e) {
-        // Ignorar errores de cuota
-      }
+      } catch (e) {}
     }
 
     function markUrlAsDeleted(url, deletedAtIso = new Date().toISOString()) {
@@ -553,9 +538,7 @@
           showToast(successMessage);
           return;
         }
-      } catch (e) {
-        // Continúa al respaldo con execCommand
-      }
+      } catch (e) {}
       const tempInput = document.createElement('input');
       tempInput.value = value;
       document.body.appendChild(tempInput);
@@ -581,17 +564,16 @@
       }, 2600);
     }
 
-    // --- Detección automática inteligente al pegar un enlace ---
     function deduceAppMetadata(rawInput, index) {
       let cleanUrl = rawInput.trim();
-      if (isLocalFileUrl(cleanUrl) || (!/^[a-zA-Z][a-zA-Z\d+-.]*:\/\//i.test(cleanUrl) && /\.html?($|[?#])/i.test(cleanUrl))) {
+      if (isLocalFileUrl(cleanUrl) || (!/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//i.test(cleanUrl) && /\.html?($|[?#])/i.test(cleanUrl))) {
         cleanUrl = convertFileOrRelativeUrlToHttps(cleanUrl);
       }
       let title = '';
       let subtitle = cleanUrl;
 
       try {
-        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+-.]*:/.test(cleanUrl);
+        const hasProtocol = /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(cleanUrl);
         const looksLikeDomain = !cleanUrl.startsWith('.') && !cleanUrl.startsWith('/') && /^[\w-]+(\.[\w-]+)+/.test(cleanUrl);
         if (!hasProtocol && looksLikeDomain) {
           cleanUrl = 'https://' + cleanUrl;
@@ -617,9 +599,7 @@
           const normalized = cleanUrl.replace(/\\/g, '/');
           const fileName = normalized.split('/').filter(Boolean).pop() || cleanUrl;
           title = cleanFilenameToTitle(fileName);
-          subtitle = isLocalFileUrl(cleanUrl)
-            ? `Archivo local (file://) · ${cleanUrl}`
-            : `Módulo local · ${cleanUrl}`;
+          subtitle = cleanUrl;
         }
       } catch (e) {
         const fallbackName = cleanUrl.split('/').filter(Boolean).pop() || cleanUrl;
@@ -629,16 +609,13 @@
 
       if (!title) title = 'Mi App ' + (index + 1);
 
-      const icon = pickIconForTitle(title + ' ' + cleanUrl);
-      const accent = ACCENT_COLORS[index % ACCENT_COLORS.length];
-
       return {
         id: 'app_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         url: cleanUrl,
         title,
         subtitle,
-        icon,
-        accent,
+        icon: pickIconForTitle(title + ' ' + cleanUrl),
+        accent: ACCENT_COLORS[index % ACCENT_COLORS.length],
         updatedAt: new Date().toISOString()
       };
     }
@@ -671,10 +648,10 @@
       if (/tarea|lista|check|habito|hábito|dia|día/.test(t)) return '✅';
       if (/musica|música|audio|podcast/.test(t)) return '🎧';
       if (/calendario|agenda|horario|fecha/.test(t)) return '📅';
+      if (/medita|respiraci/.test(t)) return '🧘';
       return '🧩';
     }
 
-    // --- Gestión de tarjetas (añadir, abrir, cambiar a HTTPS, eliminar) ---
     async function handleAddLink(event) {
       event.preventDefault();
       const input = document.getElementById('link-input');
@@ -683,21 +660,81 @@
 
       const newApp = deduceAppMetadata(raw, apps.length);
       clearDeletedUrlMark(newApp.url);
-      apps.unshift(newApp);
-      input.value = '';
 
+      const existingIdx = apps.findIndex(a => a.url.trim().toLowerCase() === newApp.url.trim().toLowerCase());
+      if (existingIdx !== -1) {
+        apps[existingIdx] = { ...apps[existingIdx], ...newApp, id: apps[existingIdx].id };
+      } else {
+        apps.unshift(newApp);
+      }
+
+      input.value = '';
       saveAppsToLocal();
       renderAppsList();
 
       if (accessToken) {
         await enqueueDrivePush();
       }
+      showToast(`Guardada: ${newApp.title}`);
+    }
 
-      if (isLocalFileUrl(newApp.url) && window.location.protocol === 'https:') {
-        openApp(newApp.id);
-        showToast('Enlace file:// detectado: pega su dirección https:// para cambiarlo', 'err');
-      } else {
-        showToast(`Guardada: ${newApp.title}`);
+    function openEditAppModalById(event, id) {
+      event.stopPropagation();
+      const app = apps.find(a => a.id === id);
+      if (!app) return;
+      document.getElementById('edit-app-id').value = app.id;
+      document.getElementById('edit-app-title').value = app.title;
+      document.getElementById('edit-app-url').value = app.url;
+      document.getElementById('edit-app-modal').classList.remove('hidden');
+    }
+
+    function openEditActiveAppModal() {
+      if (!activeAppId) return;
+      const app = apps.find(a => a.id === activeAppId);
+      if (!app) return;
+      document.getElementById('edit-app-id').value = app.id;
+      document.getElementById('edit-app-title').value = app.title;
+      document.getElementById('edit-app-url').value = app.url;
+      document.getElementById('edit-app-modal').classList.remove('hidden');
+    }
+
+    function closeEditAppModal() {
+      document.getElementById('edit-app-modal').classList.add('hidden');
+    }
+
+    async function saveEditedApp(event) {
+      event.preventDefault();
+      const id = document.getElementById('edit-app-id').value;
+      const newTitle = document.getElementById('edit-app-title').value.trim();
+      const nextUrl = normalizeHttpUrl(document.getElementById('edit-app-url').value);
+      if (!newTitle || !isSafeHttpUrl(nextUrl)) {
+        showToast('Introduce un nombre y una URL https:// válida', 'err');
+        return;
+      }
+
+      const idx = apps.findIndex(a => a.id === id);
+      if (idx === -1) return;
+
+      const meta = deduceAppMetadata(nextUrl, idx);
+      clearDeletedUrlMark(nextUrl);
+      apps[idx] = {
+        ...apps[idx],
+        title: newTitle,
+        url: nextUrl,
+        subtitle: meta.subtitle,
+        icon: pickIconForTitle(newTitle + ' ' + nextUrl),
+        updatedAt: new Date().toISOString()
+      };
+
+      saveAppsToLocal();
+      renderAppsList();
+      closeEditAppModal();
+      if (activeAppId === id) {
+        openApp(id);
+      }
+      showToast('Cambios guardados');
+      if (accessToken) {
+        await enqueueDrivePush();
       }
     }
 
@@ -742,19 +779,14 @@
         container.innerHTML = `
           <div class="rounded-2xl border border-dashed border-[#232734] bg-[#16181f]/50 py-14 px-6 text-center space-y-1.5">
             <p class="text-sm font-semibold text-gray-300">No hay enlaces guardados todavía</p>
-            <p class="text-xs text-gray-500">Pega una URL o ruta .html arriba y pulsa Guardar para crear tu primera tarjeta.</p>
+            <p class="text-xs text-gray-500">Pega una URL https:// arriba y pulsa Guardar para crear tu primera tarjeta.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = apps.map(app => {
-        const isBlockedFile = isLocalFileUrl(app.url) && window.location.protocol === 'https:';
-        const badgeHtml = isBlockedFile
-          ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-[11px] font-semibold text-amber-300 shrink-0">file://</span>`
-          : '';
         const safeAccent = isSafeHexColor(app.accent) ? app.accent : ACCENT_COLORS[0];
-
         return `
           <div
             onclick="openApp('${escapeHtml(app.id)}')"
@@ -771,7 +803,6 @@
                   <span class="text-[15px] sm:text-base font-bold text-white leading-snug truncate">
                     ${escapeHtml(app.title)}
                   </span>
-                  ${badgeHtml}
                 </div>
                 <div class="text-xs sm:text-[13px] text-[#8e95a5] leading-snug truncate mt-0.5">
                   ${escapeHtml(app.subtitle)}
@@ -779,7 +810,15 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onclick="openEditAppModalById(event, '${escapeHtml(app.id)}')"
+                title="Editar"
+                class="opacity-75 sm:opacity-0 sm:group-hover:opacity-100 px-2 py-1 rounded-lg text-xs text-gray-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+              >
+                ✎
+              </button>
               <button
                 type="button"
                 onclick="deleteAppById(event, '${escapeHtml(app.id)}')"
@@ -816,7 +855,14 @@
       actions.classList.add('flex');
 
       const safeHref = isSafeHttpUrl(app.url) || isLocalFileUrl(app.url) ? app.url : 'about:blank';
-      document.getElementById('open-tab-link').href = safeHref;
+      const openTabEl = document.getElementById('open-tab-link');
+      openTabEl.href = safeHref;
+      openTabEl.onclick = (e) => {
+        if (isLocalFileUrl(app.url) && window.location.protocol === 'https:') {
+          e.preventDefault();
+          showToast('Cambia primero la ruta file:// a https:// para abrir con datos en la web', 'err');
+        }
+      };
 
       const notice = document.getElementById('local-file-notice');
       const iframe = document.getElementById('app-iframe');
@@ -866,37 +912,26 @@
     async function deleteAppById(event, id) {
       event.stopPropagation();
       const target = apps.find(a => a.id === id);
-      if (target) {
-        markUrlAsDeleted(target.url);
-      }
+      if (target) markUrlAsDeleted(target.url);
       apps = apps.filter(a => a.id !== id);
       saveAppsToLocal();
       renderAppsList();
       showToast('App eliminada');
-
-      if (accessToken) {
-        await enqueueDrivePush();
-      }
+      if (accessToken) await enqueueDrivePush();
     }
 
     async function deleteActiveApp() {
       if (!activeAppId) return;
       const id = activeAppId;
       const target = apps.find(a => a.id === id);
-      if (target) {
-        markUrlAsDeleted(target.url);
-      }
+      if (target) markUrlAsDeleted(target.url);
       apps = apps.filter(a => a.id !== id);
       saveAppsToLocal();
       closeActiveApp();
       showToast('App eliminada');
-
-      if (accessToken) {
-        await enqueueDrivePush();
-      }
+      if (accessToken) await enqueueDrivePush();
     }
 
-    // --- Integración oficial Google Drive API v3 + Google Identity Services (OAuth 2.0) ---
     function formatSyncTimestamp(isoString) {
       if (!isoString) return 'hace un momento';
       const parsed = new Date(isoString);
@@ -944,7 +979,7 @@
     }
 
     function getSavedClientId() {
-      return (localStorage.getItem(CLIENT_ID_STORAGE_KEY) || '').trim();
+      return (localStorage.getItem(CLIENT_ID_STORAGE_KEY) || DEFAULT_CLIENT_ID).trim();
     }
 
     function handleDriveButtonClick() {
@@ -961,9 +996,7 @@
     }
 
     function openDriveModal() {
-      const savedId = getSavedClientId();
-      document.getElementById('client-id-input').value = savedId;
-
+      document.getElementById('client-id-input').value = getSavedClientId();
       const origin = window.location.origin && window.location.origin !== 'null'
         ? window.location.origin
         : 'file:// (sin origen web)';
@@ -987,7 +1020,7 @@
     function copyCurrentOrigin() {
       const origin = window.location.origin;
       if (!origin || origin === 'null') {
-        showToast('Abre la web desde http://localhost o https:// primero', 'err');
+        showToast('Abre la web desde https:// primero', 'err');
         return;
       }
       copyTextToClipboard(origin, `Origen copiado: ${origin}`);
@@ -1007,7 +1040,7 @@
     function requestGoogleAccessToken(clientId, silent = false) {
       if (window.location.protocol === 'file:') {
         openDriveModal();
-        showToast('Google OAuth requiere abrir la app en http:// o https://', 'err');
+        showToast('Google OAuth requiere abrir la app en https://', 'err');
         return;
       }
 
@@ -1026,9 +1059,7 @@
           if (tokenResponse.error) {
             syncState = silent ? 'disconnected' : 'error';
             updateSyncUI();
-            if (!silent) {
-              showToast('No se pudo autorizar Google Drive', 'err');
-            }
+            if (!silent) showToast('No se pudo autorizar Google Drive', 'err');
             return;
           }
           accessToken = tokenResponse.access_token;
@@ -1045,7 +1076,6 @@
       return driveSyncQueue;
     }
 
-    // Busca 'mis-apps.json' en la raíz de "Mi unidad", descarga/fusiona o lo crea si no existe
     async function initialDriveSync() {
       if (!accessToken) return;
       syncState = 'syncing';
@@ -1084,7 +1114,6 @@
             `https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,modifiedTime)&spaces=drive`,
             { headers: { Authorization: `Bearer ${accessToken}` } }
           );
-
           if (searchRes.status === 401) {
             accessToken = null;
             syncState = 'error';
@@ -1092,7 +1121,6 @@
             return;
           }
           if (!searchRes.ok) throw new Error('Error buscando archivo en Drive');
-
           const searchData = await searchRes.json();
           existingFile = searchData.files && searchData.files[0];
         }
@@ -1132,7 +1160,6 @@
           }
           showToast('Sincronizado con Mi unidad de Google Drive');
         } else {
-          // Crea mis-apps.json en la raíz de "Mi unidad"
           await createDriveFileInRoot();
           showToast('Creado mis-apps.json en Mi unidad');
         }
@@ -1160,8 +1187,8 @@
 
     function hasAppsListChanged(beforeList, afterList) {
       if (beforeList.length !== afterList.length) return true;
-      const beforeKeys = beforeList.map(a => `${String(a.url || '').trim().toLowerCase()}|${a.title}|${a.url}`);
-      const afterKeys = afterList.map(a => `${String(a.url || '').trim().toLowerCase()}|${a.title}|${a.url}`);
+      const beforeKeys = beforeList.map(a => `${String(a.url||'').trim().toLowerCase()}|${a.title}|${a.updatedAt}`);
+      const afterKeys = afterList.map(a => `${String(a.url||'').trim().toLowerCase()}|${a.title}|${a.updatedAt}`);
       return beforeKeys.some((v, idx) => v !== afterKeys[idx]);
     }
 
@@ -1177,9 +1204,7 @@
         const deletedAtIso = mergedDeletedMap[key];
         const deletedTime = deletedAtIso ? new Date(deletedAtIso).getTime() : 0;
 
-        if (deletedAtIso && deletedTime >= itemTime) {
-          continue;
-        }
+        if (deletedAtIso && deletedTime >= itemTime) continue;
 
         if (!byUrl.has(key)) {
           orderedKeys.push(key);
@@ -1192,7 +1217,6 @@
           }
         }
       }
-
       return orderedKeys.map(k => byUrl.get(k)).filter(Boolean);
     }
 
@@ -1210,37 +1234,24 @@
     }
 
     async function createDriveFileInRoot() {
-      const metadata = {
-        name: DRIVE_FILENAME,
-        mimeType: 'application/json',
-        parents: ['root']
-      };
+      const metadata = { name: DRIVE_FILENAME, mimeType: 'application/json', parents: ['root'] };
       const fileContent = buildDrivePayload();
-
       const boundary = '-------314159265358979323846';
       const delimiter = `\r\n--${boundary}\r\n`;
       const closeDelim = `\r\n--${boundary}--`;
 
       const multipartBody =
-        delimiter +
-        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-        JSON.stringify(metadata) +
-        delimiter +
-        'Content-Type: application/json\r\n\r\n' +
-        fileContent +
-        closeDelim;
+        delimiter + 'Content-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) +
+        delimiter + 'Content-Type: application/json\r\n\r\n' + fileContent + closeDelim;
 
-      const res = await fetch(
-        'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': `multipart/related; boundary="${boundary}"`
-          },
-          body: multipartBody
-        }
-      );
+      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': `multipart/related; boundary="${boundary}"`
+        },
+        body: multipartBody
+      });
 
       if (!res.ok) throw new Error('Error creando mis-apps.json en Drive');
       const created = await res.json();
@@ -1252,7 +1263,6 @@
       updateSyncUI();
     }
 
-    // Actualiza automáticamente mis-apps.json en Google Drive mediante PATCH multipart
     async function pushAppsToGoogleDrive() {
       if (!accessToken) return;
       if (!driveFileId) {
@@ -1266,19 +1276,13 @@
       try {
         const metadata = { name: DRIVE_FILENAME, mimeType: 'application/json' };
         const fileContent = buildDrivePayload();
-
         const boundary = '-------314159265358979323846';
         const delimiter = `\r\n--${boundary}\r\n`;
         const closeDelim = `\r\n--${boundary}--`;
 
         const multipartBody =
-          delimiter +
-          'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
-          JSON.stringify(metadata) +
-          delimiter +
-          'Content-Type: application/json\r\n\r\n' +
-          fileContent +
-          closeDelim;
+          delimiter + 'Content-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify(metadata) +
+          delimiter + 'Content-Type: application/json\r\n\r\n' + fileContent + closeDelim;
 
         const res = await fetch(
           `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(driveFileId)}?uploadType=multipart`,
@@ -1341,7 +1345,6 @@
       showToast('Desconectado de Google Drive');
     }
 
-    // --- Alternativa secundaria: Exportar / Importar JSON manual ---
     function exportManualJSON() {
       const payload = buildDrivePayload();
       const blob = new Blob([payload], { type: 'application/json' });
@@ -1386,12 +1389,13 @@
       event.target.value = '';
     }
 
-    // Inicialización al cargar
     window.addEventListener('DOMContentLoaded', () => {
+      if (!localStorage.getItem(CLIENT_ID_STORAGE_KEY)) {
+        localStorage.setItem(CLIENT_ID_STORAGE_KEY, DEFAULT_CLIENT_ID);
+      }
       renderAppsList();
       updateSyncUI();
 
-      // Si ya estaba conectado previamente y hay Client ID guardado, intenta reconexión silenciosa
       const savedClientId = getSavedClientId();
       const wasConnected = localStorage.getItem(DRIVE_CONNECTED_FLAG) === '1';
       if (savedClientId && wasConnected && window.location.protocol !== 'file:') {
