@@ -321,7 +321,7 @@
             <div class="menu-icon">🏆</div>
             <div>
               <div class="menu-title">Recompensas</div>
-              <div class="menu-sub">Puntos y premios</div>
+              <div class="menu-sub">Puntos, cierre 00:00 y premios</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
@@ -515,32 +515,49 @@
       </div>
     </section>
 
-    <!-- RECOMPENSAS -->
+    <!-- RECOMPENSAS ACTUALIZADO -->
     <section id="view-recompensas" class="view">
       <div class="view-header">
         <div class="view-title"><button onclick="navigate('home')">← Mis Apps</button><h2>🏆 Recompensas</h2></div>
-        <div class="stat-box" style="padding:8px 18px; border-color:var(--gold);"><div class="stat-label" style="margin:0;">Puntos</div><div class="stat-val" style="color:var(--gold);" id="p-points">0 pts</div></div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <div class="stat-box" style="padding:8px 14px;"><div class="stat-label" style="margin:0;">Hoy</div><div class="stat-val" id="p-today">0 pts</div></div>
+          <div class="stat-box" style="padding:8px 18px; border-color:var(--gold);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--gold);" id="p-points">0 pts</div></div>
+        </div>
       </div>
+
       <div class="card">
-        <input id="p-desc" placeholder="Descripción opcional..." style="margin-bottom:12px;" />
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong>Registrar puntuación diaria</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="undoLastPoint()">↶ Deshacer último</button>
+            <button class="btn-sm btn-red" id="p-close-day-btn" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
+          </div>
+        </div>
+        <input id="p-desc" placeholder="Descripción opcional (ej: Estudio, Oratoria, Entreno...)" style="margin-bottom:12px;" />
         <div class="reward-btns">
           <button class="btn-gold" style="justify-content:center;" onclick="addPoints(30, 'Tarea urgente')">🔥 +30 Urgente</button>
           <button class="btn-primary" style="justify-content:center;" onclick="addPoints(20, 'Tarea importante')">⭐ +20 Importante</button>
           <button class="btn-green" style="justify-content:center;" onclick="addPoints(10, 'Tarea normal')">✅ +10 Normal</button>
           <button class="btn-red" style="justify-content:center;" onclick="addPoints(-40, 'Tarea no hecha')">⚠️ -40 No hecha</button>
         </div>
+        <div class="routine-meta" id="p-close-status">Cierre automático a las 00:00 activado.</div>
       </div>
+
       <div class="card">
-        <h3 style="margin-bottom:10px;">Premios</h3>
+        <h3 style="margin-bottom:10px;">Premios y canjes</h3>
         <div class="form-grid" style="margin-bottom:12px;">
-          <div><label>Premio</label><input id="rw-name" /></div>
-          <div><label>Coste (pts)</label><input id="rw-cost" type="number" /></div>
-          <div><button class="btn-purple" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir</button></div>
+          <div><label>Premio</label><input id="rw-name" placeholder="Ej: Capítulo extra, Capricho..." /></div>
+          <div><label>Coste (pts)</label><input id="rw-cost" type="number" min="1" placeholder="100" /></div>
+          <div><button class="btn-purple" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir premio</button></div>
         </div>
         <div class="item-list" id="rw-list"></div>
       </div>
+
       <div class="card">
-        <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><h3>Historial</h3><button class="btn-sm" onclick="clearPointHistory()">Limpiar</button></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3>Historial de puntos</h3>
+          <button class="btn-sm" onclick="clearPointHistory()">Limpiar historial</button>
+        </div>
         <div class="item-list" id="p-history"></div>
       </div>
     </section>
@@ -578,16 +595,21 @@
     const defaultState = {
       transactions: [],
       goals: [],
-      workouts: {}, // { 'YYYY-MM-DD': { id, name, emoji, color, isCustom } }
-      routines: [], // [{ id, title, duration, url, category, history: ['YYYY-MM-DD'], lastDone: null }]
+      workouts: {},
+      routines: [],
       reviews: [],
       points: 0,
       pointHistory: [],
-      rewards: []
+      rewards: [],
+      lastMidnightCloseDate: null
     };
 
     function todayISO() {
       const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function yesterdayISO() {
+      const d = new Date(); d.setDate(d.getDate() - 1);
       return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     }
     function formatDateES(iso) {
@@ -650,7 +672,9 @@
           ...structuredClone(defaultState),
           ...parsed,
           workouts: normalizeWorkouts(parsed.workouts),
-          routines: migrateRoutines(parsed)
+          routines: migrateRoutines(parsed),
+          pointHistory: Array.isArray(parsed.pointHistory) ? parsed.pointHistory : [],
+          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : []
         };
       } catch (e) { return structuredClone(defaultState); }
     }
@@ -727,46 +751,28 @@
       });
       renderUnified();
     }
-
     function renderUnified() {
       populateCategorySelect();
       if (activeUnifiedTab === 'calendario') { renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
       if (activeUnifiedTab === 'hoy') renderHoyTab();
       if (activeUnifiedTab === 'biblioteca') renderBiblioteca();
     }
-
     function populateCategorySelect() {
       const sel = document.getElementById('jt-cat');
-      if (!sel.options.length) {
-        sel.innerHTML = CORE_JT_CATS.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
-      }
+      if (!sel.options.length) sel.innerHTML = CORE_JT_CATS.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
     }
-
     function syncRoutineDateToCalendar(routine, isoDate) {
       const cat = CORE_JT_CATS.find(c => c.id === routine.category) || CORE_JT_CATS[5];
-      state.workouts[isoDate] = {
-        id: cat.id,
-        name: `${cat.name}: ${routine.title}`,
-        emoji: cat.emoji,
-        color: cat.color,
-        isCustom: false,
-        routineId: routine.id
-      };
+      state.workouts[isoDate] = { id: cat.id, name: `${cat.name}: ${routine.title}`, emoji: cat.emoji, color: cat.color, isCustom: false, routineId: routine.id };
     }
-
     function markRoutineDone(routineId, isoDate) {
-      const r = state.routines.find(x => x.id === routineId);
-      if (!r) return;
+      const r = state.routines.find(x => x.id === routineId); if (!r) return;
       const date = isoDate || todayISO();
       if (!r.history.includes(date)) r.history.push(date);
-      r.history.sort();
-      r.lastDone = r.history[r.history.length - 1];
-      syncRoutineDateToCalendar(r, date);
-      saveState();
-      renderUnified();
+      r.history.sort(); r.lastDone = r.history[r.history.length - 1];
+      syncRoutineDateToCalendar(r, date); saveState(); renderUnified();
       toast(`✓ "${r.title}" reflejado el ${formatDateES(date)}`);
     }
-
     function addRoutine() {
       const title = document.getElementById('jt-title').value.trim();
       const duration = document.getElementById('jt-duration').value.trim() || '15:00';
@@ -775,48 +781,32 @@
       if (!title) return toast('Escribe un título');
       state.routines.unshift({ id: uid(), title, duration, url, category, history: [], lastDone: null });
       saveState();
-      document.getElementById('jt-title').value = '';
-      document.getElementById('jt-duration').value = '';
-      document.getElementById('jt-url').value = '';
-      switchUnifiedTab('biblioteca');
-      toast('Añadido a la biblioteca');
+      document.getElementById('jt-title').value = ''; document.getElementById('jt-duration').value = ''; document.getElementById('jt-url').value = '';
+      switchUnifiedTab('biblioteca'); toast('Añadido a la biblioteca');
     }
-
     function editRoutine(id) {
       const r = state.routines.find(x => x.id === id); if (!r) return;
       const title = prompt('Título:', r.title); if (title === null) return;
       const duration = prompt('Duración (mm:ss):', r.duration || '15:00'); if (duration === null) return;
       const url = prompt('URL:', r.url || ''); if (url === null) return;
-      if (title.trim()) r.title = title.trim();
-      r.duration = duration.trim() || r.duration;
-      r.url = url.trim();
+      if (title.trim()) r.title = title.trim(); r.duration = duration.trim() || r.duration; r.url = url.trim();
       saveState(); renderUnified(); toast('Entreno actualizado');
     }
-
-    function deleteRoutine(id) {
-      state.routines = state.routines.filter(x => x.id !== id);
-      saveState(); renderUnified(); toast('Entreno eliminado');
-    }
-
+    function deleteRoutine(id) { state.routines = state.routines.filter(x => x.id !== id); saveState(); renderUnified(); toast('Entreno eliminado'); }
     function changeRoutineCategory(id, newCat) {
       const r = state.routines.find(x => x.id === id); if (!r) return;
-      r.category = newCat;
-      r.history.forEach(d => syncRoutineDateToCalendar(r, d));
+      r.category = newCat; r.history.forEach(d => syncRoutineDateToCalendar(r, d));
       saveState(); renderUnified(); toast('Categoría actualizada');
     }
-
     function addRoutineByDateInput(id, inputId) {
-      const val = document.getElementById(inputId).value;
-      const iso = parseDDMMYYYYToISO(val);
+      const iso = parseDDMMYYYYToISO(document.getElementById(inputId).value);
       if (!iso) return toast('Usa el formato dd/mm/aaaa');
       markRoutineDone(id, iso);
     }
-
     function renderRoutineCard(r, prefix) {
       const cat = CORE_JT_CATS.find(c => c.id === r.category) || CORE_JT_CATS[5];
       const statusText = r.lastDone ? `Última vez: ${formatDateES(r.lastDone)} (${r.history.length})` : 'Sin hacer todavía';
       const inputId = `dt-${prefix}-${r.id}`;
-      const defaultDate = formatDateES(todayISO());
       return `
         <div class="routine-card" style="border-color: color-mix(in srgb, ${cat.color} 35%, var(--border));">
           <div class="routine-top">
@@ -836,70 +826,36 @@
             <select onchange="changeRoutineCategory('${r.id}', this.value)">
               ${CORE_JT_CATS.map(c => `<option value="${c.id}" ${c.id === r.category ? 'selected' : ''}>${c.emoji} ${c.name}</option>`).join('')}
             </select>
-            <input id="${inputId}" value="${defaultDate}" placeholder="dd/mm/aaaa" maxlength="10" />
+            <input id="${inputId}" value="${formatDateES(todayISO())}" placeholder="dd/mm/aaaa" maxlength="10" />
             <button class="btn-sm btn-primary" onclick="addRoutineByDateInput('${r.id}', '${inputId}')">+ Añadir esa fecha</button>
           </div>
         </div>`;
     }
-
     function renderHoyTab() {
       const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
       const cutoffISO = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
-
       const suggested = CORE_JT_CATS.filter(cat => {
         const hasRecentWorkout = Object.entries(state.workouts).some(([d, w]) => d >= cutoffISO && w.id === cat.id);
         const hasRecentRoutine = state.routines.some(r => r.category === cat.id && r.history.some(d => d >= cutoffISO));
         return !hasRecentWorkout && !hasRecentRoutine;
       });
-
       const chipsPool = suggested.length ? suggested : CORE_JT_CATS;
       if (!chipsPool.some(c => c.id === activeHoyCat)) activeHoyCat = chipsPool[0].id;
-
       document.getElementById('hoy-chips').innerHTML = chipsPool.map(c =>
         `<button class="chip ${c.id === activeHoyCat ? 'active' : ''}" style="--chip-color:${c.color};" onclick="activeHoyCat='${c.id}'; renderHoyTab();">${c.emoji} ${c.name}</button>`
       ).join('');
-
       const list = state.routines.filter(r => r.category === activeHoyCat);
-      document.getElementById('hoy-list').innerHTML = list.length
-        ? list.map(r => renderRoutineCard(r, 'hoy')).join('')
-        : '<div class="empty-msg">No hay vídeos en esta categoría. Añade uno en la pestaña <strong>Añadir</strong>.</div>';
+      document.getElementById('hoy-list').innerHTML = list.length ? list.map(r => renderRoutineCard(r, 'hoy')).join('') : '<div class="empty-msg">No hay vídeos en esta categoría.</div>';
     }
-
-    function toggleAccordion(key) {
-      if (openAccordions.has(key)) openAccordions.delete(key);
-      else openAccordions.add(key);
-      renderBiblioteca();
-    }
-
+    function toggleAccordion(key) { if (openAccordions.has(key)) openAccordions.delete(key); else openAccordions.add(key); renderBiblioteca(); }
     function renderBiblioteca() {
       const repeated = state.routines.filter(r => r.history.length > 1);
-      let html = `
-        <div class="accordion repeated ${openAccordions.has('repetidos') ? 'open' : ''}">
-          <button class="accordion-head" onclick="toggleAccordion('repetidos')">
-            <span>⚠️ Repetidos</span>
-            <span class="badge badge-gold">${repeated.length}</span>
-          </button>
-          <div class="accordion-body">
-            <div class="routine-list">${repeated.length ? repeated.map(r => renderRoutineCard(r, 'rep')).join('') : '<div class="empty-msg">Aún no has repetido ningún entrenamiento.</div>'}</div>
-          </div>
-        </div>`;
-
+      let html = `<div class="accordion repeated ${openAccordions.has('repetidos') ? 'open' : ''}"><button class="accordion-head" onclick="toggleAccordion('repetidos')"><span>⚠️ Repetidos</span><span class="badge badge-gold">${repeated.length}</span></button><div class="accordion-body"><div class="routine-list">${repeated.length ? repeated.map(r => renderRoutineCard(r, 'rep')).join('') : '<div class="empty-msg">Aún no has repetido ningún entrenamiento.</div>'}</div></div></div>`;
       html += CORE_JT_CATS.map(cat => {
         const items = state.routines.filter(r => r.category === cat.id);
         const doneCount = items.filter(r => r.history.length > 0).length;
-        const isOpen = openAccordions.has(cat.id);
-        return `
-          <div class="accordion ${isOpen ? 'open' : ''}" style="border-color: color-mix(in srgb, ${cat.color} 32%, var(--border));">
-            <button class="accordion-head" onclick="toggleAccordion('${cat.id}')">
-              <span>${cat.emoji} ${cat.name}</span>
-              <span class="badge">${doneCount}/${items.length} hechos</span>
-            </button>
-            <div class="accordion-body">
-              <div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div>
-            </div>
-          </div>`;
+        return `<div class="accordion ${openAccordions.has(cat.id) ? 'open' : ''}" style="border-color: color-mix(in srgb, ${cat.color} 32%, var(--border));"><button class="accordion-head" onclick="toggleAccordion('${cat.id}')"><span>${cat.emoji} ${cat.name}</span><span class="badge">${doneCount}/${items.length} hechos</span></button><div class="accordion-body"><div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div></div></div>`;
       }).join('');
-
       document.getElementById('biblioteca-accordions').innerHTML = html;
     }
 
@@ -911,7 +867,6 @@
       const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const today = todayISO();
-
       let html = DOW.map((d, idx) => `<div class="cal-dow ${idx >= 5 ? 'weekend' : ''}">${d}</div>`).join('');
       for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
       for (let d = 1; d <= daysInMonth; d++) {
@@ -919,122 +874,81 @@
         const isWeekend = ((startDow + d - 1) % 7) >= 5;
         const w = state.workouts[iso];
         const cls = ['cal-day', isWeekend ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' ');
-        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#ff9966'}"` : ''} onclick="selectEntrenoDay('${iso}')">
-          <span class="cal-num">${d}</span>
-          ${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}
-        </div>`;
+        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#ff9966'}"` : ''} onclick="selectEntrenoDay('${iso}')"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
       }
       grid.innerHTML = html;
     }
-
-    function selectEntrenoDay(iso) {
-      calState.entreno.selected = iso;
-      renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines();
-    }
-
+    function selectEntrenoDay(iso) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
     function selectActivity(actId) {
       const act = ACTIVITIES.find(a => a.id === actId); if (!act) return;
       if (act.isCustom) { customBoxOpen = true; renderActivityGrid(); document.getElementById('e-custom-name').focus(); return; }
       customBoxOpen = false;
-      const date = calState.entreno.selected;
-      state.workouts[date] = { id: act.id, name: act.name, emoji: act.emoji, color: act.color, isCustom: false };
+      state.workouts[calState.entreno.selected] = { id: act.id, name: act.name, emoji: act.emoji, color: act.color, isCustom: false };
       saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${act.emoji} ${act.name} asignado`);
     }
-
     function saveCustomWorkout() {
       const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim();
-      const name = document.getElementById('e-custom-name').value.trim();
-      if (!name) return toast('Escribe un nombre');
-      const date = calState.entreno.selected;
-      state.workouts[date] = { id: 'otro', name, emoji, color: '#a855f7', isCustom: true };
+      const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe un nombre');
+      state.workouts[calState.entreno.selected] = { id: 'otro', name, emoji, color: '#a855f7', isCustom: true };
       customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
     }
-
-    function clearDayWorkout() {
-      delete state.workouts[calState.entreno.selected];
-      customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada');
-    }
-
+    function clearDayWorkout() { delete state.workouts[calState.entreno.selected]; customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada'); }
     function renderActivityGrid() {
-      const sel = calState.entreno.selected;
-      const dayNum = Number(sel.split('-')[2]);
-      const w = state.workouts[sel];
+      const sel = calState.entreno.selected; const dayNum = Number(sel.split('-')[2]); const w = state.workouts[sel];
       document.getElementById('e-selected-heading').textContent = `DÍA ${dayNum} — ¿QUÉ HAS HECHO HOY?`;
-      const pill = document.getElementById('e-active-pill');
-      const clearBtn = document.getElementById('e-clear-btn');
+      const pill = document.getElementById('e-active-pill'); const clearBtn = document.getElementById('e-clear-btn');
       if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--coral-orange)'; clearBtn.style.display = 'inline-flex'; }
       else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; }
-
       document.getElementById('e-activity-grid').innerHTML = ACTIVITIES.map(act => {
         const isSel = w && (act.isCustom ? w.isCustom : w.id === act.id);
-        return `<button class="activity-card ${isSel ? 'selected' : ''} ${act.isPadel ? 'padel' : ''}" style="--act-color:${act.color};" onclick="selectActivity('${act.id}')">
-          <span class="act-emoji">${act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : act.emoji}</span>
-          <span class="act-title">${act.isCustom && w && w.isCustom ? escapeHtml(`${act.name}: ${w.name}`) : act.name}</span>
-          <span class="act-desc">${act.desc}</span>
-        </button>`;
+        return `<button class="activity-card ${isSel ? 'selected' : ''} ${act.isPadel ? 'padel' : ''}" style="--act-color:${act.color};" onclick="selectActivity('${act.id}')"><span class="act-emoji">${act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : act.emoji}</span><span class="act-title">${act.isCustom && w && w.isCustom ? escapeHtml(`${act.name}: ${w.name}`) : act.name}</span><span class="act-desc">${act.desc}</span></button>`;
       }).join('');
       document.getElementById('e-custom-box').classList.toggle('show', customBoxOpen);
     }
-
     function renderDayRoutines() {
       const sel = calState.entreno.selected;
       const matches = state.routines.filter(r => r.history.includes(sel));
-      const box = document.getElementById('e-day-routines');
-      box.innerHTML = matches.length ? matches.map(r => {
+      document.getElementById('e-day-routines').innerHTML = matches.length ? matches.map(r => {
         const cat = CORE_JT_CATS.find(c => c.id === r.category) || CORE_JT_CATS[5];
         return `<div class="item-row"><div><strong>${cat.emoji} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div>${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}</div>`;
       }).join('') : '<div class="empty-msg">Sin vídeos de Juice &amp; Toya registrados este día.</div>';
     }
 
-    /* GASTOS, REPASOS, RECOMPENSAS */
+    /* GASTOS, REPASOS */
     function switchGastoTab(tab) {
       activeGastoTab = tab;
       ['movs','ahorros','metas'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tab));
       const showMetas = tab === 'metas';
       document.getElementById('g-panel-movs').style.display = showMetas ? 'none' : 'block';
       document.getElementById('g-panel-metas').style.display = showMetas ? 'block' : 'none';
-      if (!showMetas) {
-        document.getElementById('g-type').value = tab === 'ahorros' ? 'ahorro' : 'gasto';
-        document.getElementById('g-filter').value = tab === 'ahorros' ? 'ahorro' : 'todos';
-        renderGastos();
-      } else renderGoals();
+      if (!showMetas) { document.getElementById('g-type').value = tab === 'ahorros' ? 'ahorro' : 'gasto'; document.getElementById('g-filter').value = tab === 'ahorros' ? 'ahorro' : 'todos'; renderGastos(); } else renderGoals();
     }
     function calcTotals() {
       let ingresos = 0, gastos = 0, ahorro = 0;
-      for (const t of state.transactions) {
-        if (t.type === 'ingreso') ingresos += t.amount;
-        else if (t.type === 'gasto') gastos += t.amount;
-        else if (t.type === 'ahorro') ahorro += t.amount;
-      }
+      for (const t of state.transactions) { if (t.type === 'ingreso') ingresos += t.amount; else if (t.type === 'gasto') gastos += t.amount; else if (t.type === 'ahorro') ahorro += t.amount; }
       return { ingresos, gastos, ahorro, balance: ingresos - gastos - ahorro };
     }
     function addTransaction() {
-      const desc = document.getElementById('g-desc').value.trim();
-      const amount = parseFloat(document.getElementById('g-amount').value);
-      const type = document.getElementById('g-type').value;
-      const date = document.getElementById('g-date').value || todayISO();
+      const desc = document.getElementById('g-desc').value.trim(); const amount = parseFloat(document.getElementById('g-amount').value);
+      const type = document.getElementById('g-type').value; const date = document.getElementById('g-date').value || todayISO();
       if (!desc || isNaN(amount) || amount <= 0) return toast('Datos no válidos');
-      state.transactions.unshift({ id: uid(), desc, amount, type, date });
-      saveState(); document.getElementById('g-desc').value = ''; document.getElementById('g-amount').value = ''; renderGastos();
+      state.transactions.unshift({ id: uid(), desc, amount, type, date }); saveState();
+      document.getElementById('g-desc').value = ''; document.getElementById('g-amount').value = ''; renderGastos();
     }
     function deleteTransaction(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); renderGastos(); }
     function renderGastos() {
       const tot = calcTotals();
-      document.getElementById('g-balance').textContent = formatMoney(tot.balance);
-      document.getElementById('g-ingresos').textContent = formatMoney(tot.ingresos);
-      document.getElementById('g-gastos').textContent = formatMoney(tot.gastos);
-      document.getElementById('g-ahorro').textContent = formatMoney(tot.ahorro);
+      document.getElementById('g-balance').textContent = formatMoney(tot.balance); document.getElementById('g-ingresos').textContent = formatMoney(tot.ingresos);
+      document.getElementById('g-gastos').textContent = formatMoney(tot.gastos); document.getElementById('g-ahorro').textContent = formatMoney(tot.ahorro);
       const filter = document.getElementById('g-filter').value;
       const list = state.transactions.filter(t => filter === 'todos' || t.type === filter);
       document.getElementById('g-list').innerHTML = list.length ? list.map(t => `<div class="item-row"><div><strong>${escapeHtml(t.desc)}</strong> <span class="badge">${t.type}</span> · ${formatDateES(t.date)}</div><div style="display:flex;gap:8px;align-items:center;"><strong>${formatMoney(t.amount)}</strong><button class="btn-sm btn-red" onclick="deleteTransaction('${t.id}')">✕</button></div></div>`).join('') : '<div class="empty-msg">Sin movimientos.</div>';
     }
     function addGoal() {
-      const name = document.getElementById('m-name').value.trim();
-      const target = parseFloat(document.getElementById('m-target').value);
-      const current = parseFloat(document.getElementById('m-current').value) || 0;
+      const name = document.getElementById('m-name').value.trim(); const target = parseFloat(document.getElementById('m-target').value); const current = parseFloat(document.getElementById('m-current').value) || 0;
       if (!name || isNaN(target) || target <= 0) return toast('Datos no válidos');
-      state.goals.push({ id: uid(), name, target, current });
-      saveState(); document.getElementById('m-name').value = ''; document.getElementById('m-target').value = ''; document.getElementById('m-current').value = ''; renderGoals();
+      state.goals.push({ id: uid(), name, target, current }); saveState();
+      document.getElementById('m-name').value = ''; document.getElementById('m-target').value = ''; document.getElementById('m-current').value = ''; renderGoals();
     }
     function addToGoal(id, d) { const g = state.goals.find(x => x.id === id); if (!g) return; g.current = Math.max(0, g.current + d); saveState(); renderGoals(); }
     function deleteGoal(id) { state.goals = state.goals.filter(g => g.id !== id); saveState(); renderGoals(); }
@@ -1045,13 +959,7 @@
         return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><strong>${escapeHtml(g.name)}</strong> <span class="badge">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-green" onclick="addToGoal('${g.id}',10)">+10 €</button><button class="btn-sm btn-red" onclick="deleteGoal('${g.id}')">✕</button></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
       }).join('') : '<div class="card empty-msg">Sin metas.</div>';
     }
-
-    function changeMonth(key, delta) {
-      calState[key].month += delta;
-      if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; }
-      if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; }
-      if (key === 'entreno') renderEntrenoCalendar(); else renderRepasos();
-    }
+    function changeMonth(key, delta) { calState[key].month += delta; if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; } if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; } if (key === 'entreno') renderEntrenoCalendar(); else renderRepasos(); }
     const INTERVALS = [
       { label: '+1 día', add: d => d.setDate(d.getDate()+1) }, { label: '+3 días', add: d => d.setDate(d.getDate()+3) },
       { label: '+1 semana', add: d => d.setDate(d.getDate()+7) }, { label: '+2 semanas', add: d => d.setDate(d.getDate()+14) },
@@ -1067,10 +975,8 @@
     function toggleReview(id) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); }
     function deleteReview(id) { state.reviews = state.reviews.filter(x => x.id !== id); saveState(); renderRepasos(); }
     function renderRepasos() {
-      const { year, month, selected } = calState.repaso;
-      document.getElementById('r-month-label').textContent = `${MONTHS[month]} ${year}`;
-      const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
-      const days = new Date(year, month+1, 0).getDate();
+      const { year, month, selected } = calState.repaso; document.getElementById('r-month-label').textContent = `${MONTHS[month]} ${year}`;
+      const startDow = (new Date(year, month, 1).getDay() + 6) % 7; const days = new Date(year, month+1, 0).getDate();
       let html = DOW.map((d,i) => `<div class="cal-dow ${i>=5?'weekend':''}">${d}</div>`).join('');
       for (let i=0;i<startDow;i++) html += '<div class="cal-day empty"></div>';
       for (let d=1;d<=days;d++) {
@@ -1078,40 +984,78 @@
         const dots = state.reviews.filter(r => r.date === iso).slice(0,4).map(r => `<span class="dot ${r.done?'dot-green':'dot-blue'}"></span>`).join('');
         html += `<div class="cal-day ${iso===selected?'selected':''}" onclick="calState.repaso.selected='${iso}'; renderRepasos();"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
       }
-      document.getElementById('r-calendar').innerHTML = html;
-      document.getElementById('r-selected-label').textContent = formatDateES(selected);
+      document.getElementById('r-calendar').innerHTML = html; document.getElementById('r-selected-label').textContent = formatDateES(selected);
       const list = state.reviews.filter(r => r.date === selected);
       document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}')" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">✕</button></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
     }
 
+    /* RECOMPENSAS + CIERRE 00:00 */
     function addPoints(delta, label) {
       const desc = document.getElementById('p-desc').value.trim() || label;
-      state.points += delta; state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO() });
+      state.points += delta;
+      state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
       saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`);
+    }
+    function undoLastPoint() {
+      const last = state.pointHistory.shift(); if (!last) return toast('No hay movimientos para deshacer');
+      state.points -= last.delta; saveState(); renderRecompensas(); toast('Último movimiento deshecho');
+    }
+    function runMidnightClose(manual = false) {
+      const targetDay = manual ? todayISO() : yesterdayISO();
+      if (state.lastMidnightCloseDate === targetDay) {
+        if (manual) toast(`El cierre del ${formatDateES(targetDay)} ya se aplicó`);
+        return;
+      }
+      const hadActivity = state.pointHistory.some(h => h.date === targetDay && h.delta > 0);
+      state.lastMidnightCloseDate = targetDay;
+      if (!hadActivity) {
+        state.points -= 40;
+        state.pointHistory.unshift({ id: uid(), desc: `Cierre automático 00:00 (${formatDateES(targetDay)} sin completar)`, delta: -40, date: todayISO(), time: '00:00' });
+        saveState();
+        if (manual) { renderRecompensas(); toast('Penalización de -40 pts aplicada'); }
+      } else {
+        saveState();
+        if (manual) { renderRecompensas(); toast('Día ya completado, sin penalización'); }
+      }
+    }
+    function scheduleMidnightWatcher() {
+      runMidnightClose(false);
+      setInterval(() => {
+        const now = new Date();
+        if (now.getHours() === 0 && now.getMinutes() === 0) runMidnightClose(false);
+      }, 60000);
     }
     function addRewardItem() {
       const name = document.getElementById('rw-name').value.trim(); const cost = parseInt(document.getElementById('rw-cost').value, 10);
       if (!name || isNaN(cost) || cost <= 0) return toast('Datos no válidos');
-      state.rewards.push({ id: uid(), name, cost }); saveState(); document.getElementById('rw-name').value = ''; document.getElementById('rw-cost').value = ''; renderRecompensas();
+      state.rewards.push({ id: uid(), name, cost }); saveState();
+      document.getElementById('rw-name').value = ''; document.getElementById('rw-cost').value = ''; renderRecompensas();
     }
     function redeemReward(id) {
       const rw = state.rewards.find(x => x.id === id); if (!rw) return;
       if (state.points < rw.cost) return toast('Puntos insuficientes');
-      state.points -= rw.cost; state.pointHistory.unshift({ id: uid(), desc: `Canjeado: ${rw.name}`, delta: -rw.cost, date: todayISO() });
-      saveState(); renderRecompensas(); toast('¡Canjeado!');
+      state.points -= rw.cost;
+      state.pointHistory.unshift({ id: uid(), desc: `Canjeado: ${rw.name}`, delta: -rw.cost, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
+      saveState(); renderRecompensas(); toast('¡Premio canjeado!');
     }
     function deleteReward(id) { state.rewards = state.rewards.filter(x => x.id !== id); saveState(); renderRecompensas(); }
     function clearPointHistory() { state.pointHistory = []; saveState(); renderRecompensas(); }
     function renderRecompensas() {
+      const todayPts = state.pointHistory.filter(h => h.date === todayISO()).reduce((acc, h) => acc + h.delta, 0);
+      document.getElementById('p-today').textContent = `${todayPts > 0 ? '+' : ''}${todayPts} pts`;
       document.getElementById('p-points').textContent = `${state.points} pts`;
-      document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">✕</button></div></div>`).join('') : '<div class="empty-msg">Sin premios.</div>';
-      document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,25).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}</div><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
+      document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate
+        ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.`
+        : 'Cierre automático a las 00:00 activado.';
+      document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">✕</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
+      document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
     }
 
     function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
     document.getElementById('g-date').value = todayISO();
+    scheduleMidnightWatcher();
   </script>
 </body>
 </html>
