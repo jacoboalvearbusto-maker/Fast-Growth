@@ -3,21 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel de Productividad Personal</title>
+  <title>FAST GROW 3D — Panel de Productividad</title>
   <style>
     :root {
-      --bg: #0e0e10;
-      --surface: #18181b;
-      --surface-2: #1c1c1e;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f4f4f6;
-      --muted: #9898a6;
+      --bg: #070b12;
+      --bg-2: #0d1421;
+      --surface: #121a28;
+      --surface-2: #182336;
+      --border: rgba(148, 163, 184, 0.2);
+      --highlight: rgba(255, 255, 255, 0.14);
+      --text: #f4f7fb;
+      --muted: #94a3b8;
+      /* Degradado FAST GROW */
+      --fg-blue: #1698ff;
+      --fg-cyan: #00d2d3;
+      --fg-green: #22e58b;
+      --fg-grad: linear-gradient(135deg, #1698ff 0%, #00d2d3 52%, #22e58b 100%);
+      --fg-grad-v: linear-gradient(180deg, #1698ff 0%, #00d2d3 50%, #22e58b 100%);
       --gold: #f5b942;
-      --pink: #ff5e62;
-      --coral-orange: #ff9966;
-      --blue: #3b82f6;
-      --purple: #a855f7;
-      --green: #22c55e;
       --red: #ef4444;
       --lime: #d9f99d;
     }
@@ -25,196 +28,277 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #17171d 0%, var(--bg) 58%);
+      background:
+        radial-gradient(circle at 18% 12%, rgba(22, 152, 255, 0.16), transparent 36%),
+        radial-gradient(circle at 82% 8%, rgba(34, 229, 139, 0.13), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(0, 210, 211, 0.08), transparent 42%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
+      perspective: 1200px;
+      overflow-x: hidden;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 20px 16px 64px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 22px 16px 68px; transform-style: preserve-3d; }
 
-    /* Header */
+    /* Header 3D */
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding: 14px 16px;
-      background: rgba(24, 24, 27, 0.9);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 26px; padding: 14px 18px;
+      background: linear-gradient(180deg, rgba(24, 34, 52, 0.94) 0%, rgba(15, 22, 34, 0.96) 100%);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      backdrop-filter: blur(8px);
+      border-top-color: rgba(255,255,255,0.22);
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 4px 0 #09101a, inset 0 1px 0 rgba(255,255,255,0.12);
+      backdrop-filter: blur(10px);
     }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .brand h1 { font-size: 1.12rem; font-weight: 800; letter-spacing: -0.01em; }
-    .save-badge {
-      display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem;
-      color: #b7f5cf; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35);
-      padding: 4px 10px; border-radius: 999px;
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: var(--fg-grad);
+      display: grid; place-items: center;
+      font-size: 1.35rem; color: #041822; font-weight: 900;
+      box-shadow:
+        0 6px 0 #0b5d6c,
+        0 14px 24px rgba(0, 210, 211, 0.35),
+        inset 0 2px 2px rgba(255,255,255,0.65);
+      transform: translateZ(18px);
+      transition: transform 0.2s ease;
     }
-    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .brand-logo:hover { transform: translateY(-2px) rotate(-4deg); }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,210,211,0.3); }
+    .brand-sub { font-size: 0.76rem; color: var(--muted); }
+    .save-badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem;
+      color: #a7f3d0; background: rgba(34, 229, 139, 0.12); border: 1px solid rgba(34, 229, 139, 0.35);
+      padding: 4px 10px; border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-green); box-shadow: 0 0 10px var(--fg-green); }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
+    /* Botones 3D táctiles */
     button, .btn {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 11px; font-size: 0.84rem; font-weight: 600;
+      background: linear-gradient(180deg, #21304a 0%, #162033 100%);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-top-color: rgba(255,255,255,0.22);
+      padding: 8px 13px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
       cursor: pointer; text-decoration: none;
-      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
       display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 4px 0 #0a101b, 0 8px 16px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
     }
-    button:hover, .btn:hover { background: #242429; border-color: rgba(255, 255, 255, 0.22); }
-    button:active, .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .btn-green { background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.48); color: #86efac; }
-    .btn-red { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.48); color: #fca5a5; }
-    .btn-gold { background: rgba(245,185,66,0.18); border-color: rgba(245,185,66,0.45); color: #fde68a; }
-    .btn-purple { background: rgba(168,85,247,0.2); border-color: rgba(168,85,247,0.5); color: #e9d5ff; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 9px; }
+    button:hover, .btn:hover {
+      filter: brightness(1.08);
+      border-color: rgba(0, 210, 211, 0.55);
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #0a101b, 0 12px 22px rgba(0,210,211,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
+    }
+    button:active, .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0a101b, 0 3px 8px rgba(0,0,0,0.35);
+    }
+    .btn-primary {
+      background: var(--fg-grad); border: none; color: #041822; font-weight: 800;
+      box-shadow: 0 4px 0 #0b6b78, 0 10px 22px rgba(0, 210, 211, 0.32), inset 0 2px 1px rgba(255,255,255,0.55);
+    }
+    .btn-primary:hover { box-shadow: 0 5px 0 #0b6b78, 0 14px 26px rgba(0, 210, 211, 0.42), inset 0 2px 1px rgba(255,255,255,0.65); }
+    .btn-primary:active { box-shadow: 0 1px 0 #0b6b78, 0 4px 10px rgba(0, 210, 211, 0.25); }
+    .btn-green { background: linear-gradient(180deg, rgba(34,229,139,0.28), rgba(16,140,86,0.24)); border-color: rgba(34,229,139,0.55); color: #a7f3d0; box-shadow: 0 4px 0 #093524, 0 8px 16px rgba(0,0,0,0.28); }
+    .btn-red { background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(153,27,27,0.25)); border-color: rgba(239,68,68,0.55); color: #fecaca; box-shadow: 0 4px 0 #3f0e13, 0 8px 16px rgba(0,0,0,0.28); }
+    .btn-gold { background: linear-gradient(180deg, rgba(245,185,66,0.28), rgba(161,98,7,0.24)); border-color: rgba(245,185,66,0.55); color: #fef08a; box-shadow: 0 4px 0 #452906, 0 8px 16px rgba(0,0,0,0.28); }
+    .btn-cyan { background: linear-gradient(180deg, rgba(0,210,211,0.26), rgba(14,116,144,0.24)); border-color: rgba(0,210,211,0.55); color: #a5f3fc; box-shadow: 0 4px 0 #083344, 0 8px 16px rgba(0,0,0,0.28); }
+    .btn-sm { padding: 5px 9px; font-size: 0.77rem; border-radius: 10px; box-shadow: 0 3px 0 #0a101b, 0 5px 10px rgba(0,0,0,0.25); }
 
-    /* Home Menu Cards */
-    .section-kicker {
-      max-width: 720px; margin: 0 auto 12px; font-size: 0.78rem; font-weight: 700;
-      letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+    /* Home Menu Cards 3D con Tilt */
+    .home-greeting {
+      max-width: 720px; margin: 0 auto 20px; font-size: 1.32rem; font-weight: 800;
+      display: flex; align-items: center; gap: 10px;
+      text-shadow: 0 4px 16px rgba(0,210,211,0.25);
     }
-    .menu-list { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; }
+    .menu-list { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin: 0 auto; perspective: 1000px; }
     .menu-card {
       position: relative; display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 22px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 20px; cursor: pointer; overflow: hidden;
-      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      padding: 20px 24px;
+      background: linear-gradient(145deg, #182336 0%, #101724 100%);
+      border: 1px solid var(--border);
+      border-top-color: rgba(255,255,255,0.22);
+      border-radius: 22px; cursor: pointer; overflow: hidden;
+      transform-style: preserve-3d;
+      box-shadow: 0 8px 0 #070d16, 0 18px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .menu-card::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
-      background: var(--accent, var(--blue)); border-radius: 20px 0 0 20px;
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
+      background: var(--fg-grad-v); border-radius: 22px 0 0 22px;
+      box-shadow: 0 0 16px rgba(0,210,211,0.55);
     }
-    .menu-card:hover { background: #1f1f24; transform: translateX(4px); border-color: rgba(255,255,255,0.22); }
-    .menu-left { display: flex; align-items: center; gap: 16px; }
+    .menu-card::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.11), transparent 55%);
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    .menu-card:hover::after { opacity: 1; }
+    .menu-card:hover {
+      border-color: rgba(0, 210, 211, 0.6);
+      box-shadow: 0 10px 0 #070d16, 0 24px 42px rgba(0, 210, 211, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
+    }
+    .menu-left { display: flex; align-items: center; gap: 18px; transform: translateZ(20px); }
     .menu-icon {
-      width: 50px; height: 50px; border-radius: 15px; background: var(--surface-2);
-      display: grid; place-items: center; font-size: 1.5rem; border: 1px solid var(--border);
+      width: 56px; height: 56px; border-radius: 17px;
+      background: var(--fg-grad);
+      display: grid; place-items: center; font-size: 1.65rem; color: #041822;
+      box-shadow:
+        0 6px 0 #0b5d6c,
+        0 14px 24px rgba(0, 210, 211, 0.35),
+        inset 0 2px 2px rgba(255,255,255,0.65);
+      flex-shrink: 0;
     }
-    .menu-title { font-size: 1.12rem; font-weight: 700; }
+    .menu-title { font-size: 1.16rem; font-weight: 800; }
     .menu-sub { font-size: 0.86rem; color: var(--muted); }
-    .menu-arrow { color: var(--muted); font-size: 1.35rem; }
+    .menu-arrow { color: var(--fg-cyan); font-size: 1.6rem; font-weight: 800; transform: translateZ(16px); }
 
     /* Views */
-    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view { display: none; animation: fadeIn3D 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
     .view.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn3D {
+      from { opacity: 0; transform: translateY(14px) rotateX(4deg); }
+      to { opacity: 1; transform: translateY(0) rotateX(0); }
+    }
 
-    .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .view-title { display: flex; align-items: center; gap: 12px; }
-    .view-title h2 { font-size: 1.35rem; }
+    .view-title h2 { font-size: 1.4rem; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
 
-    /* Unified Hero */
-    .entreno-hero { text-align: center; padding: 8px 12px 16px; }
+    /* Hero ENTRENO 3D */
+    .entreno-hero { text-align: center; padding: 10px 12px 18px; }
     .entreno-title {
-      font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.08em;
-      background: linear-gradient(135deg, var(--pink) 0%, var(--coral-orange) 100%);
+      font-size: clamp(2.1rem, 5.2vw, 3.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em;
+      background: var(--fg-grad);
       -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05;
+      filter: drop-shadow(0 6px 14px rgba(0, 210, 211, 0.28));
     }
-    .entreno-subtitle {
-      margin-top: 6px; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.14em; color: #e4e4ec;
-    }
-    .entreno-subtitle span { color: #ff7b82; }
+    .entreno-subtitle { margin-top: 6px; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.14em; color: #dbeafe; }
+    .entreno-subtitle span { color: var(--fg-green); }
 
-    /* Pill Tabs */
-    .pill-tabs { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    /* Pill Tabs 3D */
+    .pill-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
     .pill-tab {
-      padding: 9px 18px; border-radius: 999px; background: var(--surface);
+      padding: 9px 18px; border-radius: 999px;
+      background: linear-gradient(180deg, #192438 0%, #101724 100%);
       border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-      font-weight: 700; font-size: 0.88rem; transition: all 0.15s ease;
+      font-weight: 700; font-size: 0.88rem;
+      box-shadow: 0 4px 0 #070d16, 0 8px 14px rgba(0,0,0,0.3);
     }
-    .pill-tab:hover { color: var(--text); border-color: rgba(255,255,255,0.22); }
     .pill-tab.active {
-      background: linear-gradient(135deg, rgba(255,94,98,0.22), rgba(255,153,102,0.2));
-      color: #fff; border-color: rgba(255,153,102,0.7);
-      box-shadow: 0 0 18px rgba(255,94,98,0.18);
+      background: var(--fg-grad); color: #041822; border-color: transparent;
+      box-shadow: 0 4px 0 #0b6b78, 0 12px 22px rgba(0,210,211,0.35), inset 0 2px 1px rgba(255,255,255,0.55);
     }
 
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 16px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; }
+    /* Cards & Stats 3D */
+    .card {
+      background: linear-gradient(160deg, #162032 0%, #0f1623 100%);
+      border: 1px solid var(--border);
+      border-top-color: rgba(255,255,255,0.18);
+      border-radius: 22px; padding: 18px; margin-bottom: 18px;
+      box-shadow: 0 7px 0 #070c15, 0 16px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .stat-box {
+      background: linear-gradient(155deg, #1a263b 0%, #101826 100%);
+      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.2);
+      border-radius: 18px; padding: 14px 16px;
+      box-shadow: 0 5px 0 #070d16, 0 12px 20px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
     .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 1.45rem; font-weight: 700; }
+    .stat-val { font-size: 1.48rem; font-weight: 800; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab { padding: 8px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
-    .tab.active { background: var(--surface-2); color: var(--text); border-color: rgba(255,153,102,0.55); }
+    .tab {
+      padding: 8px 14px; border-radius: 12px; background: #141e2e; border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem;
+      box-shadow: 0 3px 0 #070d16;
+    }
+    .tab.active { background: #1c2a42; color: var(--text); border-color: rgba(0,210,211,0.65); box-shadow: 0 3px 0 #0b5d6c, 0 0 14px rgba(0,210,211,0.18); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; background: #111114; border: 1px solid var(--border); color: var(--text);
+      width: 100%; background: #0a101b; border: 1px solid var(--border); color: var(--text);
       padding: 9px 11px; border-radius: 11px; font-size: 0.9rem; outline: none;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
     }
-    input:focus, select:focus { border-color: var(--coral-orange); }
+    input:focus, select:focus { border-color: var(--fg-cyan); box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), 0 0 0 2px rgba(0,210,211,0.22); }
 
-    /* Calendar */
+    /* Calendar 3D */
     .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
-    .cal-month-title { font-size: 1.15rem; font-weight: 800; }
-    .circle-btn { width: 38px; height: 38px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem; }
+    .cal-month-title { font-size: 1.18rem; font-weight: 800; }
+    .circle-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
     .cal-dow { text-align: center; font-size: 0.74rem; color: var(--muted); padding-bottom: 4px; font-weight: 700; letter-spacing: 0.06em; }
-    .cal-dow.weekend { color: #ff7b82; }
+    .cal-dow.weekend { color: #38bdf8; }
 
     .cal-day {
-      position: relative; aspect-ratio: 1 / 1; min-height: 76px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; aspect-ratio: 1 / 1; min-height: 74px;
+      background: linear-gradient(160deg, #1b273d 0%, #111927 100%);
+      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.16);
+      border-radius: 16px; padding: 8px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 4px 0 #070d16, 0 8px 14px rgba(0,0,0,0.28);
       transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .cal-day:hover { transform: translateY(-2px); border-color: rgba(255,153,102,0.45); }
-    .cal-day.empty { background: transparent; border-color: transparent; pointer-events: none; }
-    .cal-day.today { border-color: rgba(255,153,102,0.75); background: linear-gradient(160deg, rgba(255,94,98,0.14), rgba(255,153,102,0.08)); }
-    .cal-day.selected { border: 2px solid var(--coral-orange); box-shadow: 0 0 0 3px rgba(255,153,102,0.18); }
-    .cal-day.has-activity { border-color: var(--day-glow, #ff9966); box-shadow: 0 0 18px color-mix(in srgb, var(--day-glow, #ff9966) 26%, transparent); }
+    .cal-day:hover { transform: translateY(-3px); border-color: rgba(0,210,211,0.6); box-shadow: 0 7px 0 #070d16, 0 14px 20px rgba(0,210,211,0.18); }
+    .cal-day.empty { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
+    .cal-day.today { border-color: rgba(34,229,139,0.8); background: linear-gradient(160deg, rgba(22,152,255,0.22), rgba(34,229,139,0.16)); }
+    .cal-day.selected { border: 2px solid var(--fg-cyan); transform: translateY(-2px); box-shadow: 0 6px 0 #0b5d6c, 0 0 18px rgba(0,210,211,0.32); }
+    .cal-day.has-activity { border-color: var(--day-glow, var(--fg-cyan)); box-shadow: 0 4px 0 #070d16, 0 0 16px color-mix(in srgb, var(--day-glow, #00d2d3) 28%, transparent); }
     .cal-num { font-size: 0.86rem; font-weight: 700; }
-    .cal-day.weekend .cal-num { color: #ff949a; }
-    .cal-emoji { align-self: center; font-size: 1.45rem; line-height: 1; margin-bottom: 4px; }
+    .cal-day.weekend .cal-num { color: #7dd3fc; }
+    .cal-emoji { align-self: center; font-size: 1.5rem; line-height: 1; margin-bottom: 4px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
     .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; }
-    .dot-blue { background: var(--blue); }
-    .dot-green { background: var(--green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+    .dot-blue { background: var(--fg-blue); color: var(--fg-blue); }
+    .dot-green { background: var(--fg-green); color: var(--fg-green); }
 
-    /* Selector & Activities */
+    /* Activity Cards 3D */
     .selector-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .selector-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-    .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #111114; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; }
+    .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #0a101b; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
 
     .activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .activity-card {
       text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-      padding: 15px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--border);
+      padding: 15px; border-radius: 18px;
+      background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
+      border: 1px solid var(--border);
+      box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.3);
     }
-    .activity-card:hover { transform: translateY(-2px); border-color: var(--act-color, rgba(255,255,255,0.25)); }
+    .activity-card:hover { transform: translateY(-3px); border-color: var(--act-color, rgba(0,210,211,0.6)); }
     .activity-card.selected {
-      border-color: var(--act-color, var(--coral-orange));
-      box-shadow: 0 0 0 1px var(--act-color, var(--coral-orange)), 0 0 22px color-mix(in srgb, var(--act-color, #ff9966) 28%, transparent);
+      border-color: var(--act-color, var(--fg-cyan));
+      box-shadow: 0 5px 0 color-mix(in srgb, var(--act-color, #00d2d3) 45%, #050a12), 0 0 22px color-mix(in srgb, var(--act-color, #00d2d3) 34%, transparent);
     }
-    .activity-card.padel.selected { border-color: var(--lime); box-shadow: 0 0 0 1px var(--lime), 0 0 22px rgba(217,249,157,0.28); }
-    .act-emoji { font-size: 1.55rem; line-height: 1; }
+    .activity-card.padel.selected { border-color: var(--lime); box-shadow: 0 5px 0 #5b7225, 0 0 22px rgba(217,249,157,0.34); }
+    .act-emoji { font-size: 1.65rem; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
     .act-title { font-size: 0.98rem; font-weight: 800; }
     .act-desc { font-size: 0.79rem; color: var(--muted); }
 
-    .custom-box { margin-top: 14px; padding: 14px; border-radius: 16px; background: #121216; border: 1px solid rgba(168,85,247,0.45); display: none; }
+    .custom-box { margin-top: 14px; padding: 14px; border-radius: 16px; background: #0a101b; border: 1px solid rgba(0,210,211,0.45); display: none; }
     .custom-box.show { display: block; }
 
-    /* Filter chips */
+    /* Filter chips, Routine cards, Accordions */
     .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .chip {
-      padding: 7px 13px; border-radius: 999px; background: var(--surface-2);
-      border: 1px solid var(--chip-color, var(--border)); font-size: 0.84rem; font-weight: 700; cursor: pointer;
-    }
-    .chip.active { background: color-mix(in srgb, var(--chip-color, #ff9966) 22%, #18181b); box-shadow: 0 0 14px color-mix(in srgb, var(--chip-color, #ff9966) 30%, transparent); }
+    .chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--chip-color, var(--border)); font-size: 0.84rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #070d16; }
+    .chip.active { background: color-mix(in srgb, var(--chip-color, #00d2d3) 26%, #121926); box-shadow: 0 3px 0 #070d16, 0 0 16px color-mix(in srgb, var(--chip-color, #00d2d3) 35%, transparent); }
 
-    /* Routine cards */
-    .routine-list { display: flex; flex-direction: column; gap: 10px; }
+    .routine-list { display: flex; flex-direction: column; gap: 12px; }
     .routine-card {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+      background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
+      box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.28);
     }
     .routine-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .routine-meta { font-size: 0.8rem; color: var(--muted); }
@@ -222,34 +306,35 @@
     .routine-bottom { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
     .routine-bottom select, .routine-bottom input { width: auto; min-width: 140px; padding: 6px 10px; font-size: 0.82rem; }
 
-    /* Accordions */
-    .accordion { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 10px; overflow: hidden; }
-    .accordion.repeated { border-color: rgba(245, 185, 66, 0.72); box-shadow: 0 0 16px rgba(245, 185, 66, 0.12); }
-    .accordion-head {
-      width: 100%; background: var(--surface); border: 0; border-radius: 0; padding: 15px 18px;
-      display: flex; align-items: center; justify-content: space-between; font-size: 0.98rem; font-weight: 800;
-    }
+    .accordion { background: linear-gradient(160deg, #162032, #0f1623); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.28); }
+    .accordion.repeated { border-color: rgba(245, 185, 66, 0.72); box-shadow: 0 5px 0 #3f2806, 0 0 18px rgba(245, 185, 66, 0.16); }
+    .accordion-head { width: 100%; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 0.98rem; font-weight: 800; }
     .accordion-body { display: none; padding: 0 16px 16px; }
     .accordion.open .accordion-body { display: block; }
 
-    /* Shared lists, badges, progress, toast */
-    .item-list { display: flex; flex-direction: column; gap: 8px; }
-    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; }
+    .item-list { display: flex; flex-direction: column; gap: 9px; }
+    .item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 14px; background: linear-gradient(160deg, #1b263b 0%, #121a29 100%);
+      border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: 0 4px 0 #070d16, 0 6px 12px rgba(0,0,0,0.24);
+    }
     .item-row.done { opacity: 0.62; }
     .item-row.done .item-name { text-decoration: line-through; }
-    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: var(--surface-2); color: var(--muted); }
-    .badge-gold { background: rgba(245,185,66,0.16); color: #fde68a; }
-    .badge-green { background: rgba(34,197,94,0.16); color: #86efac; }
-    .badge-red { background: rgba(239,68,68,0.16); color: #fca5a5; }
-    .badge-blue { background: rgba(59,130,246,0.16); color: #93c5fd; }
-    .progress-track { height: 11px; background: #101013; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 999px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: #0a101b; color: var(--muted); border: 1px solid var(--border); }
+    .badge-gold { background: rgba(245,185,66,0.16); color: #fde68a; border-color: rgba(245,185,66,0.3); }
+    .badge-green { background: rgba(34,229,139,0.16); color: #86efac; border-color: rgba(34,229,139,0.3); }
+    .badge-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
+    .badge-blue { background: rgba(22,152,255,0.16); color: #7dd3fc; border-color: rgba(22,152,255,0.3); }
+    .progress-track { height: 13px; background: #090e18; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.6); }
+    .progress-fill { height: 100%; background: var(--fg-grad); border-radius: 999px; box-shadow: 0 0 12px rgba(0,210,211,0.5); }
     .reward-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .empty-msg { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 18px 8px; }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
-      background: #1f2028; color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      background: #172030; color: #fff; border: 1px solid rgba(0,210,211,0.55);
       padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
+      box-shadow: 0 6px 0 #070d16, 0 14px 26px rgba(0,0,0,0.45);
       opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -267,7 +352,11 @@
   <div class="container">
     <header class="topbar">
       <div class="brand">
-        <h1>Panel de Productividad Personal</h1>
+        <div class="brand-logo">↗</div>
+        <div>
+          <h1>FAST GROW</h1>
+          <div class="brand-sub">Panel 3D de Productividad Personal</div>
+        </div>
         <span class="save-badge">
           <span class="save-dot"></span>
           <span id="saveText">Guardado en este dispositivo</span>
@@ -276,52 +365,52 @@
       <div class="top-actions">
         <button onclick="openInNewTab()">↗ Nueva pestaña</button>
         <button onclick="downloadHtml()">⬇ Descargar HTML</button>
-        <button onclick="exportJson()">📤 Exportar datos</button>
-        <button onclick="document.getElementById('importFile').click()">📥 Importar datos</button>
+        <button onclick="exportJson()">📤 Exportar</button>
+        <button onclick="document.getElementById('importFile').click()">📥 Importar</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJson(event)" />
       </div>
     </header>
 
-    <!-- HOME (MIS APPS) -->
+    <!-- HOME -->
     <main id="view-home" class="view active">
-      <div class="section-kicker">Mis Apps</div>
+      <div class="home-greeting">👤 Hola, ¡crea y evoluciona!</div>
       <div class="menu-list">
-        <div class="menu-card" style="--accent: var(--pink);" onclick="navigate('deporte')">
+        <div class="menu-card tilt-card" onclick="navigate('gastos')">
+          <div class="menu-left">
+            <div class="menu-icon">$</div>
+            <div>
+              <div class="menu-title">Dinero</div>
+              <div class="menu-sub">Gastos, ingresos, ahorros y metas financieras</div>
+            </div>
+          </div>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-card tilt-card" onclick="navigate('deporte')">
           <div class="menu-left">
             <div class="menu-icon">🏋️</div>
             <div>
-              <div class="menu-title">Deporte</div>
-              <div class="menu-sub">ENTRENO · Calendario unificado y Entrenos Juice &amp; Toya</div>
+              <div class="menu-title">Entrenamiento</div>
+              <div class="menu-sub">ENTRENO · Calendario unificado y Juice &amp; Toya</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
         </div>
-        <div class="menu-card" style="--accent: var(--gold);" onclick="navigate('gastos')">
+        <div class="menu-card tilt-card" onclick="navigate('recompensas')">
           <div class="menu-left">
-            <div class="menu-icon">💰</div>
+            <div class="menu-icon">🏆</div>
             <div>
-              <div class="menu-title">Mis Gastos</div>
-              <div class="menu-sub">Gastos, ingresos, ahorros y metas de ahorro</div>
+              <div class="menu-title">Sistema de Recompensas</div>
+              <div class="menu-sub">Puntos, cierre 00:00, logros y premios</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
         </div>
-        <div class="menu-card" style="--accent: var(--blue);" onclick="navigate('repasos')">
+        <div class="menu-card tilt-card" onclick="navigate('repasos')">
           <div class="menu-left">
             <div class="menu-icon">🗂️</div>
             <div>
               <div class="menu-title">Mis Repasos</div>
-              <div class="menu-sub">Repaso espaciado automático</div>
-            </div>
-          </div>
-          <span class="menu-arrow">›</span>
-        </div>
-        <div class="menu-card" style="--accent: var(--gold);" onclick="navigate('recompensas')">
-          <div class="menu-left">
-            <div class="menu-icon">🏆</div>
-            <div>
-              <div class="menu-title">Recompensas</div>
-              <div class="menu-sub">Puntos, cierre 00:00 y premios</div>
+              <div class="menu-sub">Repaso espaciado automático (8 intervalos)</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
@@ -329,20 +418,15 @@
       </div>
     </main>
 
-    <!-- DEPORTE UNIFICADO (ENTRENO + JUICE & TOYA) -->
+    <!-- DEPORTE -->
     <section id="view-deporte" class="view">
       <div class="view-header">
-        <div class="view-title">
-          <button onclick="navigate('home')">← Mis Apps</button>
-          <h2>Deporte</h2>
-        </div>
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Entrenamiento</h2></div>
       </div>
-
       <div class="entreno-hero">
         <div class="entreno-title">ENTRENO</div>
         <div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario unificado</div>
       </div>
-
       <div class="pill-tabs">
         <button class="pill-tab active" id="pill-calendario" onclick="switchUnifiedTab('calendario')">Calendario</button>
         <button class="pill-tab" id="pill-hoy" onclick="switchUnifiedTab('hoy')">Hoy</button>
@@ -350,7 +434,6 @@
         <button class="pill-tab" id="pill-anadir" onclick="switchUnifiedTab('anadir')">Añadir</button>
       </div>
 
-      <!-- PESTAÑA: CALENDARIO -->
       <div id="uni-panel-calendario">
         <div class="card">
           <div class="cal-header">
@@ -360,34 +443,23 @@
           </div>
           <div class="cal-grid" id="e-calendar"></div>
         </div>
-
-        <div class="card" id="entreno-selector-card">
+        <div class="card">
           <div class="selector-top">
             <div class="selector-title" id="e-selected-heading">DÍA — ¿QUÉ HAS HECHO HOY?</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="active-pill" id="e-active-pill">Sin actividad asignada</span>
-              <button class="btn-sm btn-red" id="e-clear-btn" onclick="clearDayWorkout()" style="display:none;">Quitar actividad</button>
+              <button class="btn-sm" id="e-edit-btn" onclick="editDayWorkout()" style="display:none;">✏️ Editar</button>
+              <button class="btn-sm btn-red" id="e-clear-btn" onclick="clearDayWorkout()" style="display:none;">🗑️ Quitar</button>
             </div>
           </div>
-
           <div class="activity-grid" id="e-activity-grid"></div>
-
           <div class="custom-box" id="e-custom-box">
             <div class="form-grid">
-              <div>
-                <label>Emoji personalizado</label>
-                <input id="e-custom-emoji" value="⚡" maxlength="6" />
-              </div>
-              <div>
-                <label>Nombre del ejercicio</label>
-                <input id="e-custom-name" placeholder="Ej: Ciclismo, Natación, Boxeo..." />
-              </div>
-              <div>
-                <button class="btn-purple" style="width:100%; justify-content:center;" onclick="saveCustomWorkout()">Guardar actividad</button>
-              </div>
+              <div><label>Emoji personalizado</label><input id="e-custom-emoji" value="⚡" maxlength="6" /></div>
+              <div><label>Nombre del ejercicio</label><input id="e-custom-name" placeholder="Ej: Ciclismo, Natación, Boxeo..." /></div>
+              <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="saveCustomWorkout()">Guardar actividad</button></div>
             </div>
           </div>
-
           <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
             <strong style="display:block; margin-bottom:8px; font-size:0.9rem;">Vídeos / rutinas Juice &amp; Toya registrados este día</strong>
             <div id="e-day-routines" class="item-list"></div>
@@ -395,64 +467,38 @@
         </div>
       </div>
 
-      <!-- PESTAÑA: HOY -->
       <div id="uni-panel-hoy" style="display:none;">
         <div class="card">
-          <p style="font-size:0.92rem; font-weight:700; margin-bottom:10px;">
-            Sugerencias de hoy (categorías que no has hecho en los últimos 6 días):
-          </p>
+          <p style="font-size:0.92rem; font-weight:700; margin-bottom:10px;">Sugerencias de hoy (categorías que no has hecho en los últimos 6 días):</p>
           <div class="chip-row" id="hoy-chips"></div>
           <div id="hoy-list" class="routine-list"></div>
         </div>
       </div>
 
-      <!-- PESTAÑA: BIBLIOTECA -->
-      <div id="uni-panel-biblioteca" style="display:none;">
-        <div id="biblioteca-accordions"></div>
-      </div>
+      <div id="uni-panel-biblioteca" style="display:none;"><div id="biblioteca-accordions"></div></div>
 
-      <!-- PESTAÑA: AÑADIR -->
       <div id="uni-panel-anadir" style="display:none;">
         <div class="card">
           <h3 style="margin-bottom:12px;">Añadir entrenamiento a Juice &amp; Toya</h3>
           <div class="form-grid">
-            <div>
-              <label>Título</label>
-              <input id="jt-title" placeholder="Ej: ARMS and ABS" />
-            </div>
-            <div>
-              <label>Duración (mm:ss)</label>
-              <input id="jt-duration" placeholder="Ej: 12:15" />
-            </div>
-            <div>
-              <label>URL del vídeo</label>
-              <input id="jt-url" placeholder="https://youtube.com/..." />
-            </div>
-            <div>
-              <label>Categoría</label>
-              <select id="jt-cat"></select>
-            </div>
-            <div>
-              <button class="btn-primary" style="width:100%; justify-content:center;" onclick="addRoutine()">+ Guardar en biblioteca</button>
-            </div>
+            <div><label>Título</label><input id="jt-title" placeholder="Ej: ARMS and ABS" /></div>
+            <div><label>Duración (mm:ss)</label><input id="jt-duration" placeholder="Ej: 12:15" /></div>
+            <div><label>URL del vídeo</label><input id="jt-url" placeholder="https://youtube.com/..." /></div>
+            <div><label>Categoría</label><select id="jt-cat"></select></div>
+            <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addRoutine()">+ Guardar en biblioteca</button></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- MIS GASTOS -->
+    <!-- DINERO -->
     <section id="view-gastos" class="view">
-      <div class="view-header">
-        <div class="view-title">
-          <button onclick="navigate('home')">← Mis Apps</button>
-          <h2>💰 Mis Gastos</h2>
-        </div>
-      </div>
+      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Dinero</h2></div></div>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-label">Balance total</div><div class="stat-val" id="g-balance">0,00 €</div></div>
-        <div class="stat-box"><div class="stat-label">Ingresos</div><div class="stat-val" style="color:var(--green);" id="g-ingresos">0,00 €</div></div>
+        <div class="stat-box"><div class="stat-label">Ingresos</div><div class="stat-val" style="color:var(--fg-green);" id="g-ingresos">0,00 €</div></div>
         <div class="stat-box"><div class="stat-label">Gastos</div><div class="stat-val" style="color:var(--red);" id="g-gastos">0,00 €</div></div>
-        <div class="stat-box"><div class="stat-label">Ahorrado</div><div class="stat-val" style="color:var(--blue);" id="g-ahorro">0,00 €</div></div>
+        <div class="stat-box"><div class="stat-label">Ahorrado</div><div class="stat-val" style="color:var(--fg-cyan);" id="g-ahorro">0,00 €</div></div>
       </div>
       <div class="tabs">
         <div class="tab active" id="tab-movs" onclick="switchGastoTab('movs')">Gastos e Ingresos</div>
@@ -471,7 +517,7 @@
         </div>
         <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-            <strong id="g-list-title">Movimientos</strong>
+            <strong>Movimientos</strong>
             <select id="g-filter" style="width:auto;" onchange="renderGastos()"><option value="todos">Todos</option><option value="gasto">Solo gastos</option><option value="ingreso">Solo ingresos</option><option value="ahorro">Solo ahorros</option></select>
           </div>
           <div class="item-list" id="g-list"></div>
@@ -496,7 +542,7 @@
 
     <!-- MIS REPASOS -->
     <section id="view-repasos" class="view">
-      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Mis Apps</button><h2>🗂️ Mis Repasos</h2></div></div>
+      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Mis Repasos</h2></div></div>
       <div class="card">
         <div class="cal-header">
           <button class="circle-btn" onclick="changeMonth('repaso', -1)">‹</button>
@@ -515,48 +561,45 @@
       </div>
     </section>
 
-    <!-- RECOMPENSAS ACTUALIZADO -->
+    <!-- RECOMPENSAS -->
     <section id="view-recompensas" class="view">
       <div class="view-header">
-        <div class="view-title"><button onclick="navigate('home')">← Mis Apps</button><h2>🏆 Recompensas</h2></div>
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Sistema de Recompensas</h2></div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <div class="stat-box" style="padding:8px 14px;"><div class="stat-label" style="margin:0;">Hoy</div><div class="stat-val" id="p-today">0 pts</div></div>
-          <div class="stat-box" style="padding:8px 18px; border-color:var(--gold);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--gold);" id="p-points">0 pts</div></div>
+          <div class="stat-box" style="padding:8px 18px; border-color:var(--fg-cyan);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--fg-green);" id="p-points">0 pts</div></div>
         </div>
       </div>
-
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <strong>Registrar puntuación diaria</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-sm" onclick="undoLastPoint()">↶ Deshacer último</button>
-            <button class="btn-sm btn-red" id="p-close-day-btn" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
+            <button class="btn-sm btn-red" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
           </div>
         </div>
         <input id="p-desc" placeholder="Descripción opcional (ej: Estudio, Oratoria, Entreno...)" style="margin-bottom:12px;" />
         <div class="reward-btns">
           <button class="btn-gold" style="justify-content:center;" onclick="addPoints(30, 'Tarea urgente')">🔥 +30 Urgente</button>
-          <button class="btn-primary" style="justify-content:center;" onclick="addPoints(20, 'Tarea importante')">⭐ +20 Importante</button>
+          <button class="btn-cyan" style="justify-content:center;" onclick="addPoints(20, 'Tarea importante')">⭐ +20 Importante</button>
           <button class="btn-green" style="justify-content:center;" onclick="addPoints(10, 'Tarea normal')">✅ +10 Normal</button>
           <button class="btn-red" style="justify-content:center;" onclick="addPoints(-40, 'Tarea no hecha')">⚠️ -40 No hecha</button>
         </div>
         <div class="routine-meta" id="p-close-status">Cierre automático a las 00:00 activado.</div>
       </div>
-
       <div class="card">
         <h3 style="margin-bottom:10px;">Premios y canjes</h3>
         <div class="form-grid" style="margin-bottom:12px;">
           <div><label>Premio</label><input id="rw-name" placeholder="Ej: Capítulo extra, Capricho..." /></div>
           <div><label>Coste (pts)</label><input id="rw-cost" type="number" min="1" placeholder="100" /></div>
-          <div><button class="btn-purple" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir premio</button></div>
+          <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir premio</button></div>
         </div>
         <div class="item-list" id="rw-list"></div>
       </div>
-
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
           <h3>Historial de puntos</h3>
-          <button class="btn-sm" onclick="clearPointHistory()">Limpiar historial</button>
+          <button class="btn-sm btn-red" onclick="clearPointHistory()">🗑️ Limpiar historial</button>
         </div>
         <div class="item-list" id="p-history"></div>
       </div>
@@ -574,68 +617,39 @@
 
     const CORE_JT_CATS = [
       { id: 'abdominales', name: 'Abdominales', emoji: '🔥', color: '#f97316' },
-      { id: 'calistenia', name: 'Calistenia', emoji: '🏋️', color: '#38bdf8' },
+      { id: 'calistenia', name: 'Calistenia', emoji: '🏋️', color: '#1698ff' },
       { id: 'hiit', name: 'HIIT', emoji: '⚡', color: '#facc15' },
-      { id: 'yoga', name: 'Yoga/Stretch', emoji: '🧘', color: '#ff6b9d' },
-      { id: 'fuerza', name: 'Fuerza', emoji: '💪', color: '#a855f7' },
-      { id: 'cardio', name: 'Cardio', emoji: '🏃‍♂️', color: '#ff7847' }
+      { id: 'yoga', name: 'Yoga/Stretch', emoji: '🧘', color: '#00d2d3' },
+      { id: 'fuerza', name: 'Fuerza', emoji: '💪', color: '#22e58b' },
+      { id: 'cardio', name: 'Cardio', emoji: '🏃‍♂️', color: '#38bdf8' }
     ];
 
     const ACTIVITIES = [
       ...CORE_JT_CATS.map(c => ({ ...c, desc: `Sesión de ${c.name.toLowerCase()}.` })),
       { id: 'descanso', name: 'Descanso', emoji: '😴', color: '#64748b', desc: 'Día libre de recuperación.' },
-      { id: 'futbol', name: 'Fútbol', emoji: '⚽', color: '#22c55e', desc: 'Partido o sesión en campo.' },
-      { id: 'correr', name: 'Correr', emoji: '🏃‍♂️', color: '#ff5e62', desc: 'Rodaje o series.' },
-      { id: 'pickleball', name: 'Pickleball', emoji: '🏓', color: '#2dd4bf', desc: 'Partido rápido de pala.' },
+      { id: 'futbol', name: 'Fútbol', emoji: '⚽', color: '#22e58b', desc: 'Partido o sesión en campo.' },
+      { id: 'correr', name: 'Correr', emoji: '🏃‍♂️', color: '#00d2d3', desc: 'Rodaje o series.' },
+      { id: 'pickleball', name: 'Pickleball', emoji: '🏓', color: '#1698ff', desc: 'Partido rápido de pala.' },
       { id: 'padel', name: 'Pádel', emoji: '🏓', color: '#d9f99d', desc: 'Partido en pista.', isPadel: true },
       { id: 'rutina', name: 'Rutina', emoji: '🪖', color: '#84cc16', desc: 'Bloque estructurado.' },
-      { id: 'otro', name: 'Otro', emoji: '➕', color: '#a855f7', desc: 'Añade tu propio ejercicio', isCustom: true }
+      { id: 'otro', name: 'Otro', emoji: '➕', color: '#00d2d3', desc: 'Añade tu propio ejercicio', isCustom: true }
     ];
 
-    const defaultState = {
-      transactions: [],
-      goals: [],
-      workouts: {},
-      routines: [],
-      reviews: [],
-      points: 0,
-      pointHistory: [],
-      rewards: [],
-      lastMidnightCloseDate: null
-    };
+    const defaultState = { transactions: [], goals: [], workouts: {}, routines: [], reviews: [], points: 0, pointHistory: [], rewards: [], lastMidnightCloseDate: null };
 
-    function todayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    function yesterdayISO() {
-      const d = new Date(); d.setDate(d.getDate() - 1);
-      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    function formatDateES(iso) {
-      if (!iso) return '';
-      const [y,m,d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-    function parseDDMMYYYYToISO(str) {
-      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || '').trim());
-      if (!m) return null;
-      return `${m[3]}-${m[2]}-${m[1]}`;
-    }
-    function formatMoney(n) {
-      return Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    }
+    function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function yesterdayISO() { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+    function formatDateES(iso) { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
+    function parseDDMMYYYYToISO(str) { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || '').trim()); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; }
+    function formatMoney(n) { return Number(n || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
     function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 
     function normalizeWorkouts(raw) {
       if (!raw || typeof raw !== 'object') return {};
       const out = {};
       for (const [date, val] of Object.entries(raw)) {
-        if (Array.isArray(val) && val.length) {
-          out[date] = { id: 'fuerza', name: val[0].name || 'Entreno', emoji: '💪', color: '#a855f7', isCustom: true };
-        } else if (val && typeof val === 'object') {
-          out[date] = { id: val.id || 'otro', name: val.name || 'Entreno', emoji: val.emoji || '⚡', color: val.color || '#a855f7', isCustom: Boolean(val.isCustom) };
-        }
+        if (Array.isArray(val) && val.length) out[date] = { id: 'fuerza', name: val[0].name || 'Entreno', emoji: '💪', color: '#22e58b', isCustom: true };
+        else if (val && typeof val === 'object') out[date] = { id: val.id || 'otro', name: val.name || 'Entreno', emoji: val.emoji || '⚡', color: val.color || '#00d2d3', isCustom: Boolean(val.isCustom) };
       }
       return out;
     }
@@ -648,13 +662,6 @@
           history: Array.isArray(r.history) ? r.history : (r.lastDone ? [r.lastDone] : []),
           lastDone: r.lastDone || (Array.isArray(r.history) && r.history.length ? r.history[r.history.length - 1] : null)
         }));
-      }
-      if (Array.isArray(parsed.videos)) {
-        return parsed.videos.map(v => {
-          const catObj = CORE_JT_CATS.find(c => c.name.toLowerCase() === String(v.category || '').toLowerCase()) || CORE_JT_CATS[5];
-          const hist = v.watched ? [todayISO()] : [];
-          return { id: v.id || uid(), title: v.title || 'Vídeo', duration: v.duration || '15:00', url: v.url || '', category: catObj.id, history: hist, lastDone: hist[0] || null };
-        });
       }
       return [];
     }
@@ -669,8 +676,7 @@
         if (!raw) return structuredClone(defaultState);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(defaultState),
-          ...parsed,
+          ...structuredClone(defaultState), ...parsed,
           workouts: normalizeWorkouts(parsed.workouts),
           routines: migrateRoutines(parsed),
           pointHistory: Array.isArray(parsed.pointHistory) ? parsed.pointHistory : [],
@@ -693,21 +699,10 @@
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const txt = document.getElementById('saveText');
-      if (txt) {
-        txt.textContent = 'Guardado automáticamente';
-        clearTimeout(window._st);
-        window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 1800);
-      }
+      if (txt) { txt.textContent = 'Guardado automáticamente'; clearTimeout(window._st); window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 1800); }
     }
     window.addEventListener('beforeunload', saveState);
-
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.remove('show'), 2300);
-    }
+    function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove('show'), 2300); }
 
     function navigate(view) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
@@ -726,8 +721,8 @@
       return '<!DOCTYPE html>\n' + clone.outerHTML;
     }
     function openInNewTab() { saveState(); window.open(URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })), '_blank'); }
-    function downloadHtml() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })); a.download = 'panel-productividad.html'; a.click(); toast('HTML descargado'); }
-    function exportJson() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `panel-backup-${todayISO()}.json`; a.click(); toast('JSON exportado'); }
+    function downloadHtml() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })); a.download = 'fast-grow-3d.html'; a.click(); toast('HTML 3D descargado'); }
+    function exportJson() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `fast-grow-backup-${todayISO()}.json`; a.click(); toast('JSON exportado'); }
     function importJson(ev) {
       const file = ev.target.files[0]; if (!file) return;
       const reader = new FileReader();
@@ -742,7 +737,26 @@
       reader.readAsText(file); ev.target.value = '';
     }
 
-    /* UNIFIED DEPORTE */
+    /* EFECTO 3D TILT */
+    function init3DTilt() {
+      document.querySelectorAll('.tilt-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const rx = ((y / rect.height) - 0.5) * -9;
+          const ry = ((x / rect.width) - 0.5) * 9;
+          card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+          card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+    }
+
+    /* DEPORTE UNIFICADO */
     function switchUnifiedTab(tab) {
       activeUnifiedTab = tab;
       ['calendario','hoy','biblioteca','anadir'].forEach(t => {
@@ -773,6 +787,12 @@
       syncRoutineDateToCalendar(r, date); saveState(); renderUnified();
       toast(`✓ "${r.title}" reflejado el ${formatDateES(date)}`);
     }
+    function removeRoutineDate(routineId, isoDate) {
+      const r = state.routines.find(x => x.id === routineId); if (!r) return;
+      r.history = r.history.filter(d => d !== isoDate);
+      r.lastDone = r.history.length ? r.history[r.history.length - 1] : null;
+      saveState(); renderUnified(); toast('Fecha eliminada');
+    }
     function addRoutine() {
       const title = document.getElementById('jt-title').value.trim();
       const duration = document.getElementById('jt-duration').value.trim() || '15:00';
@@ -780,8 +800,7 @@
       const category = document.getElementById('jt-cat').value;
       if (!title) return toast('Escribe un título');
       state.routines.unshift({ id: uid(), title, duration, url, category, history: [], lastDone: null });
-      saveState();
-      document.getElementById('jt-title').value = ''; document.getElementById('jt-duration').value = ''; document.getElementById('jt-url').value = '';
+      saveState(); document.getElementById('jt-title').value = ''; document.getElementById('jt-duration').value = ''; document.getElementById('jt-url').value = '';
       switchUnifiedTab('biblioteca'); toast('Añadido a la biblioteca');
     }
     function editRoutine(id) {
@@ -792,7 +811,7 @@
       if (title.trim()) r.title = title.trim(); r.duration = duration.trim() || r.duration; r.url = url.trim();
       saveState(); renderUnified(); toast('Entreno actualizado');
     }
-    function deleteRoutine(id) { state.routines = state.routines.filter(x => x.id !== id); saveState(); renderUnified(); toast('Entreno eliminado'); }
+    function deleteRoutine(id) { if (!confirm('¿Eliminar este entrenamiento?')) return; state.routines = state.routines.filter(x => x.id !== id); saveState(); renderUnified(); toast('Entreno eliminado'); }
     function changeRoutineCategory(id, newCat) {
       const r = state.routines.find(x => x.id === id); if (!r) return;
       r.category = newCat; r.history.forEach(d => syncRoutineDateToCalendar(r, d));
@@ -859,11 +878,9 @@
       document.getElementById('biblioteca-accordions').innerHTML = html;
     }
 
-    /* ENTRENO CALENDAR */
     function renderEntrenoCalendar() {
       const { year, month, selected } = calState.entreno;
       document.getElementById('e-month-label').textContent = `${MONTHS[month]} ${year}`;
-      const grid = document.getElementById('e-calendar');
       const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const today = todayISO();
@@ -874,9 +891,9 @@
         const isWeekend = ((startDow + d - 1) % 7) >= 5;
         const w = state.workouts[iso];
         const cls = ['cal-day', isWeekend ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' ');
-        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#ff9966'}"` : ''} onclick="selectEntrenoDay('${iso}')"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
+        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#00d2d3'}"` : ''} onclick="selectEntrenoDay('${iso}')"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
       }
-      grid.innerHTML = html;
+      document.getElementById('e-calendar').innerHTML = html;
     }
     function selectEntrenoDay(iso) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
     function selectActivity(actId) {
@@ -889,16 +906,23 @@
     function saveCustomWorkout() {
       const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim();
       const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe un nombre');
-      state.workouts[calState.entreno.selected] = { id: 'otro', name, emoji, color: '#a855f7', isCustom: true };
+      state.workouts[calState.entreno.selected] = { id: 'otro', name, emoji, color: '#00d2d3', isCustom: true };
       customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
+    }
+    function editDayWorkout() {
+      const w = state.workouts[calState.entreno.selected]; if (!w) return;
+      const name = prompt('Nombre de la actividad:', w.name); if (name === null) return;
+      const emoji = prompt('Emoji:', w.emoji); if (emoji === null) return;
+      w.name = name.trim() || w.name; w.emoji = emoji.trim() || w.emoji;
+      saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad editada');
     }
     function clearDayWorkout() { delete state.workouts[calState.entreno.selected]; customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada'); }
     function renderActivityGrid() {
       const sel = calState.entreno.selected; const dayNum = Number(sel.split('-')[2]); const w = state.workouts[sel];
       document.getElementById('e-selected-heading').textContent = `DÍA ${dayNum} — ¿QUÉ HAS HECHO HOY?`;
-      const pill = document.getElementById('e-active-pill'); const clearBtn = document.getElementById('e-clear-btn');
-      if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--coral-orange)'; clearBtn.style.display = 'inline-flex'; }
-      else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; }
+      const pill = document.getElementById('e-active-pill'); const clearBtn = document.getElementById('e-clear-btn'); const editBtn = document.getElementById('e-edit-btn');
+      if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--fg-cyan)'; clearBtn.style.display = 'inline-flex'; editBtn.style.display = 'inline-flex'; }
+      else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; editBtn.style.display = 'none'; }
       document.getElementById('e-activity-grid').innerHTML = ACTIVITIES.map(act => {
         const isSel = w && (act.isCustom ? w.isCustom : w.id === act.id);
         return `<button class="activity-card ${isSel ? 'selected' : ''} ${act.isPadel ? 'padel' : ''}" style="--act-color:${act.color};" onclick="selectActivity('${act.id}')"><span class="act-emoji">${act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : act.emoji}</span><span class="act-title">${act.isCustom && w && w.isCustom ? escapeHtml(`${act.name}: ${w.name}`) : act.name}</span><span class="act-desc">${act.desc}</span></button>`;
@@ -910,11 +934,11 @@
       const matches = state.routines.filter(r => r.history.includes(sel));
       document.getElementById('e-day-routines').innerHTML = matches.length ? matches.map(r => {
         const cat = CORE_JT_CATS.find(c => c.id === r.category) || CORE_JT_CATS[5];
-        return `<div class="item-row"><div><strong>${cat.emoji} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div>${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}</div>`;
+        return `<div class="item-row"><div><strong>${cat.emoji} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div><div style="display:flex;gap:6px;">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm" onclick="editRoutine('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="removeRoutineDate('${r.id}','${sel}')">🗑️</button></div></div>`;
       }).join('') : '<div class="empty-msg">Sin vídeos de Juice &amp; Toya registrados este día.</div>';
     }
 
-    /* GASTOS, REPASOS */
+    /* DINERO */
     function switchGastoTab(tab) {
       activeGastoTab = tab;
       ['movs','ahorros','metas'].forEach(t => document.getElementById('tab-' + t).classList.toggle('active', t === tab));
@@ -935,6 +959,19 @@
       state.transactions.unshift({ id: uid(), desc, amount, type, date }); saveState();
       document.getElementById('g-desc').value = ''; document.getElementById('g-amount').value = ''; renderGastos();
     }
+    function editTransaction(id) {
+      const t = state.transactions.find(x => x.id === id); if (!t) return;
+      const desc = prompt('Concepto:', t.desc); if (desc === null) return;
+      const amountStr = prompt('Cantidad (€):', t.amount); if (amountStr === null) return;
+      const dateStr = prompt('Fecha (YYYY-MM-DD):', t.date); if (dateStr === null) return;
+      const typeStr = prompt('Tipo (gasto / ingreso / ahorro):', t.type); if (typeStr === null) return;
+      const amount = parseFloat(amountStr);
+      if (desc.trim()) t.desc = desc.trim();
+      if (!isNaN(amount) && amount > 0) t.amount = amount;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) t.date = dateStr.trim();
+      if (['gasto','ingreso','ahorro'].includes(typeStr.trim())) t.type = typeStr.trim();
+      saveState(); renderGastos(); toast('Movimiento editado');
+    }
     function deleteTransaction(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); renderGastos(); }
     function renderGastos() {
       const tot = calcTotals();
@@ -942,7 +979,7 @@
       document.getElementById('g-gastos').textContent = formatMoney(tot.gastos); document.getElementById('g-ahorro').textContent = formatMoney(tot.ahorro);
       const filter = document.getElementById('g-filter').value;
       const list = state.transactions.filter(t => filter === 'todos' || t.type === filter);
-      document.getElementById('g-list').innerHTML = list.length ? list.map(t => `<div class="item-row"><div><strong>${escapeHtml(t.desc)}</strong> <span class="badge">${t.type}</span> · ${formatDateES(t.date)}</div><div style="display:flex;gap:8px;align-items:center;"><strong>${formatMoney(t.amount)}</strong><button class="btn-sm btn-red" onclick="deleteTransaction('${t.id}')">✕</button></div></div>`).join('') : '<div class="empty-msg">Sin movimientos.</div>';
+      document.getElementById('g-list').innerHTML = list.length ? list.map(t => `<div class="item-row"><div><strong>${escapeHtml(t.desc)}</strong> <span class="badge">${t.type}</span> · ${formatDateES(t.date)}</div><div style="display:flex;gap:6px;align-items:center;"><strong>${formatMoney(t.amount)}</strong><button class="btn-sm" onclick="editTransaction('${t.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteTransaction('${t.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin movimientos.</div>';
     }
     function addGoal() {
       const name = document.getElementById('m-name').value.trim(); const target = parseFloat(document.getElementById('m-target').value); const current = parseFloat(document.getElementById('m-current').value) || 0;
@@ -950,15 +987,27 @@
       state.goals.push({ id: uid(), name, target, current }); saveState();
       document.getElementById('m-name').value = ''; document.getElementById('m-target').value = ''; document.getElementById('m-current').value = ''; renderGoals();
     }
+    function editGoal(id) {
+      const g = state.goals.find(x => x.id === id); if (!g) return;
+      const name = prompt('Nombre de la meta:', g.name); if (name === null) return;
+      const target = parseFloat(prompt('Objetivo (€):', g.target));
+      const current = parseFloat(prompt('Ahorrado actual (€):', g.current));
+      if (name.trim()) g.name = name.trim();
+      if (!isNaN(target) && target > 0) g.target = target;
+      if (!isNaN(current) && current >= 0) g.current = current;
+      saveState(); renderGoals(); toast('Meta actualizada');
+    }
     function addToGoal(id, d) { const g = state.goals.find(x => x.id === id); if (!g) return; g.current = Math.max(0, g.current + d); saveState(); renderGoals(); }
     function deleteGoal(id) { state.goals = state.goals.filter(g => g.id !== id); saveState(); renderGoals(); }
     function renderGoals() {
       document.getElementById('m-total-ahorro').textContent = formatMoney(calcTotals().ahorro);
       document.getElementById('m-list').innerHTML = state.goals.length ? state.goals.map(g => {
         const pct = Math.min(100, Math.round((g.current / g.target) * 100));
-        return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><strong>${escapeHtml(g.name)}</strong> <span class="badge">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-green" onclick="addToGoal('${g.id}',10)">+10 €</button><button class="btn-sm btn-red" onclick="deleteGoal('${g.id}')">✕</button></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+        return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><strong>${escapeHtml(g.name)}</strong> <span class="badge">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-green" onclick="addToGoal('${g.id}',10)">+10 €</button><button class="btn-sm" onclick="editGoal('${g.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteGoal('${g.id}')">🗑️</button></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
       }).join('') : '<div class="card empty-msg">Sin metas.</div>';
     }
+
+    /* REPASOS */
     function changeMonth(key, delta) { calState[key].month += delta; if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; } if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; } if (key === 'entreno') renderEntrenoCalendar(); else renderRepasos(); }
     const INTERVALS = [
       { label: '+1 día', add: d => d.setDate(d.getDate()+1) }, { label: '+3 días', add: d => d.setDate(d.getDate()+3) },
@@ -972,6 +1021,15 @@
       INTERVALS.forEach(iv => { const dt = new Date(y, m-1, d); iv.add(dt); state.reviews.push({ id: uid(), seriesId, topic, date: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`, label: iv.label, done: false }); });
       saveState(); document.getElementById('r-topic').value = ''; renderRepasos(); toast('8 repasos creados');
     }
+    function editReview(id) {
+      const r = state.reviews.find(x => x.id === id); if (!r) return;
+      const topic = prompt('Tema del repaso:', r.topic); if (topic === null) return;
+      const dateStr = prompt('Fecha (YYYY-MM-DD):', r.date); if (dateStr === null) return;
+      if (topic.trim()) r.topic = topic.trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) r.date = dateStr.trim();
+      saveState(); renderRepasos(); toast('Repaso actualizado');
+    }
+    function deleteReviewSeries(seriesId) { if (!confirm('¿Eliminar toda la serie de 8 repasos?')) return; state.reviews = state.reviews.filter(x => x.seriesId !== seriesId); saveState(); renderRepasos(); toast('Serie eliminada'); }
     function toggleReview(id) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); }
     function deleteReview(id) { state.reviews = state.reviews.filter(x => x.id !== id); saveState(); renderRepasos(); }
     function renderRepasos() {
@@ -986,50 +1044,55 @@
       }
       document.getElementById('r-calendar').innerHTML = html; document.getElementById('r-selected-label').textContent = formatDateES(selected);
       const list = state.reviews.filter(r => r.date === selected);
-      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}')" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">✕</button></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
+      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);align-items:center;"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}')" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="editReview('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">🗑️</button>${r.seriesId ? `<button class="btn-sm btn-red" onclick="deleteReviewSeries('${r.seriesId}')">Serie ✕</button>` : ''}</div></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
     }
 
-    /* RECOMPENSAS + CIERRE 00:00 */
+    /* RECOMPENSAS */
     function addPoints(delta, label) {
       const desc = document.getElementById('p-desc').value.trim() || label;
       state.points += delta;
       state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
       saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`);
     }
-    function undoLastPoint() {
-      const last = state.pointHistory.shift(); if (!last) return toast('No hay movimientos para deshacer');
-      state.points -= last.delta; saveState(); renderRecompensas(); toast('Último movimiento deshecho');
+    function editPointHistory(id) {
+      const h = state.pointHistory.find(x => x.id === id); if (!h) return;
+      const desc = prompt('Descripción:', h.desc); if (desc === null) return;
+      const newDelta = parseInt(prompt('Puntos (ej: 20 o -40):', h.delta), 10);
+      if (desc.trim()) h.desc = desc.trim();
+      if (!isNaN(newDelta)) { state.points += (newDelta - h.delta); h.delta = newDelta; }
+      saveState(); renderRecompensas(); toast('Registro editado');
     }
+    function deletePointHistory(id) {
+      const idx = state.pointHistory.findIndex(x => x.id === id); if (idx === -1) return;
+      state.points -= state.pointHistory[idx].delta; state.pointHistory.splice(idx, 1);
+      saveState(); renderRecompensas(); toast('Registro eliminado');
+    }
+    function undoLastPoint() { const last = state.pointHistory.shift(); if (!last) return toast('No hay movimientos para deshacer'); state.points -= last.delta; saveState(); renderRecompensas(); toast('Último movimiento deshecho'); }
     function runMidnightClose(manual = false) {
       const targetDay = manual ? todayISO() : yesterdayISO();
-      if (state.lastMidnightCloseDate === targetDay) {
-        if (manual) toast(`El cierre del ${formatDateES(targetDay)} ya se aplicó`);
-        return;
-      }
+      if (state.lastMidnightCloseDate === targetDay) { if (manual) toast(`El cierre del ${formatDateES(targetDay)} ya se aplicó`); return; }
       const hadActivity = state.pointHistory.some(h => h.date === targetDay && h.delta > 0);
       state.lastMidnightCloseDate = targetDay;
       if (!hadActivity) {
         state.points -= 40;
         state.pointHistory.unshift({ id: uid(), desc: `Cierre automático 00:00 (${formatDateES(targetDay)} sin completar)`, delta: -40, date: todayISO(), time: '00:00' });
-        saveState();
-        if (manual) { renderRecompensas(); toast('Penalización de -40 pts aplicada'); }
-      } else {
-        saveState();
-        if (manual) { renderRecompensas(); toast('Día ya completado, sin penalización'); }
-      }
+        saveState(); if (manual) { renderRecompensas(); toast('Penalización de -40 pts aplicada'); }
+      } else { saveState(); if (manual) { renderRecompensas(); toast('Día ya completado, sin penalización'); } }
     }
-    function scheduleMidnightWatcher() {
-      runMidnightClose(false);
-      setInterval(() => {
-        const now = new Date();
-        if (now.getHours() === 0 && now.getMinutes() === 0) runMidnightClose(false);
-      }, 60000);
-    }
+    function scheduleMidnightWatcher() { runMidnightClose(false); setInterval(() => { const now = new Date(); if (now.getHours() === 0 && now.getMinutes() === 0) runMidnightClose(false); }, 60000); }
     function addRewardItem() {
       const name = document.getElementById('rw-name').value.trim(); const cost = parseInt(document.getElementById('rw-cost').value, 10);
       if (!name || isNaN(cost) || cost <= 0) return toast('Datos no válidos');
       state.rewards.push({ id: uid(), name, cost }); saveState();
       document.getElementById('rw-name').value = ''; document.getElementById('rw-cost').value = ''; renderRecompensas();
+    }
+    function editReward(id) {
+      const rw = state.rewards.find(x => x.id === id); if (!rw) return;
+      const name = prompt('Nombre del premio:', rw.name); if (name === null) return;
+      const cost = parseInt(prompt('Coste (pts):', rw.cost), 10);
+      if (name.trim()) rw.name = name.trim();
+      if (!isNaN(cost) && cost > 0) rw.cost = cost;
+      saveState(); renderRecompensas(); toast('Premio actualizado');
     }
     function redeemReward(id) {
       const rw = state.rewards.find(x => x.id === id); if (!rw) return;
@@ -1039,7 +1102,7 @@
       saveState(); renderRecompensas(); toast('¡Premio canjeado!');
     }
     function deleteReward(id) { state.rewards = state.rewards.filter(x => x.id !== id); saveState(); renderRecompensas(); }
-    function clearPointHistory() { state.pointHistory = []; saveState(); renderRecompensas(); }
+    function clearPointHistory() { if (!confirm('¿Vaciar todo el historial?')) return; state.pointHistory = []; saveState(); renderRecompensas(); }
     function renderRecompensas() {
       const todayPts = state.pointHistory.filter(h => h.date === todayISO()).reduce((acc, h) => acc + h.delta, 0);
       document.getElementById('p-today').textContent = `${todayPts > 0 ? '+' : ''}${todayPts} pts`;
@@ -1047,14 +1110,15 @@
       document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate
         ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.`
         : 'Cierre automático a las 00:00 activado.';
-      document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">✕</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
-      document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
+      document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm" onclick="editReward('${rw.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
+      document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span><button class="btn-sm" onclick="editPointHistory('${h.id}')">✏️</button><button class="btn-sm btn-red" onclick="deletePointHistory('${h.id}')">🗑️</button></div></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
     }
 
     function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
     function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
     document.getElementById('g-date').value = todayISO();
+    init3DTilt();
     scheduleMidnightWatcher();
   </script>
 </body>
