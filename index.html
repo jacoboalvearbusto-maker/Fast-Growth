@@ -1,3 +1,6 @@
+Aquí tienes el **`index.html` completo** con todo integrado (acabado 3D, dock inferior, radar de 6 días, barra de progreso de premios, persistencia en `localStorage`, edición/eliminación y el botón **🔄 Restablecer puntos** en *Sistema de Recompensas*):
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -677,6 +680,7 @@
           <strong>Registrar puntuación diaria</strong>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn-sm" onclick="undoLastPoint()">↶ Deshacer último</button>
+            <button class="btn-sm btn-gold" onclick="resetPoints()">🔄 Restablecer puntos</button>
             <button class="btn-sm btn-red" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
           </div>
         </div>
@@ -1243,6 +1247,27 @@
       state.points += delta;
       state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
       saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`);
+    }
+    function resetPoints() {
+      const input = prompt(
+        `Saldo actual: ${state.points} pts.\n¿A qué valor quieres restablecer los puntos totales? (0 para reiniciar)`,
+        '0'
+      );
+      if (input === null) return;
+      const target = parseInt(input.trim(), 10);
+      if (isNaN(target)) return toast('Introduce un número válido');
+      if (!confirm(`¿Confirmas restablecer el saldo total de ${state.points} pts a ${target} pts?`)) return;
+
+      const diff = target - state.points;
+      state.points = target;
+      state.pointHistory.unshift({
+        id: uid(),
+        desc: `Restablecimiento de saldo (${target} pts)`,
+        delta: diff,
+        date: todayISO(),
+        time: new Date().toTimeString().slice(0,5)
+      });
+      saveState(); renderRecompensas(); toast(`Saldo restablecido a ${target} pts`);
     }
     function editPointHistory(id) {
       const h = state.pointHistory.find(x => x.id === id); if (!h) return;
