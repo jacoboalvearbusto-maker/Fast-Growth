@@ -11,10 +11,8 @@
       --surface: #121a28;
       --surface-2: #182336;
       --border: rgba(148, 163, 184, 0.2);
-      --highlight: rgba(255, 255, 255, 0.14);
       --text: #f4f7fb;
       --muted: #94a3b8;
-      /* Degradado FAST GROW */
       --fg-blue: #1698ff;
       --fg-cyan: #00d2d3;
       --fg-green: #22e58b;
@@ -40,31 +38,60 @@
       overflow-x: hidden;
     }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 22px 16px 68px; transform-style: preserve-3d; }
+    /* Fondo ambiental con paralaje */
+    #ambient-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.65;
+    }
 
-    /* Header 3D */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 104px;
+      transform-style: preserve-3d;
+    }
+
+    /* Header 3D vivo */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 26px; padding: 14px 18px;
-      background: linear-gradient(180deg, rgba(24, 34, 52, 0.94) 0%, rgba(15, 22, 34, 0.96) 100%);
+      gap: 12px; margin-bottom: 24px; padding: 14px 18px;
+      background: linear-gradient(180deg, rgba(24, 34, 52, 0.92) 0%, rgba(15, 22, 34, 0.95) 100%);
       border: 1px solid var(--border);
       border-top-color: rgba(255,255,255,0.22);
       border-radius: 20px;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45), 0 4px 0 #09101a, inset 0 1px 0 rgba(255,255,255,0.12);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
     }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-logo {
+      position: relative;
+      overflow: hidden;
       width: 44px; height: 44px; border-radius: 14px;
       background: var(--fg-grad);
       display: grid; place-items: center;
       font-size: 1.35rem; color: #041822; font-weight: 900;
-      box-shadow:
-        0 6px 0 #0b5d6c,
-        0 14px 24px rgba(0, 210, 211, 0.35),
-        inset 0 2px 2px rgba(255,255,255,0.65);
-      transform: translateZ(18px);
+      box-shadow: 0 6px 0 #0b5d6c, 0 14px 24px rgba(0, 210, 211, 0.35), inset 0 2px 2px rgba(255,255,255,0.65);
       transition: transform 0.2s ease;
+    }
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      top: -40%; left: -80%;
+      width: 60%; height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+      transform: rotate(25deg);
+      animation: sheen 4.8s ease-in-out infinite;
+    }
+    @keyframes sheen {
+      0%, 72% { left: -80%; }
+      100% { left: 160%; }
     }
     .brand-logo:hover { transform: translateY(-2px) rotate(-4deg); }
     .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,210,211,0.3); }
@@ -73,7 +100,6 @@
       display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem;
       color: #a7f3d0; background: rgba(34, 229, 139, 0.12); border: 1px solid rgba(34, 229, 139, 0.35);
       padding: 4px 10px; border-radius: 999px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
     }
     .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-green); box-shadow: 0 0 10px var(--fg-green); }
     .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -88,7 +114,7 @@
       cursor: pointer; text-decoration: none;
       display: inline-flex; align-items: center; gap: 6px;
       box-shadow: 0 4px 0 #0a101b, 0 8px 16px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.14);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+      transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.12s ease, filter 0.15s ease;
     }
     button:hover, .btn:hover {
       filter: brightness(1.08);
@@ -96,32 +122,36 @@
       transform: translateY(-1px);
       box-shadow: 0 5px 0 #0a101b, 0 12px 22px rgba(0,210,211,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
     }
-    button:active, .btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #0a101b, 0 3px 8px rgba(0,0,0,0.35);
-    }
+    button:active, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a101b, 0 3px 8px rgba(0,0,0,0.35); }
     .btn-primary {
       background: var(--fg-grad); border: none; color: #041822; font-weight: 800;
       box-shadow: 0 4px 0 #0b6b78, 0 10px 22px rgba(0, 210, 211, 0.32), inset 0 2px 1px rgba(255,255,255,0.55);
     }
-    .btn-primary:hover { box-shadow: 0 5px 0 #0b6b78, 0 14px 26px rgba(0, 210, 211, 0.42), inset 0 2px 1px rgba(255,255,255,0.65); }
-    .btn-primary:active { box-shadow: 0 1px 0 #0b6b78, 0 4px 10px rgba(0, 210, 211, 0.25); }
     .btn-green { background: linear-gradient(180deg, rgba(34,229,139,0.28), rgba(16,140,86,0.24)); border-color: rgba(34,229,139,0.55); color: #a7f3d0; box-shadow: 0 4px 0 #093524, 0 8px 16px rgba(0,0,0,0.28); }
     .btn-red { background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(153,27,27,0.25)); border-color: rgba(239,68,68,0.55); color: #fecaca; box-shadow: 0 4px 0 #3f0e13, 0 8px 16px rgba(0,0,0,0.28); }
     .btn-gold { background: linear-gradient(180deg, rgba(245,185,66,0.28), rgba(161,98,7,0.24)); border-color: rgba(245,185,66,0.55); color: #fef08a; box-shadow: 0 4px 0 #452906, 0 8px 16px rgba(0,0,0,0.28); }
     .btn-cyan { background: linear-gradient(180deg, rgba(0,210,211,0.26), rgba(14,116,144,0.24)); border-color: rgba(0,210,211,0.55); color: #a5f3fc; box-shadow: 0 4px 0 #083344, 0 8px 16px rgba(0,0,0,0.28); }
     .btn-sm { padding: 5px 9px; font-size: 0.77rem; border-radius: 10px; box-shadow: 0 3px 0 #0a101b, 0 5px 10px rgba(0,0,0,0.25); }
 
-    /* Home Menu Cards 3D con Tilt */
-    .home-greeting {
-      max-width: 720px; margin: 0 auto 20px; font-size: 1.32rem; font-weight: 800;
-      display: flex; align-items: center; gap: 10px;
-      text-shadow: 0 4px 16px rgba(0,210,211,0.25);
+    /* Home */
+    .home-head {
+      max-width: 720px; margin: 0 auto 18px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
     }
-    .menu-list { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin: 0 auto; perspective: 1000px; }
+    .home-greeting { font-size: 1.28rem; font-weight: 800; display: flex; align-items: center; gap: 10px; text-shadow: 0 4px 16px rgba(0,210,211,0.25); }
+    .home-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 720px; margin: 0 auto 18px; }
+    .mini-kpi {
+      background: linear-gradient(155deg, rgba(26,38,59,0.9), rgba(16,24,38,0.92));
+      border: 1px solid var(--border); border-radius: 16px; padding: 11px 14px;
+      box-shadow: 0 4px 0 #070d16, 0 10px 18px rgba(0,0,0,0.3);
+    }
+    .mini-kpi-label { font-size: 0.74rem; color: var(--muted); }
+    .mini-kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+
+    .menu-list { display: flex; flex-direction: column; gap: 15px; max-width: 720px; margin: 0 auto; perspective: 1000px; }
     .menu-card {
       position: relative; display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 24px;
+      padding: 19px 22px;
       background: linear-gradient(145deg, #182336 0%, #101724 100%);
       border: 1px solid var(--border);
       border-top-color: rgba(255,255,255,0.22);
@@ -137,7 +167,7 @@
     }
     .menu-card::after {
       content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.11), transparent 55%);
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.12), transparent 55%);
       opacity: 0; transition: opacity 0.2s ease;
     }
     .menu-card:hover::after { opacity: 1; }
@@ -145,43 +175,57 @@
       border-color: rgba(0, 210, 211, 0.6);
       box-shadow: 0 10px 0 #070d16, 0 24px 42px rgba(0, 210, 211, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
     }
-    .menu-left { display: flex; align-items: center; gap: 18px; transform: translateZ(20px); }
+    .menu-left { display: flex; align-items: center; gap: 16px; transform: translateZ(20px); }
     .menu-icon {
-      width: 56px; height: 56px; border-radius: 17px;
+      width: 54px; height: 54px; border-radius: 17px;
       background: var(--fg-grad);
-      display: grid; place-items: center; font-size: 1.65rem; color: #041822;
-      box-shadow:
-        0 6px 0 #0b5d6c,
-        0 14px 24px rgba(0, 210, 211, 0.35),
-        inset 0 2px 2px rgba(255,255,255,0.65);
+      display: grid; place-items: center; font-size: 1.6rem; color: #041822;
+      box-shadow: 0 6px 0 #0b5d6c, 0 14px 24px rgba(0, 210, 211, 0.35), inset 0 2px 2px rgba(255,255,255,0.65);
       flex-shrink: 0;
     }
-    .menu-title { font-size: 1.16rem; font-weight: 800; }
-    .menu-sub { font-size: 0.86rem; color: var(--muted); }
+    .menu-title { font-size: 1.14rem; font-weight: 800; }
+    .menu-sub { font-size: 0.85rem; color: var(--muted); }
     .menu-arrow { color: var(--fg-cyan); font-size: 1.6rem; font-weight: 800; transform: translateZ(16px); }
 
     /* Views */
-    .view { display: none; animation: fadeIn3D 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view { display: none; animation: fadeIn3D 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .view.active { display: block; }
     @keyframes fadeIn3D {
-      from { opacity: 0; transform: translateY(14px) rotateX(4deg); }
-      to { opacity: 1; transform: translateY(0) rotateX(0); }
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .view-title { display: flex; align-items: center; gap: 12px; }
     .view-title h2 { font-size: 1.4rem; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
 
-    /* Hero ENTRENO 3D */
-    .entreno-hero { text-align: center; padding: 10px 12px 18px; }
+    /* Hero ENTRENO */
+    .entreno-hero { text-align: center; padding: 8px 12px 14px; }
     .entreno-title {
       font-size: clamp(2.1rem, 5.2vw, 3.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em;
-      background: var(--fg-grad);
-      -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05;
+      background: var(--fg-grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05;
       filter: drop-shadow(0 6px 14px rgba(0, 210, 211, 0.28));
     }
     .entreno-subtitle { margin-top: 6px; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.14em; color: #dbeafe; }
     .entreno-subtitle span { color: var(--fg-green); }
+
+    /* Radar de 6 días */
+    .radar-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px; margin-bottom: 16px;
+    }
+    .radar-pill {
+      padding: 9px 10px; border-radius: 14px;
+      background: linear-gradient(160deg, #162235, #0e1624);
+      border: 1px solid var(--border);
+      text-align: center; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .radar-pill:hover { transform: translateY(-2px); border-color: rgba(0,210,211,0.5); }
+    .radar-pill.due { border-color: rgba(245,185,66,0.7); box-shadow: 0 0 14px rgba(245,185,66,0.14); }
+    .radar-pill.fresh { border-color: rgba(34,229,139,0.55); }
+    .radar-name { font-size: 0.8rem; font-weight: 700; }
+    .radar-state { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
     /* Pill Tabs 3D */
     .pill-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -197,11 +241,10 @@
       box-shadow: 0 4px 0 #0b6b78, 0 12px 22px rgba(0,210,211,0.35), inset 0 2px 1px rgba(255,255,255,0.55);
     }
 
-    /* Cards & Stats 3D */
+    /* Cards & Stats */
     .card {
       background: linear-gradient(160deg, #162032 0%, #0f1623 100%);
-      border: 1px solid var(--border);
-      border-top-color: rgba(255,255,255,0.18);
+      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.18);
       border-radius: 22px; padding: 18px; margin-bottom: 18px;
       box-shadow: 0 7px 0 #070c15, 0 16px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
     }
@@ -216,11 +259,7 @@
     .stat-val { font-size: 1.48rem; font-weight: 800; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab {
-      padding: 8px 14px; border-radius: 12px; background: #141e2e; border: 1px solid var(--border);
-      color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem;
-      box-shadow: 0 3px 0 #070d16;
-    }
+    .tab { padding: 8px 14px; border-radius: 12px; background: #141e2e; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; box-shadow: 0 3px 0 #070d16; }
     .tab.active { background: #1c2a42; color: var(--text); border-color: rgba(0,210,211,0.65); box-shadow: 0 3px 0 #0b5d6c, 0 0 14px rgba(0,210,211,0.18); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
@@ -247,7 +286,7 @@
       border-radius: 16px; padding: 8px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 4px 0 #070d16, 0 8px 14px rgba(0,0,0,0.28);
-      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.16s cubic-bezier(0.34,1.56,0.64,1), border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .cal-day:hover { transform: translateY(-3px); border-color: rgba(0,210,211,0.6); box-shadow: 0 7px 0 #070d16, 0 14px 20px rgba(0,210,211,0.18); }
     .cal-day.empty { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
@@ -262,10 +301,10 @@
     .dot-blue { background: var(--fg-blue); color: var(--fg-blue); }
     .dot-green { background: var(--fg-green); color: var(--fg-green); }
 
-    /* Activity Cards 3D */
+    /* Activity Grid */
     .selector-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .selector-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
-    .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #0a101b; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); }
+    .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #0a101b; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; }
 
     .activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .activity-card {
@@ -281,14 +320,13 @@
       box-shadow: 0 5px 0 color-mix(in srgb, var(--act-color, #00d2d3) 45%, #050a12), 0 0 22px color-mix(in srgb, var(--act-color, #00d2d3) 34%, transparent);
     }
     .activity-card.padel.selected { border-color: var(--lime); box-shadow: 0 5px 0 #5b7225, 0 0 22px rgba(217,249,157,0.34); }
-    .act-emoji { font-size: 1.65rem; line-height: 1; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+    .act-emoji { font-size: 1.65rem; line-height: 1; }
     .act-title { font-size: 0.98rem; font-weight: 800; }
     .act-desc { font-size: 0.79rem; color: var(--muted); }
-
     .custom-box { margin-top: 14px; padding: 14px; border-radius: 16px; background: #0a101b; border: 1px solid rgba(0,210,211,0.45); display: none; }
     .custom-box.show { display: block; }
 
-    /* Filter chips, Routine cards, Accordions */
+    /* Lists, accordions, badges */
     .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--chip-color, var(--border)); font-size: 0.84rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #070d16; }
     .chip.active { background: color-mix(in srgb, var(--chip-color, #00d2d3) 26%, #121926); box-shadow: 0 3px 0 #070d16, 0 0 16px color-mix(in srgb, var(--chip-color, #00d2d3) 35%, transparent); }
@@ -327,11 +365,35 @@
     .badge-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
     .badge-blue { background: rgba(22,152,255,0.16); color: #7dd3fc; border-color: rgba(22,152,255,0.3); }
     .progress-track { height: 13px; background: #090e18; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.6); }
-    .progress-fill { height: 100%; background: var(--fg-grad); border-radius: 999px; box-shadow: 0 0 12px rgba(0,210,211,0.5); }
+    .progress-fill { height: 100%; background: var(--fg-grad); border-radius: 999px; box-shadow: 0 0 12px rgba(0,210,211,0.5); transition: width 0.35s ease; }
     .reward-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .empty-msg { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 18px 8px; }
+
+    /* Dock inferior fijo estilo app nativa */
+    .bottom-dock {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 900;
+      display: flex; align-items: center; gap: 6px;
+      padding: 6px 8px;
+      background: rgba(16, 23, 36, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-top-color: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 4px 0 #070d16;
+    }
+    .dock-btn {
+      background: transparent; border: 1px solid transparent; box-shadow: none;
+      color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+    }
+    .dock-btn:hover { background: rgba(255,255,255,0.06); box-shadow: none; transform: none; color: var(--text); }
+    .dock-btn.active {
+      background: var(--fg-grad); color: #041822;
+      box-shadow: 0 4px 14px rgba(0,210,211,0.35);
+    }
+
     .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #172030; color: #fff; border: 1px solid rgba(0,210,211,0.55);
       padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
       box-shadow: 0 6px 0 #070d16, 0 14px 26px rgba(0,0,0,0.45);
@@ -341,14 +403,22 @@
 
     @media (max-width: 820px) { .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
+      .home-summary { grid-template-columns: 1fr; }
       .cal-grid { gap: 5px; }
       .cal-day { min-height: 58px; padding: 5px; border-radius: 12px; aspect-ratio: auto; }
       .cal-emoji { font-size: 1.15rem; }
       .activity-grid { grid-template-columns: 1fr; }
+      .dock-btn { padding: 7px 11px; font-size: 0.78rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      #ambient-bg { display: none; }
     }
   </style>
 </head>
 <body>
+  <canvas id="ambient-bg"></canvas>
+
   <div class="container">
     <header class="topbar">
       <div class="brand">
@@ -373,7 +443,26 @@
 
     <!-- HOME -->
     <main id="view-home" class="view active">
-      <div class="home-greeting">👤 Hola, ¡crea y evoluciona!</div>
+      <div class="home-head">
+        <div class="home-greeting">👤 Hola, ¡crea y evoluciona!</div>
+        <span class="badge badge-green" id="home-date-badge"></span>
+      </div>
+
+      <div class="home-summary">
+        <div class="mini-kpi">
+          <div class="mini-kpi-label">Saldo de puntos</div>
+          <div class="mini-kpi-val" style="color:var(--fg-green);" id="kpi-points">0 pts</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-label">Ahorro total</div>
+          <div class="mini-kpi-val" style="color:var(--fg-cyan);" id="kpi-savings">0,00 €</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-label">Entrenos este mes</div>
+          <div class="mini-kpi-val" style="color:var(--fg-blue);" id="kpi-workouts">0 días</div>
+        </div>
+      </div>
+
       <div class="menu-list">
         <div class="menu-card tilt-card" onclick="navigate('gastos')">
           <div class="menu-left">
@@ -390,7 +479,7 @@
             <div class="menu-icon">🏋️</div>
             <div>
               <div class="menu-title">Entrenamiento</div>
-              <div class="menu-sub">ENTRENO · Calendario unificado y Juice &amp; Toya</div>
+              <div class="menu-sub">ENTRENO · Calendario, radar 6 días y Juice &amp; Toya</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
@@ -400,7 +489,7 @@
             <div class="menu-icon">🏆</div>
             <div>
               <div class="menu-title">Sistema de Recompensas</div>
-              <div class="menu-sub">Puntos, cierre 00:00, logros y premios</div>
+              <div class="menu-sub">Puntos, cierre 00:00, progreso y premios</div>
             </div>
           </div>
           <span class="menu-arrow">›</span>
@@ -427,6 +516,9 @@
         <div class="entreno-title">ENTRENO</div>
         <div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario unificado</div>
       </div>
+
+      <div class="radar-bar" id="radar-bar"></div>
+
       <div class="pill-tabs">
         <button class="pill-tab active" id="pill-calendario" onclick="switchUnifiedTab('calendario')">Calendario</button>
         <button class="pill-tab" id="pill-hoy" onclick="switchUnifiedTab('hoy')">Hoy</button>
@@ -570,6 +662,16 @@
           <div class="stat-box" style="padding:8px 18px; border-color:var(--fg-cyan);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--fg-green);" id="p-points">0 pts</div></div>
         </div>
       </div>
+
+      <!-- Progreso hacia próximo premio -->
+      <div class="card" id="next-reward-card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <strong id="next-reward-title">Próximo premio</strong>
+          <span class="badge badge-gold" id="next-reward-badge"></span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="next-reward-fill" style="width:0%"></div></div>
+      </div>
+
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <strong>Registrar puntuación diaria</strong>
@@ -605,6 +707,15 @@
       </div>
     </section>
   </div>
+
+  <!-- Dock inferior fijo -->
+  <nav class="bottom-dock" aria-label="Navegación rápida">
+    <button class="dock-btn active" id="dock-home" onclick="navigate('home')">🏠 Inicio</button>
+    <button class="dock-btn" id="dock-deporte" onclick="navigate('deporte')">🏋️ Entreno</button>
+    <button class="dock-btn" id="dock-gastos" onclick="navigate('gastos')">💰 Dinero</button>
+    <button class="dock-btn" id="dock-recompensas" onclick="navigate('recompensas')">🏆 Puntos</button>
+    <button class="dock-btn" id="dock-repasos" onclick="navigate('repasos')">🗂️ Repasos</button>
+  </nav>
 
   <div class="toast" id="toast"></div>
   <script id="embedded-backup-data" type="application/json">null</script>
@@ -700,13 +811,33 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       const txt = document.getElementById('saveText');
       if (txt) { txt.textContent = 'Guardado automáticamente'; clearTimeout(window._st); window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 1800); }
+      updateHomeKpis();
     }
     window.addEventListener('beforeunload', saveState);
     function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove('show'), 2300); }
 
+    function updateHomeKpis() {
+      const today = todayISO();
+      const monthPrefix = today.slice(0, 7);
+      const workoutsMonth = Object.keys(state.workouts).filter(d => d.startsWith(monthPrefix) && state.workouts[d].id !== 'descanso').length;
+      const tot = calcTotals();
+      const kp = document.getElementById('kpi-points');
+      const ks = document.getElementById('kpi-savings');
+      const kw = document.getElementById('kpi-workouts');
+      if (kp) kp.textContent = `${state.points} pts`;
+      if (ks) ks.textContent = formatMoney(tot.ahorro);
+      if (kw) kw.textContent = `${workoutsMonth} ${workoutsMonth === 1 ? 'día' : 'días'}`;
+      const db = document.getElementById('home-date-badge');
+      if (db) db.textContent = formatDateES(today);
+    }
+
     function navigate(view) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById('view-' + view).classList.add('active');
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+      const activeDock = document.getElementById('dock-' + view);
+      if (activeDock) activeDock.classList.add('active');
+      if (view === 'home') updateHomeKpis();
       if (view === 'deporte') renderUnified();
       if (view === 'gastos') { renderGastos(); renderGoals(); }
       if (view === 'repasos') renderRepasos();
@@ -737,8 +868,42 @@
       reader.readAsText(file); ev.target.value = '';
     }
 
+    /* Fondo ambiental con paralaje */
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('ambient-bg');
+      if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const ctx = canvas.getContext('2d');
+      let w, h, mx = 0.5, my = 0.5;
+      const dots = Array.from({ length: 28 }, (_, i) => ({
+        x: Math.random(), y: Math.random(),
+        r: 1.4 + Math.random() * 2.2,
+        s: 0.00018 + Math.random() * 0.00035,
+        c: i % 3 === 0 ? 'rgba(22,152,255,0.45)' : i % 3 === 1 ? 'rgba(0,210,211,0.42)' : 'rgba(34,229,139,0.4)'
+      }));
+      function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener('resize', resize);
+      window.addEventListener('mousemove', e => { mx = e.clientX / w; my = e.clientY / h; });
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        dots.forEach(d => {
+          d.y -= d.s;
+          if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
+          const px = d.x * w + (mx - 0.5) * 28;
+          const py = d.y * h + (my - 0.5) * 20;
+          ctx.beginPath();
+          ctx.arc(px, py, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.c;
+          ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
     /* EFECTO 3D TILT */
     function init3DTilt() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelectorAll('.tilt-card').forEach(card => {
         card.addEventListener('mousemove', e => {
           const rect = card.getBoundingClientRect();
@@ -767,9 +932,34 @@
     }
     function renderUnified() {
       populateCategorySelect();
+      renderRadarBar();
       if (activeUnifiedTab === 'calendario') { renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
       if (activeUnifiedTab === 'hoy') renderHoyTab();
       if (activeUnifiedTab === 'biblioteca') renderBiblioteca();
+    }
+    function renderRadarBar() {
+      const box = document.getElementById('radar-bar'); if (!box) return;
+      const now = new Date();
+      box.innerHTML = CORE_JT_CATS.map(cat => {
+        let lastDate = null;
+        Object.entries(state.workouts).forEach(([d, w]) => {
+          if (w.id === cat.id && (!lastDate || d > lastDate)) lastDate = d;
+        });
+        state.routines.forEach(r => {
+          if (r.category === cat.id && r.lastDone && (!lastDate || r.lastDone > lastDate)) lastDate = r.lastDone;
+        });
+        let diffDays = null;
+        if (lastDate) {
+          const dt = new Date(lastDate + 'T00:00:00');
+          diffDays = Math.floor((now - dt) / 86400000);
+        }
+        const isDue = diffDays === null || diffDays >= 6;
+        const label = diffDays === null ? 'Sin registro' : diffDays === 0 ? 'Hoy' : `Hace ${diffDays}d`;
+        return `<div class="radar-pill ${isDue ? 'due' : 'fresh'}" onclick="activeHoyCat='${cat.id}'; switchUnifiedTab('hoy');">
+          <div class="radar-name">${cat.emoji} ${cat.name}</div>
+          <div class="radar-state">${label}</div>
+        </div>`;
+      }).join('');
     }
     function populateCategorySelect() {
       const sel = document.getElementById('jt-cat');
@@ -901,13 +1091,13 @@
       if (act.isCustom) { customBoxOpen = true; renderActivityGrid(); document.getElementById('e-custom-name').focus(); return; }
       customBoxOpen = false;
       state.workouts[calState.entreno.selected] = { id: act.id, name: act.name, emoji: act.emoji, color: act.color, isCustom: false };
-      saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${act.emoji} ${act.name} asignado`);
+      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${act.emoji} ${act.name} asignado`);
     }
     function saveCustomWorkout() {
       const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim();
       const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe un nombre');
       state.workouts[calState.entreno.selected] = { id: 'otro', name, emoji, color: '#00d2d3', isCustom: true };
-      customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
+      customBoxOpen = false; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
     }
     function editDayWorkout() {
       const w = state.workouts[calState.entreno.selected]; if (!w) return;
@@ -916,7 +1106,7 @@
       w.name = name.trim() || w.name; w.emoji = emoji.trim() || w.emoji;
       saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad editada');
     }
-    function clearDayWorkout() { delete state.workouts[calState.entreno.selected]; customBoxOpen = false; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada'); }
+    function clearDayWorkout() { delete state.workouts[calState.entreno.selected]; customBoxOpen = false; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada'); }
     function renderActivityGrid() {
       const sel = calState.entreno.selected; const dayNum = Number(sel.split('-')[2]); const w = state.workouts[sel];
       document.getElementById('e-selected-heading').textContent = `DÍA ${dayNum} — ¿QUÉ HAS HECHO HOY?`;
@@ -1110,6 +1300,21 @@
       document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate
         ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.`
         : 'Cierre automático a las 00:00 activado.';
+
+      const nextCard = document.getElementById('next-reward-card');
+      if (state.rewards.length) {
+        const sorted = [...state.rewards].sort((a, b) => a.cost - b.cost);
+        const target = sorted.find(r => r.cost > state.points) || sorted[sorted.length - 1];
+        const pct = Math.max(0, Math.min(100, Math.round((state.points / target.cost) * 100)));
+        const diff = target.cost - state.points;
+        nextCard.style.display = 'block';
+        document.getElementById('next-reward-title').textContent = `🎯 Próximo premio: ${target.name}`;
+        document.getElementById('next-reward-badge').textContent = diff > 0 ? `Faltan ${diff} pts (${pct}%)` : `¡Listo para canjear! (${state.points}/${target.cost})`;
+        document.getElementById('next-reward-fill').style.width = `${pct}%`;
+      } else {
+        nextCard.style.display = 'none';
+      }
+
       document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm" onclick="editReward('${rw.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
       document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span><button class="btn-sm" onclick="editPointHistory('${h.id}')">✏️</button><button class="btn-sm btn-red" onclick="deletePointHistory('${h.id}')">🗑️</button></div></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
     }
@@ -1118,7 +1323,9 @@
     function escapeAttr(s) { return String(s||'').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 
     document.getElementById('g-date').value = todayISO();
+    initAmbientCanvas();
     init3DTilt();
+    updateHomeKpis();
     scheduleMidnightWatcher();
   </script>
 </body>
