@@ -35,7 +35,6 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
-      perspective: 1200px;
       overflow-x: hidden;
     }
 
@@ -55,7 +54,6 @@
       max-width: 1180px;
       margin: 0 auto;
       padding: 20px 16px 104px;
-      transform-style: preserve-3d;
     }
 
     .topbar {
@@ -134,12 +132,11 @@
     .menu-left { display: flex; align-items: center; gap: 16px; transform: translateZ(20px); }
     .menu-icon { width: 54px; height: 54px; border-radius: 17px; background: var(--fg-grad); display: grid; place-items: center; font-size: 1.6rem; color: #041822; flex-shrink: 0; }
     .menu-title { font-size: 1.14rem; font-weight: 800; }
-    .menu-sub { font-size: 0.85rem; color: var(--muted); }
     .menu-arrow { color: var(--fg-cyan); font-size: 1.6rem; font-weight: 800; transform: translateZ(16px); }
 
-    .view { display: none; animation: fadeIn3D 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    .view { display: none; animation: fadeIn 0.22s ease; }
     .view.active { display: block; }
-    @keyframes fadeIn3D { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
     .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .view-title { display: flex; align-items: center; gap: 12px; }
@@ -161,26 +158,20 @@
     }
     .streak-num { font-size: 1.18rem; color: #ffedd5; text-shadow: 0 0 12px rgba(249,115,22,0.6); }
 
-    /* Escenario 3D: Calendario a la izquierda, Lista a la derecha */
     .split-3d {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
       gap: 18px;
       align-items: start;
-      perspective: 1400px;
-      transform-style: preserve-3d;
     }
-    .split-3d-left,
-    .split-3d-right {
-      transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
-    }
-    .split-3d-left { transform: rotateY(4deg) translateZ(6px); }
-    .split-3d-right { transform: rotateY(-4deg) translateZ(6px); }
-    .split-3d-left:hover,
-    .split-3d-right:hover { transform: rotateY(0deg) translateZ(16px); }
-    .split-3d-left .card:last-child,
-    .split-3d-right .card:last-child { margin-bottom: 0; }
+    .split-3d-left .card:last-child, .split-3d-right .card:last-child { margin-bottom: 0; }
+
+    .flip-stage-3d { position: relative; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); }
+    .flip-stage-3d.is-flipped { transform: rotateY(180deg); }
+    .flip-face-3d { backface-visibility: hidden; -webkit-backface-visibility: hidden; transform-style: preserve-3d; }
+    .flip-face-back { position: absolute; inset: 0; transform: rotateY(180deg); }
+    .flip-stage-3d:not(.is-flipped) .flip-face-back { pointer-events: none; }
+    .flip-stage-3d.is-flipped .flip-face-front { pointer-events: none; }
 
     .radar-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
     .radar-pill { padding: 9px 10px; border-radius: 14px; background: linear-gradient(160deg, #162235, #0e1624); border: 1px solid var(--border); text-align: center; cursor: pointer; transition: transform 0.15s ease; }
@@ -212,30 +203,16 @@
     .cal-month-title { font-size: 1.18rem; font-weight: 800; }
     .circle-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; perspective: 1100px; transform-style: preserve-3d; }
-    .cal-grid.flip-month { animation: calFlip3D 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes calFlip3D {
-      0% { opacity: 0.4; transform: rotateY(-18deg) scale(0.96); }
-      60% { opacity: 1; transform: rotateY(4deg) scale(1.01); }
-      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
-    }
+    .cal-grid.flip-month { animation: calFlip3D 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes calFlip3D { 0% { opacity: 0.4; transform: rotateY(-14deg) scale(0.97); } 100% { opacity: 1; transform: rotateY(0deg) scale(1); } }
     .cal-dow { text-align: center; font-size: 0.74rem; color: var(--muted); padding-bottom: 4px; font-weight: 700; letter-spacing: 0.06em; }
     .cal-dow.weekend { color: #38bdf8; }
-
-    .cal-day {
-      position: relative; aspect-ratio: 1 / 1; min-height: 70px;
-      background: linear-gradient(160deg, #1b273d 0%, #111927 100%);
-      border: 1px solid var(--border); border-radius: 16px; padding: 8px; cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between;
-      transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
-    }
-    .cal-day:hover { transform: translateY(-4px) rotateX(10deg) rotateY(-8deg) scale(1.04); z-index: 2; border-color: rgba(0,210,211,0.6); }
+    .cal-day { position: relative; aspect-ratio: 1 / 1; min-height: 70px; background: linear-gradient(160deg, #1b273d 0%, #111927 100%); border: 1px solid var(--border); border-radius: 16px; padding: 8px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .cal-day:hover { transform: translateY(-2px); z-index: 2; border-color: rgba(0,210,211,0.6); }
     .cal-day.empty { background: transparent; border-color: transparent; pointer-events: none; }
     .cal-day.today { border-color: rgba(34,229,139,0.8); background: linear-gradient(160deg, rgba(22,152,255,0.22), rgba(34,229,139,0.16)); }
-    .cal-day.selected { border: 2px solid var(--fg-cyan); transform: translateY(-2px); }
+    .cal-day.selected { border: 2px solid var(--fg-cyan); }
     .cal-day.has-activity { border-color: var(--day-glow, var(--fg-cyan)); }
-    .cal-day.just-flipped { animation: daySpin3D 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes daySpin3D { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.08); } 100% { transform: rotateY(360deg) scale(1); } }
     .cal-num { font-size: 0.86rem; font-weight: 700; }
     .cal-emoji { align-self: center; font-size: 1.45rem; line-height: 1; margin-bottom: 4px; }
     .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
@@ -250,16 +227,9 @@
     .selector-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
     .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #0a101b; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; }
 
-    .activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; perspective: 1000px; }
-    .activity-card {
-      text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-      padding: 13px; border-radius: 18px; background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
-      border: 1px solid var(--border); transform-style: preserve-3d;
-      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
-    }
-    .activity-card:hover { transform: translateY(-4px) rotateX(7deg) rotateY(-5deg) scale(1.02); border-color: var(--act-color, var(--fg-cyan)); }
-    .activity-card.just-flipped { animation: cardSpin3D 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes cardSpin3D { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg) scale(1.05); } 100% { transform: rotateY(360deg); } }
+    .activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .activity-card { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 13px; border-radius: 18px; background: linear-gradient(160deg, #1b273c 0%, #111826 100%); border: 1px solid var(--border); transition: transform 0.16s ease, border-color 0.16s ease; }
+    .activity-card:hover { transform: translateY(-2px); border-color: var(--act-color, var(--fg-cyan)); }
     .act-emoji { font-size: 1.5rem; line-height: 1; }
     .act-title { font-size: 0.94rem; font-weight: 800; }
     .act-desc { font-size: 0.76rem; color: var(--muted); }
@@ -284,9 +254,7 @@
     .accordion.open .accordion-body { display: block; }
 
     .item-list { display: flex; flex-direction: column; gap: 9px; }
-    #r-day-list { perspective: 900px; }
-    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; background: linear-gradient(160deg, #1b263b 0%, #121a29 100%); border: 1px solid var(--border); border-radius: 14px; transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    #r-day-list .item-row:hover { transform: translateZ(8px) rotateX(5deg) scale(1.015); border-color: rgba(0, 210, 211, 0.55); }
+    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; background: linear-gradient(160deg, #1b263b 0%, #121a29 100%); border: 1px solid var(--border); border-radius: 14px; }
     .item-row.done { opacity: 0.62; }
     .item-row.done .item-name { text-decoration: line-through; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: #0a101b; color: var(--muted); border: 1px solid var(--border); }
@@ -316,15 +284,160 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* === Módulo Flexiones === */
+    .fx-shell { background: #f8fafc; color: #0f172a; border-radius: 28px; padding: 22px; border: 1px solid #e2e8f0; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    .fx-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 24px; padding: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
+    .fx-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    .fx-title { font-size: 1.55rem; font-weight: 900; color: #0f172a; }
+    .fx-sub { color: #64748b; font-size: 0.9rem; margin-top: 2px; }
+    .fx-stats-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .fx-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 800; border: 1px solid #e2e8f0; background: #f8fafc; color: #0f172a; }
+    .fx-pill-streak, .fx-pill-record { background: #fff7ed; border-color: #fed7aa; color: #ea580c; }
+    .fx-goal-wrap { display: inline-flex; align-items: center; gap: 6px; background: #f0f9ff; border: 1px solid #bae6fd; padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; color: #0369a1; }
+    .fx-goal-input { width: 68px !important; background: #ffffff !important; color: #0f172a !important; border: 1px solid #7dd3fc !important; border-radius: 10px !important; padding: 4px 8px !important; font-weight: 800; text-align: center; }
+    .fx-progress-track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
+    .fx-progress-fill { height: 100%; background: linear-gradient(90deg, #0284c7 0%, #38bdf8 100%); border-radius: 999px; transition: width 0.35s ease; }
+    .fx-progress-meta { font-size: 0.86rem; font-weight: 700; color: #0f172a; }
+    .fx-motiv { font-size: 0.84rem; color: #475569; margin-top: 6px; font-style: italic; }
+    .fx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 18px 0; }
+    .fx-variant { position: relative; background: #ffffff; border: 2px solid #e2e8f0; border-radius: 24px; padding: 16px; cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+    .fx-variant.selected { border-color: #0284c7; box-shadow: 0 10px 24px rgba(2, 132, 199, 0.14); }
+    .fx-num { position: absolute; top: 12px; left: 12px; width: 26px; height: 26px; border-radius: 999px; background: #0284c7; color: #fff; font-weight: 800; font-size: 0.8rem; display: grid; place-items: center; }
+    .fx-svg-box { height: 112px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; display: grid; place-items: center; padding: 8px; }
+    .fx-svg-box.pulse { animation: fxPulse 0.35s ease; }
+    @keyframes fxPulse { 0% { transform: scale(1); } 50% { transform: scale(1.07); background: #e0f2fe; } 100% { transform: scale(1); } }
+    .fx-v-title { font-size: 0.98rem; font-weight: 800; color: #0f172a; }
+    .fx-v-guide { font-size: 0.8rem; color: #475569; min-height: 36px; }
+    .fx-fail { color: #ea580c; font-weight: 800; }
+    .fx-controls { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+    .fx-btn-step { width: 36px; height: 36px; padding: 0; border-radius: 12px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: none; font-size: 1.1rem; font-weight: 900; display: grid; place-items: center; }
+    .fx-rep-input { flex: 1; background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; text-align: center; font-weight: 900; font-size: 1.05rem; padding: 6px !important; border-radius: 12px !important; }
+    .fx-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
+    .fx-btn-save { background: #10b981; color: #ffffff; border: none; border-radius: 14px; padding: 12px 24px; font-size: 0.95rem; font-weight: 800; }
+    .fx-btn-clear { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px 18px; font-size: 0.9rem; font-weight: 700; box-shadow: none; }
+    .fx-warn { text-align: center; color: #ea580c; font-weight: 700; font-size: 0.85rem; margin-top: 8px; min-height: 20px; }
+    .fx-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 16px; }
+    .fx-metric { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 14px 16px; text-align: center; }
+    .fx-metric-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: #64748b; text-transform: uppercase; }
+    .fx-metric-val { font-size: 1.55rem; font-weight: 900; margin-top: 4px; }
+    .fx-history { display: flex; flex-direction: column; gap: 10px; }
+    .fx-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px 14px; }
+    .fx-row-title { font-weight: 800; color: #0f172a; font-size: 0.95rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .fx-row-meta { font-size: 0.78rem; color: #64748b; margin-top: 2px; }
+    .fx-badge-rec { background: #fef08a; color: #854d0e; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .fx-btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; box-shadow: none; padding: 6px 10px; font-size: 0.78rem; border-radius: 10px; }
+    .fx-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .fx-modal-backdrop.open { display: flex; }
+    .fx-modal { position: relative; width: 100%; max-width: 460px; background: #0f172a; color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 28px; padding: 28px 24px; text-align: center; overflow: hidden; }
+    .fx-trophy-emoji { font-size: 4.2rem; display: inline-block; animation: fxSpin 2.8s linear infinite; }
+    @keyframes fxSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+    .fx-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .fx-confetti-piece { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: fxFall 2.4s linear forwards; }
+    @keyframes fxFall { to { transform: translateY(460px) rotate(540deg); opacity: 0; } }
+
+    /* === Módulo Planning ("Mi Día") === */
+    .pl-shell { background: #f8fafc; color: #0f172a; border-radius: 28px; padding: 22px; border: 1px solid #e2e8f0; box-shadow: 0 18px 40px rgba(0,0,0,0.35); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    .pl-header { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 14px 18px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .pl-brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pl-logo-p { width: 38px; height: 38px; border-radius: 12px; background: #0f172a; color: #ffffff; font-weight: 900; font-size: 1.15rem; display: grid; place-items: center; box-shadow: none; }
+    .pl-pill-auto { font-size: 0.78rem; font-weight: 700; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; }
+    .pl-pill-status { font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+    .pl-status-open { color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; }
+    .pl-status-closed { color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; }
+    .pl-date-bar { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 14px; padding: 4px 8px; }
+    .pl-date-bar button, .pl-actions button { background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; box-shadow: none; padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; }
+    .pl-date-bar button:hover, .pl-actions button:hover { background: #f8fafc; transform: none; }
+    .pl-btn-close { background: #0f172a !important; color: #ffffff !important; border-color: #0f172a !important; font-weight: 800 !important; }
+    .pl-btn-close:disabled { opacity: 0.55; cursor: not-allowed; }
+    .pl-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .pl-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .pl-metric-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 20px; padding: 14px 16px; }
+    .pl-metric-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; font-weight: 700; color: #64748b; }
+    .pl-metric-val { font-size: 1.55rem; font-weight: 900; color: #0f172a; margin-top: 4px; }
+    .pl-metric-sub { font-size: 0.76rem; color: #64748b; margin-top: 2px; }
+    .pl-bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .pl-bar-fill { height: 100%; background: #10b981; border-radius: 999px; transition: width 0.3s ease; }
+
+    .pl-chart-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 16px 18px; margin-bottom: 12px; }
+    .pl-chart-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pl-legend { display: flex; gap: 14px; font-size: 0.78rem; font-weight: 700; color: #475569; }
+    .pl-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; align-items: end; height: 150px; padding-top: 12px; border-bottom: 1px solid #e2e8f0; }
+    .pl-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .pl-bar-pair { display: flex; gap: 3px; align-items: flex-end; height: 112px; width: 100%; justify-content: center; }
+    .pl-bar-comp { width: 12px; background: #0f172a; border-radius: 5px 5px 0 0; transition: height 0.3s ease; }
+    .pl-bar-pts { width: 12px; background: #f97316; border-radius: 5px 5px 0 0; transition: height 0.3s ease; }
+    .pl-bar-lbl { font-size: 0.72rem; font-weight: 700; color: #64748b; }
+
+    .pl-info-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.8rem; color: #475569; margin-bottom: 16px; padding: 0 4px; }
+    .pl-imp-chip { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; cursor: pointer; border: 1px solid transparent; }
+    .imp-normal { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .imp-importante { background: #fef9c3; color: #854d0e; border-color: #fde047; }
+    .imp-urgente { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
+    .pl-grid-6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .pl-sec-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .pl-sec-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .pl-sec-title { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1rem; color: #0f172a; }
+    .pl-badge { font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; }
+    .pl-sec-form { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pl-sec-form input, .pl-sec-form select { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; border-radius: 12px !important; padding: 8px 10px !important; font-size: 0.85rem !important; width: auto; flex: 1; min-width: 90px; }
+    .pl-sec-form button { background: #0f172a; color: #fff; border: none; border-radius: 12px; padding: 8px 14px; font-size: 0.84rem; font-weight: 700; box-shadow: none; }
+    .pl-scroll-list { display: flex; flex-direction: column; gap: 7px; max-height: 290px; overflow-y: auto; padding-right: 2px; }
+    .pl-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 9px 12px; font-size: 0.88rem; }
+    .pl-item.done span.pl-item-text { text-decoration: line-through; color: #94a3b8; }
+    .pl-item-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .pl-item-left input[type="checkbox"] { width: auto; accent-color: #0f172a; }
+    .pl-item-del { background: transparent; color: #94a3b8; border: none; box-shadow: none; padding: 2px 6px; font-size: 0.85rem; }
+    .pl-item-del:hover { color: #ef4444; transform: none; }
+
+    .pl-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1250; }
+    .pl-modal-backdrop.open { display: flex; }
+    .pl-modal { background: #ffffff; color: #0f172a; border-radius: 24px; padding: 22px; width: 100%; max-width: 560px; max-height: 82vh; overflow-y: auto; border: 1px solid #e2e8f0; }
+
+    /* === Módulo Flashcards === */
+    .fc-shell { background: #f8fafc; color: #0f172a; border-radius: 28px; padding: 22px; border: 1px solid #e2e8f0; box-shadow: 0 18px 40px rgba(0,0,0,0.35); font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    .fc-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 22px; padding: 18px; }
+    .fc-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .fc-title { font-size: 1.5rem; font-weight: 900; color: #0f172a; }
+    .fc-sub { color: #64748b; font-size: 0.88rem; }
+    .fc-btn-primary { background: #4f46e5; color: #ffffff; border: none; border-radius: 14px; padding: 10px 16px; font-weight: 800; font-size: 0.88rem; box-shadow: none; }
+    .fc-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .fc-metric-label { font-size: 0.78rem; font-weight: 700; color: #64748b; }
+    .fc-metric-val { font-size: 1.7rem; font-weight: 900; color: #4f46e5; margin-top: 2px; }
+    .fc-split { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; margin-bottom: 18px; }
+    .fc-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .fc-dow { text-align: center; font-size: 0.74rem; font-weight: 800; color: #64748b; padding-bottom: 4px; }
+    .fc-day { min-height: 82px; border: 1px solid #e2e8f0; border-radius: 14px; padding: 6px; background: #ffffff; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .fc-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .fc-day.today { background: #f1f5f9; }
+    .fc-day.selected { border: 2px solid #4f46e5; background: #eef2ff; }
+    .fc-day-num { font-size: 0.78rem; font-weight: 800; color: #334155; }
+    .fc-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: #eef2ff; color: #4338ca; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fc-pill.done { background: #dcfce7; color: #166534; text-decoration: line-through; }
+    .fc-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .fc-btn-edit { background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; box-shadow: none; padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .fc-btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; box-shadow: none; padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .fc-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1260; }
+    .fc-modal-backdrop.open { display: flex; }
+    .fc-modal { background: #ffffff; color: #0f172a; border-radius: 24px; padding: 22px; width: 100%; max-width: 460px; border: 1px solid #e2e8f0; }
+    .fc-modal label { color: #334155; font-weight: 700; }
+    .fc-modal input, .fc-modal select { background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+
+    @media (max-width: 980px) {
+      .fx-grid, .pl-metrics, .fc-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pl-grid-6, .fc-split { grid-template-columns: 1fr; }
+    }
     @media (max-width: 900px) {
       .split-3d { grid-template-columns: 1fr; }
-      .split-3d-left, .split-3d-right { transform: none !important; }
     }
     @media (max-width: 600px) {
-      .home-summary, .activity-grid, .reward-btns { grid-template-columns: 1fr; }
+      .home-summary, .activity-grid, .reward-btns, .fx-metrics, .pl-metrics { grid-template-columns: 1fr; }
+      .fx-grid { grid-template-columns: 1fr; }
       .cal-grid { gap: 5px; }
       .cal-day { min-height: 58px; padding: 5px; border-radius: 12px; aspect-ratio: auto; }
       .dock-btn { padding: 7px 11px; font-size: 0.78rem; }
+      .fx-shell, .pl-shell { padding: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -341,7 +454,7 @@
         <div class="brand-logo">↗</div>
         <div>
           <h1>FAST GROW</h1>
-          <div class="brand-sub">Panel 3D de Productividad Personal</div>
+          <div class="brand-sub">Panel de Productividad Personal</div>
         </div>
         <span class="save-badge">
           <span class="save-dot"></span>
@@ -377,24 +490,27 @@
         <div class="mini-kpi"><div class="mini-kpi-label">Entrenos este mes</div><div class="mini-kpi-val" style="color:var(--fg-blue);" id="kpi-workouts">0 días</div></div>
       </div>
       <div class="menu-list">
-        <div class="menu-card tilt-card" onclick="navigate('gastos')"><div class="menu-left"><div class="menu-icon">$</div><div><div class="menu-title">Dinero</div><div class="menu-sub">Gastos, ingresos, ahorros y metas financieras</div></div></div><span class="menu-arrow">›</span></div>
-        <div class="menu-card tilt-card" onclick="navigate('deporte')"><div class="menu-left"><div class="menu-icon">🏋️</div><div><div class="menu-title">Entrenamiento</div><div class="menu-sub">ENTRENO · Calendario 3D, racha, radar y Juice &amp; Toya</div></div></div><span class="menu-arrow">›</span></div>
-        <div class="menu-card tilt-card" onclick="navigate('recompensas')"><div class="menu-left"><div class="menu-icon">🏆</div><div><div class="menu-title">Sistema de Recompensas</div><div class="menu-sub">Calendario 3D, puntos, cierre 00:00 y premios</div></div></div><span class="menu-arrow">›</span></div>
-        <div class="menu-card tilt-card" onclick="navigate('repasos')"><div class="menu-left"><div class="menu-icon">🗂️</div><div><div class="menu-title">Mis Repasos</div><div class="menu-sub">Repaso espaciado automático (8 intervalos)</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('gastos')"><div class="menu-left"><div class="menu-icon">$</div><div><div class="menu-title">Dinero</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('deporte')"><div class="menu-left"><div class="menu-icon">🏋️</div><div><div class="menu-title">Entrenamiento</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('recompensas')"><div class="menu-left"><div class="menu-icon">📅</div><div><div class="menu-title">Planning</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('repasos')"><div class="menu-left"><div class="menu-icon">🗂️</div><div><div class="menu-title">Mis Repasos</div></div></div><span class="menu-arrow">›</span></div>
       </div>
     </main>
 
     <!-- DEPORTE -->
     <section id="view-deporte" class="view">
-      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Entrenamiento</h2></div></div>
+      <div class="view-header">
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Entrenamiento</h2></div>
+      </div>
       <div class="entreno-hero">
         <div class="entreno-title">ENTRENO</div>
-        <div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario 3D unificado</div>
+        <div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario unificado</div>
         <div class="streak-badge">🔥 Racha: <span class="streak-num" id="e-streak-num">0</span> días</div>
       </div>
       <div class="radar-bar" id="radar-bar"></div>
       <div class="pill-tabs">
         <button class="pill-tab active" id="pill-calendario" onclick="switchUnifiedTab('calendario')">Calendario</button>
+        <button class="pill-tab" id="pill-flexiones" onclick="switchUnifiedTab('flexiones')">💪 Flexiones</button>
         <button class="pill-tab" id="pill-hoy" onclick="switchUnifiedTab('hoy')">Hoy</button>
         <button class="pill-tab" id="pill-biblioteca" onclick="switchUnifiedTab('biblioteca')">Biblioteca</button>
         <button class="pill-tab" id="pill-anadir" onclick="switchUnifiedTab('anadir')">Añadir</button>
@@ -442,6 +558,40 @@
         </div>
       </div>
 
+      <div id="uni-panel-flexiones" style="display:none;">
+        <div class="fx-shell">
+          <div class="fx-card">
+            <div class="fx-head">
+              <div>
+                <div class="fx-title">Ronda de Flexiones</div>
+                <div class="fx-sub">Ronda actual: <strong id="fx-current-total" style="color:#0284c7;">0 flexiones</strong></div>
+              </div>
+              <div class="fx-stats-top">
+                <span class="fx-pill fx-pill-streak">🔥 <span id="fx-streak-top">0</span> días de racha</span>
+                <span class="fx-pill fx-pill-record">Tu récord: <strong id="fx-record-top" style="color:#ea580c;">0</strong></span>
+                <span class="fx-goal-wrap">Meta: <input id="fx-goal-input" class="fx-goal-input" type="number" min="1" value="100" oninput="fxUpdateGoal(this.value)" /></span>
+              </div>
+            </div>
+            <div class="fx-progress-track"><div class="fx-progress-fill" id="fx-progress-fill" style="width:0%"></div></div>
+            <div class="fx-progress-meta"><span id="fx-progress-text">0% de tu meta (0/100 · a 100 restantes de la meta)</span></div>
+            <div class="fx-motiv" id="fx-motiv-text">Tu récord en 1 ronda es 0 flexiones (a 100 de la meta de 100). ¡Paso a paso!</div>
+          </div>
+          <div class="fx-grid" id="fx-variants-grid"></div>
+          <div class="fx-actions">
+            <button class="fx-btn-save" onclick="fxSaveRound()">✓ Guardar ronda completada</button>
+            <button class="fx-btn-clear" onclick="fxClearRound()">Limpiar ronda</button>
+          </div>
+          <div class="fx-warn" id="fx-warn-msg"></div>
+          <div class="fx-metrics">
+            <div class="fx-metric"><div class="fx-metric-label">Récord 1 ronda</div><div class="fx-metric-val" style="color:#ea580c;" id="fx-m-record">0</div></div>
+            <div class="fx-metric"><div class="fx-metric-label">Total acumulado</div><div class="fx-metric-val" style="color:#0284c7;" id="fx-m-total">0</div></div>
+            <div class="fx-metric"><div class="fx-metric-label">Sesiones</div><div class="fx-metric-val" style="color:#0f172a;" id="fx-m-sessions">0</div></div>
+            <div class="fx-metric"><div class="fx-metric-label">Racha actual</div><div class="fx-metric-val" style="color:#10b981;" id="fx-m-streak">0 días</div></div>
+          </div>
+          <div class="fx-card"><strong style="display:block; margin-bottom:10px; font-size:1rem; color:#0f172a;">Historial de sesiones</strong><div class="fx-history" id="fx-history-list"></div></div>
+        </div>
+      </div>
+
       <div id="uni-panel-hoy" style="display:none;">
         <div class="card">
           <p style="font-size:0.92rem; font-weight:700; margin-bottom:10px;">Sugerencias de hoy (categorías que no has hecho en los últimos 6 días):</p>
@@ -466,7 +616,9 @@
 
     <!-- DINERO -->
     <section id="view-gastos" class="view">
-      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Dinero</h2></div></div>
+      <div class="view-header">
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Dinero</h2></div>
+      </div>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-label">Balance total</div><div class="stat-val" id="g-balance">0,00 €</div></div>
         <div class="stat-box"><div class="stat-label">Ingresos</div><div class="stat-val" style="color:var(--fg-green);" id="g-ingresos">0,00 €</div></div>
@@ -515,91 +667,258 @@
 
     <!-- MIS REPASOS -->
     <section id="view-repasos" class="view">
-      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Mis Repasos</h2></div></div>
-      <div class="card">
-        <div class="cal-header">
-          <button class="circle-btn" onclick="changeMonth('repaso', -1)">‹</button>
-          <strong class="cal-month-title" id="r-month-label"></strong>
-          <button class="circle-btn" onclick="changeMonth('repaso', 1)">›</button>
+      <div class="view-header">
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Mis Repasos</h2></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="pill-tabs" style="margin:0;">
+            <button class="pill-tab active" id="rep-sub-espaciados" onclick="switchRepasosSubtab('espaciados')">🗂️ Repasos espaciados</button>
+            <button class="pill-tab" id="rep-sub-flashcards" onclick="switchRepasosSubtab('flashcards')">🃏 Flashcards</button>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="toggleFlip('repaso-flip-stage')">🔄 Girar tarjeta 3D</button>
         </div>
-        <div class="cal-grid" id="r-calendar"></div>
       </div>
-      <div class="card">
-        <h3 style="margin-bottom:8px;">Repasos del <span id="r-selected-label"></span></h3>
-        <div class="form-grid" style="margin-bottom:12px;">
-          <div><label>Tema</label><input id="r-topic" placeholder="Ej: Historia Tema 3" /></div>
-          <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addSpacedReview()">+ Crear serie (8 repasos)</button></div>
+
+      <div id="rep-panel-espaciados">
+        <div class="split-3d">
+          <div class="split-3d-left">
+            <div class="card">
+              <div class="cal-header">
+                <button class="circle-btn" onclick="changeMonth('repaso', -1)">‹</button>
+                <strong class="cal-month-title" id="r-month-label"></strong>
+                <button class="circle-btn" onclick="changeMonth('repaso', 1)">›</button>
+              </div>
+              <div class="cal-grid" id="r-calendar"></div>
+            </div>
+          </div>
+          <div class="split-3d-right">
+            <div class="flip-stage-3d" id="repaso-flip-stage">
+              <div class="card flip-face-3d flip-face-front">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                  <h3 style="margin:0;">Repasos del <span id="r-selected-label"></span></h3>
+                  <button class="btn-sm btn-cyan" onclick="toggleFlip('repaso-flip-stage')">↪ Cara B</button>
+                </div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                  <div><label>Tema</label><input id="r-topic" placeholder="Ej: Historia Tema 3" /></div>
+                  <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addSpacedReview()">+ Crear serie (8 repasos)</button></div>
+                </div>
+                <div class="item-list" id="r-day-list"></div>
+              </div>
+              <div class="card flip-face-3d flip-face-back">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                  <h3 style="margin:0;">Cara B · Referencia 3D</h3>
+                  <button class="btn-sm" onclick="toggleFlip('repaso-flip-stage')">↩ Volver a la lista</button>
+                </div>
+                <p class="routine-meta" style="margin-bottom:14px;">Vista trasera giratoria con acceso directo al Short de referencia para el efecto 3D.</p>
+                <a class="btn btn-primary" href="https://youtube.com/shorts/5C6shMOlN0w" target="_blank" rel="noopener noreferrer" style="width:100%; justify-content:center;">🎬 Abrir Short en YouTube</a>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="item-list" id="r-day-list"></div>
+      </div>
+
+      <div id="rep-panel-flashcards" style="display:none;">
+        <div class="fc-shell">
+          <div class="fc-head">
+            <div>
+              <div class="fc-title">Flashcards</div>
+              <div class="fc-sub">Organiza tus repasos automáticamente</div>
+            </div>
+            <button class="fc-btn-primary" onclick="fcOpenModal()">+ Nueva planificación</button>
+          </div>
+
+          <div class="fc-metrics">
+            <div class="fc-card"><div class="fc-metric-label">Repasos pendientes hoy</div><div class="fc-metric-val" id="fc-m-pending">0</div></div>
+            <div class="fc-card"><div class="fc-metric-label">Repasos completados este mes</div><div class="fc-metric-val" style="color:#10b981;" id="fc-m-done-month">0</div></div>
+            <div class="fc-card"><div class="fc-metric-label">Tarjetas programadas hoy</div><div class="fc-metric-val" style="color:#0f172a;" id="fc-m-cards-today">0</div></div>
+          </div>
+
+          <div class="fc-split">
+            <div class="fc-card">
+              <div class="cal-header">
+                <button class="circle-btn" style="background:#f1f5f9; color:#0f172a; border-color:#cbd5e1; box-shadow:none;" onclick="fcShiftMonth(-1)">‹</button>
+                <strong class="cal-month-title" style="color:#0f172a;" id="fc-month-label"></strong>
+                <button class="circle-btn" style="background:#f1f5f9; color:#0f172a; border-color:#cbd5e1; box-shadow:none;" onclick="fcShiftMonth(1)">›</button>
+              </div>
+              <div class="fc-cal-grid" id="fc-calendar"></div>
+              <p style="font-size:0.78rem; color:#64748b; margin-top:10px;">Cada nombre que aparece en el calendario representa un repaso. Selecciona un día para consultar sus sesiones.</p>
+            </div>
+
+            <div class="fc-card">
+              <h3 style="font-size:1rem; font-weight:800; color:#0f172a; margin-bottom:10px;" id="fc-day-title">Repasos: —</h3>
+              <div id="fc-day-list" class="item-list"></div>
+            </div>
+          </div>
+
+          <div class="fc-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <div>
+                <h3 style="font-size:1.05rem; font-weight:900; color:#0f172a;">Mis planificaciones</h3>
+                <div class="fc-sub">Cada planificación tiene su propia frecuencia y calendario.</div>
+              </div>
+              <button class="fc-btn-primary" onclick="fcOpenModal()">+ Añadir</button>
+            </div>
+            <div id="fc-plans-list" class="fc-plan-grid"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- RECOMPENSAS -->
+    <!-- PLANNING + RECOMPENSAS -->
     <section id="view-recompensas" class="view">
       <div class="view-header">
-        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Sistema de Recompensas</h2></div>
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-          <div class="stat-box" style="padding:8px 14px;"><div class="stat-label" style="margin:0;">Hoy</div><div class="stat-val" id="p-today">0 pts</div></div>
-          <div class="stat-box" style="padding:8px 18px; border-color:var(--fg-cyan);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--fg-green);" id="p-points">0 pts</div></div>
+        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Planning</h2></div>
+        <div class="pill-tabs" style="margin:0;">
+          <button class="pill-tab active" id="pl-sub-dia" onclick="switchPlanningSubtab('dia')">📅 Mi Día (Planning)</button>
+          <button class="pill-tab" id="pl-sub-recompensas" onclick="switchPlanningSubtab('recompensas')">🏆 Recompensas</button>
         </div>
       </div>
 
-      <div class="split-3d">
-        <div class="split-3d-left">
-          <div class="card">
-            <div class="cal-header">
-              <button class="circle-btn" onclick="changeMonth('recompensa', -1)">‹</button>
-              <strong class="cal-month-title" id="rw-month-label"></strong>
-              <button class="circle-btn" onclick="changeMonth('recompensa', 1)">›</button>
+      <div id="pl-panel-dia">
+        <div class="pl-shell">
+          <div class="pl-header">
+            <div class="pl-brand">
+              <span class="pl-logo-p">P</span>
+              <strong style="font-size:1.15rem;">Mi Día</strong>
+              <span class="pl-pill-auto">● Guardado automático</span>
+              <span class="pl-pill-status pl-status-open" id="pl-status-badge">● Día Abierto</span>
             </div>
-            <div class="cal-grid" id="rw-calendar"></div>
+
+            <div class="pl-date-bar">
+              <button onclick="plShiftDate(-1)" title="Día anterior">‹</button>
+              <strong id="pl-date-label" style="font-size:0.88rem; min-width:86px; text-align:center;">20/12/2026</strong>
+              <input type="date" id="pl-date-picker" style="width:auto; padding:3px 6px; font-size:0.78rem; background:#fff !important; color:#0f172a !important; border:1px solid #cbd5e1 !important;" onchange="plSetDate(this.value)" />
+              <button onclick="plShiftDate(1)" title="Día siguiente">›</button>
+            </div>
+
+            <div class="pl-actions">
+              <button onclick="plApplyTemplate()">Plantilla habitual</button>
+              <button onclick="plSaveTemplate()">Guardar plantilla</button>
+              <button onclick="plCopyPreviousDay()">Copiar día anterior</button>
+              <button onclick="plOpenHistoryModal()">Historial</button>
+              <button onclick="exportJson()" title="Exportar JSON">📤</button>
+              <button onclick="document.getElementById('importFile').click()" title="Importar JSON">📥</button>
+              <button class="pl-btn-close" id="pl-close-btn" onclick="plCloseDay()">✓ Cerrar día</button>
+            </div>
+          </div>
+
+          <div class="pl-metrics">
+            <div class="pl-metric-card"><div class="pl-metric-top"><span>Puntos del día</span><span>⭐</span></div><div class="pl-metric-val" id="pl-m-points">0 pts</div><div class="pl-metric-sub" id="pl-m-points-sub">Abierto (sin penalización)</div></div>
+            <div class="pl-metric-card"><div class="pl-metric-top"><span>Completado</span><span style="color:#10b981;">✓</span></div><div class="pl-metric-val" id="pl-m-pct">0%</div><div class="pl-bar-track"><div class="pl-bar-fill" id="pl-m-bar" style="width:0%"></div></div></div>
+            <div class="pl-metric-card"><div class="pl-metric-top"><span>Realizadas</span><span style="color:#0284c7;">☑</span></div><div class="pl-metric-val" id="pl-m-done">0 de 0 totales</div><div class="pl-metric-sub">Incluye bloques y hábitos</div></div>
+            <div class="pl-metric-card"><div class="pl-metric-top"><span>Pendientes</span><span style="color:#ef4444;">!</span></div><div class="pl-metric-val" id="pl-m-pending">0</div><div class="pl-metric-sub" id="pl-m-penalty" style="color:#dc2626;">-0 pts si cierras ahora</div></div>
+          </div>
+
+          <div class="pl-chart-card">
+            <div class="pl-chart-head">
+              <strong style="font-size:0.82rem; letter-spacing:0.06em; color:#334155;">EVOLUCIÓN SEMANAL (7 DÍAS)</strong>
+              <div class="pl-legend"><span>■ % Completado</span><span style="color:#ea580c;">■ Puntos</span></div>
+            </div>
+            <div class="pl-bars" id="pl-weekly-bars"></div>
+          </div>
+
+          <div class="pl-info-row">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span>Importancia (clic para rotar):</span>
+              <span class="pl-imp-chip imp-normal">Normal · 10p</span>
+              <span class="pl-imp-chip imp-importante">Importante · 20p</span>
+              <span class="pl-imp-chip imp-urgente">Urgente · 30p</span>
+            </div>
+            <div>Penalización al cerrar día: -40 pts por actividad sin realizar (mínimo 0 pts)</div>
+          </div>
+
+          <div class="pl-grid-6">
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Planning</span><span class="pl-badge" style="background:#e0e7ff; color:#3730a3;">Solo de este día</span></div><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-blocks">0 bloques</span></div>
+              <div class="pl-sec-form"><input type="time" id="pl-blk-start" value="09:00" /><input type="time" id="pl-blk-end" value="10:30" /><input id="pl-blk-title" placeholder="Título del bloque (opcional)..." /><button onclick="plAddBlock()">+ Bloque</button></div>
+              <div class="pl-scroll-list" id="pl-list-blocks"></div>
+            </div>
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Cosas que hacer</span><span class="pl-badge" style="background:#0f172a; color:#fff;">Independiente por día</span></div><div style="display:flex; gap:6px; align-items:center;"><button class="btn-sm" style="background:#f1f5f9; color:#334155; box-shadow:none;" onclick="plClearDoneTodos()">Limpiar hechas</button><button class="btn-sm" style="background:#fee2e2; color:#991b1b; box-shadow:none;" onclick="plEmptyTodos()">Vaciar</button><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-todos">0/0</span></div></div>
+              <div class="pl-sec-form"><input id="pl-todo-input" placeholder="Añadir tarea pendiente (Enter)..." onkeydown="if(event.key==='Enter') plAddTodo()" /><button onclick="plAddTodo()">Añadir</button></div>
+              <div class="pl-scroll-list" id="pl-list-todos"></div>
+            </div>
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Descansos</span></div><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-descansos">0/10</span></div>
+              <div class="pl-sec-form"><input id="pl-add-descansos" placeholder="Nuevo descanso..." onkeydown="if(event.key==='Enter') plAddSectionItem('descansos')" /><button onclick="plAddSectionItem('descansos')">+</button></div>
+              <div class="pl-scroll-list" id="pl-list-descansos"></div>
+            </div>
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Revisar</span></div><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-revisar">0/8</span></div>
+              <div class="pl-sec-form"><input id="pl-add-revisar" placeholder="Nuevo elemento a revisar..." onkeydown="if(event.key==='Enter') plAddSectionItem('revisar')" /><button onclick="plAddSectionItem('revisar')">+</button></div>
+              <div class="pl-scroll-list" id="pl-list-revisar"></div>
+            </div>
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Apuntar</span></div><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-apuntar">0/3</span></div>
+              <div class="pl-sec-form"><input id="pl-add-apuntar" placeholder="Nuevo elemento a apuntar..." onkeydown="if(event.key==='Enter') plAddSectionItem('apuntar')" /><button onclick="plAddSectionItem('apuntar')">+</button></div>
+              <div class="pl-scroll-list" id="pl-list-apuntar"></div>
+            </div>
+            <div class="pl-sec-card">
+              <div class="pl-sec-head"><div class="pl-sec-title"><span>Preparar</span></div><span class="pl-badge" style="background:#f1f5f9; color:#334155;" id="pl-cnt-preparar">0/3</span></div>
+              <div class="pl-sec-form"><input id="pl-add-preparar" placeholder="Nuevo elemento a preparar..." onkeydown="if(event.key==='Enter') plAddSectionItem('preparar')" /><button onclick="plAddSectionItem('preparar')">+</button></div>
+              <div class="pl-scroll-list" id="pl-list-preparar"></div>
+            </div>
           </div>
         </div>
+      </div>
 
-        <div class="split-3d-right">
-          <div class="card" id="next-reward-card" style="display:none;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong id="next-reward-title">Próximo premio</strong>
-              <span class="badge badge-gold" id="next-reward-badge"></span>
-            </div>
-            <div class="progress-track"><div class="progress-fill" id="next-reward-fill" style="width:0%"></div></div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <strong>Registrar puntuación diaria</strong>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn-sm" onclick="undoLastPoint()">↶ Deshacer último</button>
-                <button class="btn-sm btn-gold" onclick="resetPoints()">🔄 Restablecer puntos</button>
-                <button class="btn-sm btn-red" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
+      <div id="pl-panel-recompensas" style="display:none;">
+        <div style="display:flex; justify-content:flex-end; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px;">
+          <div class="stat-box" style="padding:8px 14px;"><div class="stat-label" style="margin:0;">Hoy</div><div class="stat-val" id="p-today">0 pts</div></div>
+          <div class="stat-box" style="padding:8px 18px; border-color:var(--fg-cyan);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--fg-green);" id="p-points">0 pts</div></div>
+        </div>
+        <div class="split-3d">
+          <div class="split-3d-left">
+            <div class="card">
+              <div class="cal-header">
+                <button class="circle-btn" onclick="changeMonth('recompensa', -1)">‹</button>
+                <strong class="cal-month-title" id="rw-month-label"></strong>
+                <button class="circle-btn" onclick="changeMonth('recompensa', 1)">›</button>
               </div>
+              <div class="cal-grid" id="rw-calendar"></div>
             </div>
-            <input id="p-desc" placeholder="Descripción opcional (ej: Estudio, Oratoria, Entreno...)" style="margin-bottom:12px;" />
-            <div class="reward-btns">
-              <button class="btn-gold" style="justify-content:center;" onclick="addPoints(30, 'Tarea urgente')">🔥 +30 Urgente</button>
-              <button class="btn-cyan" style="justify-content:center;" onclick="addPoints(20, 'Tarea importante')">⭐ +20 Importante</button>
-              <button class="btn-green" style="justify-content:center;" onclick="addPoints(10, 'Tarea normal')">✅ +10 Normal</button>
-              <button class="btn-red" style="justify-content:center;" onclick="addPoints(-40, 'Tarea no hecha')">⚠️ -40 No hecha</button>
-            </div>
-            <div class="routine-meta" id="p-close-status">Cierre automático a las 00:00 activado.</div>
           </div>
-
-          <div class="card">
-            <h3 style="margin-bottom:10px;">Premios y canjes</h3>
-            <div class="form-grid" style="margin-bottom:12px;">
-              <div><label>Premio</label><input id="rw-name" placeholder="Ej: Capítulo extra, Capricho..." /></div>
-              <div><label>Coste (pts)</label><input id="rw-cost" type="number" min="1" placeholder="100" /></div>
-              <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir premio</button></div>
+          <div class="split-3d-right">
+            <div class="card" id="next-reward-card" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong id="next-reward-title">Próximo premio</strong>
+                <span class="badge badge-gold" id="next-reward-badge"></span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" id="next-reward-fill" style="width:0%"></div></div>
             </div>
-            <div class="item-list" id="rw-list"></div>
-          </div>
-
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
-              <h3>Historial de puntos</h3>
-              <button class="btn-sm btn-red" onclick="clearPointHistory()">🗑️ Limpiar historial</button>
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <strong>Registrar puntuación diaria</strong>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn-sm" onclick="undoLastPoint()">↶ Deshacer último</button>
+                  <button class="btn-sm btn-gold" onclick="resetPoints()">🔄 Restablecer puntos</button>
+                  <button class="btn-sm btn-red" onclick="runMidnightClose(true)">🌙 Cerrar día (-40 si pendiente)</button>
+                </div>
+              </div>
+              <input id="p-desc" placeholder="Descripción opcional (ej: Estudio, Oratoria, Entreno...)" style="margin-bottom:12px;" />
+              <div class="reward-btns">
+                <button class="btn-gold" style="justify-content:center;" onclick="addPoints(30, 'Tarea urgente')">🔥 +30 Urgente</button>
+                <button class="btn-cyan" style="justify-content:center;" onclick="addPoints(20, 'Tarea importante')">⭐ +20 Importante</button>
+                <button class="btn-green" style="justify-content:center;" onclick="addPoints(10, 'Tarea normal')">✅ +10 Normal</button>
+                <button class="btn-red" style="justify-content:center;" onclick="addPoints(-40, 'Tarea no hecha')">⚠️ -40 No hecha</button>
+              </div>
+              <div class="routine-meta" id="p-close-status">Cierre automático a las 00:00 activado.</div>
             </div>
-            <div class="item-list" id="p-history"></div>
+            <div class="card">
+              <h3 style="margin-bottom:10px;">Premios y canjes</h3>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div><label>Premio</label><input id="rw-name" placeholder="Ej: Capítulo extra, Capricho..." /></div>
+                <div><label>Coste (pts)</label><input id="rw-cost" type="number" min="1" placeholder="100" /></div>
+                <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addRewardItem()">+ Añadir premio</button></div>
+              </div>
+              <div class="item-list" id="rw-list"></div>
+            </div>
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                <h3>Historial de puntos</h3>
+                <button class="btn-sm btn-red" onclick="clearPointHistory()">🗑️ Limpiar historial</button>
+              </div>
+              <div class="item-list" id="p-history"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -610,11 +929,64 @@
     <button class="dock-btn active" id="dock-home" onclick="navigate('home')">🏠 Inicio</button>
     <button class="dock-btn" id="dock-deporte" onclick="navigate('deporte')">🏋️ Entreno</button>
     <button class="dock-btn" id="dock-gastos" onclick="navigate('gastos')">💰 Dinero</button>
-    <button class="dock-btn" id="dock-recompensas" onclick="navigate('recompensas')">🏆 Puntos</button>
+    <button class="dock-btn" id="dock-recompensas" onclick="navigate('recompensas')">📅 Planning</button>
     <button class="dock-btn" id="dock-repasos" onclick="navigate('repasos')">🗂️ Repasos</button>
   </nav>
 
   <div class="toast" id="toast"></div>
+
+  <!-- Modal oscuro de cierre de ronda de flexiones -->
+  <div class="fx-modal-backdrop" id="fx-modal">
+    <div class="fx-modal">
+      <div class="fx-confetti" id="fx-confetti"></div>
+      <div style="margin:0 auto 10px;"><span class="fx-trophy-emoji">🏆</span></div>
+      <h2 style="font-size:1.5rem; font-weight:900; margin-bottom:8px;">¡Ronda Completada y Guardada!</h2>
+      <div id="fx-new-record-badge" style="display:none; margin-bottom:10px;"><span style="display:inline-block; background:#facc15; color:#422006; font-weight:900; font-size:0.8rem; padding:4px 12px; border-radius:999px;">★ ¡NUEVO RÉCORD PERSONAL!</span></div>
+      <div id="fx-modal-total" style="font-size:2.6rem; font-weight:900; color:#38bdf8; margin:6px 0;">0 flexiones</div>
+      <div id="fx-modal-breakdown" style="font-size:0.86rem; color:#cbd5e1; margin-bottom:14px;"></div>
+      <p style="color:#34d399; font-style:italic; font-size:0.9rem; margin-bottom:18px;">"Cada repetición hasta el fallo construye la mejor versión de ti."</p>
+      <button class="btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="fxCloseModal()">Preparar siguiente entrenamiento</button>
+    </div>
+  </div>
+
+  <!-- Modal Historial de Días Cerrados (Planning) -->
+  <div class="pl-modal-backdrop" id="pl-history-modal" onclick="if(event.target===this) plCloseHistoryModal()">
+    <div class="pl-modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 style="font-size:1.1rem; font-weight:900;">Historial de días cerrados</h3>
+        <button class="btn-sm" style="background:#f1f5f9; color:#0f172a; box-shadow:none;" onclick="plCloseHistoryModal()">✕</button>
+      </div>
+      <div id="pl-history-list" class="item-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal Crear / Editar Planificación (Flashcards) -->
+  <div class="fc-modal-backdrop" id="fc-modal" onclick="if(event.target===this) fcCloseModal()">
+    <div class="fc-modal">
+      <h3 style="font-size:1.15rem; font-weight:900; margin-bottom:12px;" id="fc-modal-title">Nueva planificación</h3>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div><label>Nombre de la planificación</label><input id="fc-name" placeholder="Ej: TT6" /></div>
+        <div><label>Número de tarjetas</label><input id="fc-cards" type="number" min="1" value="9" /></div>
+        <div>
+          <label>Frecuencia de repaso</label>
+          <select id="fc-freq" onchange="fcSuggestWeeks()">
+            <option value="1">Cada 1 día</option>
+            <option value="2">Cada 2 días</option>
+            <option value="3">Cada 3 días</option>
+            <option value="7">Cada 7 días</option>
+          </select>
+        </div>
+        <div><label>Duración de la planificación (semanas)</label><input id="fc-weeks" type="number" min="1" max="52" value="1" /></div>
+        <div><label>Fecha de inicio (dd/mm/aaaa)</label><input id="fc-start" placeholder="08/12/2026" maxlength="10" /></div>
+        <div id="fc-form-err" style="color:#dc2626; font-size:0.82rem; font-weight:700; min-height:18px;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button class="btn-sm" style="background:#f1f5f9; color:#334155; box-shadow:none;" onclick="fcCloseModal()">Cancelar</button>
+          <button class="fc-btn-primary" onclick="fcSavePlan()">Guardar planificación</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script id="embedded-backup-data" type="application/json">null</script>
 
   <script>
@@ -651,12 +1023,14 @@
       updatedAt: 0,
       transactions: [], goals: [], workouts: {}, routines: [], reviews: [],
       points: 0, pointHistory: [], rewards: [], lastMidnightCloseDate: null,
-      customActivityMeta: {}
+      customActivityMeta: {},
+      planningDays: {},
+      planningTemplate: null,
+      planningClosedHistory: []
     };
 
     let currentUser = null;
     function getActiveStorageKey() { return currentUser && currentUser.sub ? `${STORAGE_KEY}_${currentUser.sub}` : STORAGE_KEY; }
-
     function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function yesterdayISO() { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function formatDateES(iso) { if (!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
@@ -686,39 +1060,82 @@
       return [];
     }
 
+    function hasMeaningfulData(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      return Boolean(
+        (obj.transactions && obj.transactions.length) ||
+        (obj.goals && obj.goals.length) ||
+        (obj.workouts && Object.keys(obj.workouts).length) ||
+        (obj.routines && obj.routines.length) ||
+        (obj.reviews && obj.reviews.length) ||
+        (obj.pointHistory && obj.pointHistory.length) ||
+        (obj.rewards && obj.rewards.length) ||
+        (obj.planningDays && Object.keys(obj.planningDays).length) ||
+        (obj.points && obj.points !== 0)
+      );
+    }
+
     function mergeStateByTimestamp(localObj, incomingObj) {
       if (!incomingObj) return localObj;
       if (!localObj) return incomingObj;
-      return (incomingObj.updatedAt || 0) >= (localObj.updatedAt || 0) ? incomingObj : localObj;
+      const localHasData = hasMeaningfulData(localObj);
+      const incomingHasData = hasMeaningfulData(incomingObj);
+      if (localHasData && !incomingHasData) return localObj;
+      if (!localHasData && incomingHasData) return incomingObj;
+      return (localObj.updatedAt || 0) >= (incomingObj.updatedAt || 0) ? localObj : incomingObj;
+    }
+
+    function readFirstAvailableLocal(keys) {
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+      }
+      return null;
     }
 
     function safeLoadState(storageKeyOverride = null) {
       try {
         const key = storageKeyOverride || getActiveStorageKey();
-        let rawLocal = localStorage.getItem(key) || (key === STORAGE_KEY ? localStorage.getItem(LEGACY_KEY) : null);
-        let parsedLocal = rawLocal ? JSON.parse(rawLocal) : null;
+        const candidateKeys = key === STORAGE_KEY ? [STORAGE_KEY, LEGACY_KEY] : [key, STORAGE_KEY, LEGACY_KEY];
+        const parsedLocal = readFirstAvailableLocal(candidateKeys);
 
         const emb = document.getElementById('embedded-backup-data');
         let parsedEmb = null;
-        if (emb && emb.textContent.trim() !== 'null') parsedEmb = JSON.parse(emb.textContent.trim());
+        if (emb && emb.textContent.trim() !== 'null') {
+          try { parsedEmb = JSON.parse(emb.textContent.trim()); } catch (e) {}
+        }
 
         const chosen = mergeStateByTimestamp(parsedLocal, parsedEmb) || structuredClone(defaultState);
-        return {
+        const normalized = {
           ...structuredClone(defaultState), ...chosen,
           updatedAt: chosen.updatedAt || Date.now(),
           workouts: normalizeWorkouts(chosen.workouts),
           routines: migrateRoutines(chosen),
           pointHistory: Array.isArray(chosen.pointHistory) ? chosen.pointHistory : [],
           rewards: Array.isArray(chosen.rewards) ? chosen.rewards : [],
-          customActivityMeta: chosen.customActivityMeta && typeof chosen.customActivityMeta === 'object' ? chosen.customActivityMeta : {}
+          customActivityMeta: chosen.customActivityMeta && typeof chosen.customActivityMeta === 'object' ? chosen.customActivityMeta : {},
+          planningDays: chosen.planningDays && typeof chosen.planningDays === 'object' ? chosen.planningDays : {},
+          planningTemplate: chosen.planningTemplate || null,
+          planningClosedHistory: Array.isArray(chosen.planningClosedHistory) ? chosen.planningClosedHistory : []
         };
-      } catch (e) { return structuredClone(defaultState); }
+
+        if (!localStorage.getItem(key) && hasMeaningfulData(normalized)) {
+          localStorage.setItem(key, JSON.stringify(normalized));
+        }
+        return normalized;
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
     }
 
     let state = safeLoadState();
     let activeUnifiedTab = 'calendario';
     let activeHoyCat = 'abdominales';
     let activeGastoTab = 'movs';
+    let activePlanningSubtab = 'dia';
+    let activeRepasosSubtab = 'espaciados';
     let customBoxOpen = false;
     const openAccordions = new Set(['repetidos', 'cardio']);
     const calState = {
@@ -730,7 +1147,13 @@
     function saveState(broadcast = true) {
       state.updatedAt = Date.now();
       const serialized = JSON.stringify(state);
-      localStorage.setItem(getActiveStorageKey(), serialized);
+      const activeKey = getActiveStorageKey();
+      try {
+        localStorage.setItem(activeKey, serialized);
+        if (activeKey !== STORAGE_KEY) localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (e) {
+        toast('Aviso: espacio de almacenamiento lleno, exporta JSON');
+      }
       const txt = document.getElementById('saveText');
       if (txt) {
         const hora = new Date(state.updatedAt).toTimeString().slice(0, 5);
@@ -738,7 +1161,7 @@
         clearTimeout(window._st);
         window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 2200);
       }
-      if (broadcast) localStorage.setItem(SYNC_CHANNEL, `${getActiveStorageKey()}:${state.updatedAt}`);
+      if (broadcast) localStorage.setItem(SYNC_CHANNEL, `${activeKey}:${state.updatedAt}`);
       updateHomeKpis();
       renderWorkoutStreak();
     }
@@ -751,13 +1174,19 @@
       if (id === 'home') updateHomeKpis();
       if (id === 'deporte') renderUnified();
       if (id === 'gastos') { renderGastos(); renderGoals(); }
-      if (id === 'repasos') renderRepasos();
-      if (id === 'recompensas') renderRecompensas();
+      if (id === 'repasos') {
+        if (activeRepasosSubtab === 'flashcards') fcRender();
+        else renderRepasos();
+      }
+      if (id === 'recompensas') {
+        if (activePlanningSubtab === 'recompensas') renderRecompensas();
+        else plRender();
+      }
     }
 
     window.addEventListener('storage', (event) => {
       const activeKey = getActiveStorageKey();
-      if (event.key !== activeKey && event.key !== SYNC_CHANNEL) return;
+      if (event.key !== activeKey && event.key !== STORAGE_KEY && event.key !== SYNC_CHANNEL) return;
       const fresh = safeLoadState(activeKey);
       if ((fresh.updatedAt || 0) > (state.updatedAt || 0)) {
         state = fresh;
@@ -793,6 +1222,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function toggleFlip(stageId) { const stage = document.getElementById(stageId); if (stage) stage.classList.toggle('is-flipped'); }
+
     function buildExportableHtml() {
       const clone = document.documentElement.cloneNode(true);
       const emb = clone.querySelector('#embedded-backup-data');
@@ -800,7 +1231,7 @@
       return '<!DOCTYPE html>\n' + clone.outerHTML;
     }
     function openInNewTab() { saveState(); window.open(URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })), '_blank'); }
-    function downloadHtml() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })); a.download = 'fast-grow-3d.html'; a.click(); toast('HTML 3D descargado'); }
+    function downloadHtml() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buildExportableHtml()], { type: 'text/html;charset=utf-8' })); a.download = 'fast-grow-3d.html'; a.click(); toast('HTML descargado'); }
     function exportJson() { saveState(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `fast-grow-backup-${todayISO()}.json`; a.click(); toast('JSON exportado'); }
     function importJson(ev) {
       const file = ev.target.files[0]; if (!file) return;
@@ -821,26 +1252,17 @@
       if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ctx = canvas.getContext('2d');
       let w, h, mx = 0.5, my = 0.5;
-      const dots = Array.from({ length: 28 }, (_, i) => ({
-        x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.2, s: 0.00018 + Math.random() * 0.00035,
-        c: i % 3 === 0 ? 'rgba(22,152,255,0.45)' : i % 3 === 1 ? 'rgba(0,210,211,0.42)' : 'rgba(34,229,139,0.4)'
-      }));
+      const dots = Array.from({ length: 28 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.2, s: 0.00018 + Math.random() * 0.00035, c: i % 3 === 0 ? 'rgba(22,152,255,0.45)' : i % 3 === 1 ? 'rgba(0,210,211,0.42)' : 'rgba(34,229,139,0.4)' }));
       function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
-      resize();
-      window.addEventListener('resize', resize);
+      resize(); window.addEventListener('resize', resize);
       window.addEventListener('mousemove', e => { mx = e.clientX / w; my = e.clientY / h; });
       function draw() {
         ctx.clearRect(0, 0, w, h);
-        dots.forEach(d => {
-          d.y -= d.s; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
-          ctx.beginPath(); ctx.arc(d.x * w + (mx - 0.5) * 28, d.y * h + (my - 0.5) * 20, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.c; ctx.fill();
-        });
+        dots.forEach(d => { d.y -= d.s; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); } ctx.beginPath(); ctx.arc(d.x * w + (mx - 0.5) * 28, d.y * h + (my - 0.5) * 20, d.r, 0, Math.PI * 2); ctx.fillStyle = d.c; ctx.fill(); });
         requestAnimationFrame(draw);
       }
       draw();
     }
-
     function init3DTilt() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelectorAll('.tilt-card').forEach(card => {
@@ -849,194 +1271,71 @@
           const x = e.clientX - rect.left, y = e.clientY - rect.top;
           card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
           card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-          card.style.transform = `perspective(900px) rotateX(${((y / rect.height) - 0.5) * -9}deg) rotateY(${((x / rect.width) - 0.5) * 9}deg) translateZ(6px)`;
+          card.style.transform = `perspective(900px) rotateX(${((y / rect.height) - 0.5) * -8}deg) rotateY(${((x / rect.width) - 0.5) * 8}deg) translateZ(4px)`;
         });
         card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)'; });
       });
     }
 
-    function triggerSpin3D(el) {
-      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      el.classList.remove('just-flipped'); void el.offsetWidth; el.classList.add('just-flipped');
-    }
-
-    /* RACHA DE ENTRENO */
+    /* RACHA */
     function calcWorkoutStreak() {
-      const isTrained = (iso) => {
-        const w = state.workouts[iso];
-        return Boolean(w && w.id !== 'descanso');
-      };
-      let d = new Date();
-      let iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      if (!isTrained(iso)) {
-        d.setDate(d.getDate() - 1);
-        iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
+      const isTrained = (iso) => Boolean(state.workouts[iso] && state.workouts[iso].id !== 'descanso');
+      let d = new Date(), iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      if (!isTrained(iso)) { d.setDate(d.getDate() - 1); iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
       let streak = 0;
-      while (isTrained(iso)) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-        iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      }
+      while (isTrained(iso)) { streak++; d.setDate(d.getDate() - 1); iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
       return streak;
     }
     function renderWorkoutStreak() {
-      const el = document.getElementById('e-streak-num');
-      if (el) el.textContent = calcWorkoutStreak();
+      const streak = calcWorkoutStreak();
+      const el = document.getElementById('e-streak-num'); if (el) el.textContent = streak;
     }
 
     /* DEPORTE */
-    function getActivityMeta(actId) {
-      state.customActivityMeta = state.customActivityMeta || {};
-      const base = ACTIVITIES.find(a => a.id === actId) || { id: actId, name: actId, emoji: '⚡', color: '#00d2d3', desc: '' };
-      return { ...base, ...(state.customActivityMeta[actId] || {}) };
-    }
-
+    function getActivityMeta(actId) { state.customActivityMeta = state.customActivityMeta || {}; const base = ACTIVITIES.find(a => a.id === actId) || { id: actId, name: actId, emoji: '⚡', color: '#00d2d3', desc: '' }; return { ...base, ...(state.customActivityMeta[actId] || {}) }; }
     function toggleEmojiEditor() {
-      const box = document.getElementById('emoji-editor-box');
-      const open = !box.classList.contains('show');
-      box.classList.toggle('show', open);
-      if (!open) return;
+      const box = document.getElementById('emoji-editor-box'), open = !box.classList.contains('show'); box.classList.toggle('show', open); if (!open) return;
       const editable = ACTIVITIES.filter(a => !a.isCustom);
-      box.innerHTML = `
-        <strong style="display:block; margin-bottom:10px; font-size:0.9rem;">Edita el emoji y el color de cada actividad:</strong>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
-          ${editable.map(a => {
-            const m = getActivityMeta(a.id);
-            return `<div style="display:flex; align-items:center; gap:6px; background:#0f1623; padding:6px 8px; border-radius:10px; border:1px solid ${m.color};">
-              <input id="em-${a.id}" value="${escapeAttr(m.emoji)}" maxlength="4" style="width:42px; text-align:center; padding:4px;" />
-              <input id="col-${a.id}" type="color" value="${escapeAttr(m.color)}" style="width:34px; height:30px; padding:2px; border:none; background:none;" />
-              <span style="font-size:0.8rem; font-weight:700; flex:1;">${escapeHtml(m.name)}</span>
-            </div>`;
-          }).join('')}
-        </div>
-        <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;">
-          <button class="btn-sm btn-primary" onclick="saveActivityMeta()">Guardar estilos</button>
-        </div>`;
+      box.innerHTML = `<strong style="display:block; margin-bottom:10px; font-size:0.9rem;">Edita el emoji y el color de cada actividad:</strong><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">${editable.map(a => { const m = getActivityMeta(a.id); return `<div style="display:flex; align-items:center; gap:6px; background:#0f1623; padding:6px 8px; border-radius:10px; border:1px solid ${m.color};"><input id="em-${a.id}" value="${escapeAttr(m.emoji)}" maxlength="4" style="width:42px; text-align:center; padding:4px;" /><input id="col-${a.id}" type="color" value="${escapeAttr(m.color)}" style="width:34px; height:30px; padding:2px; border:none; background:none;" /><span style="font-size:0.8rem; font-weight:700; flex:1;">${escapeHtml(m.name)}</span></div>`; }).join('')}</div><div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;"><button class="btn-sm btn-primary" onclick="saveActivityMeta()">Guardar estilos</button></div>`;
     }
-
     function saveActivityMeta() {
       state.customActivityMeta = state.customActivityMeta || {};
       ACTIVITIES.filter(a => !a.isCustom).forEach(a => {
-        const em = document.getElementById('em-' + a.id);
-        const col = document.getElementById('col-' + a.id);
-        if (em && col) {
-          state.customActivityMeta[a.id] = { emoji: em.value.trim() || a.emoji, color: col.value || a.color };
-          Object.values(state.workouts).forEach(w => {
-            if (w.id === a.id && !w.isCustom) { w.emoji = state.customActivityMeta[a.id].emoji; w.color = state.customActivityMeta[a.id].color; }
-          });
-        }
+        const em = document.getElementById('em-' + a.id), col = document.getElementById('col-' + a.id);
+        if (em && col) { state.customActivityMeta[a.id] = { emoji: em.value.trim() || a.emoji, color: col.value || a.color }; Object.values(state.workouts).forEach(w => { if (w.id === a.id && !w.isCustom) { w.emoji = state.customActivityMeta[a.id].emoji; w.color = state.customActivityMeta[a.id].color; } }); }
       });
       saveState(); renderUnified(); toast('Emojis y colores actualizados');
     }
-
-    function switchUnifiedTab(tab) {
-      activeUnifiedTab = tab;
-      ['calendario','hoy','biblioteca','anadir'].forEach(t => {
-        document.getElementById('pill-' + t).classList.toggle('active', t === tab);
-        document.getElementById('uni-panel-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-      renderUnified();
-    }
-    function renderUnified() {
-      populateCategorySelect(); renderRadarBar(); renderWorkoutStreak();
-      if (activeUnifiedTab === 'calendario') { renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
-      if (activeUnifiedTab === 'hoy') renderHoyTab();
-      if (activeUnifiedTab === 'biblioteca') renderBiblioteca();
-    }
+    function switchUnifiedTab(tab) { activeUnifiedTab = tab; ['calendario','flexiones','hoy','biblioteca','anadir'].forEach(t => { document.getElementById('pill-' + t).classList.toggle('active', t === tab); document.getElementById('uni-panel-' + t).style.display = t === tab ? 'block' : 'none'; }); renderUnified(); }
+    function renderUnified() { populateCategorySelect(); renderRadarBar(); renderWorkoutStreak(); if (activeUnifiedTab === 'calendario') { renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); } if (activeUnifiedTab === 'flexiones') fxRender(); if (activeUnifiedTab === 'hoy') renderHoyTab(); if (activeUnifiedTab === 'biblioteca') renderBiblioteca(); }
     function renderRadarBar() {
-      const box = document.getElementById('radar-bar'); if (!box) return;
-      const now = new Date();
+      const box = document.getElementById('radar-bar'); if (!box) return; const now = new Date();
       box.innerHTML = CORE_JT_CATS.map(cat => {
-        const meta = getActivityMeta(cat.id);
-        let lastDate = null;
+        const meta = getActivityMeta(cat.id); let lastDate = null;
         Object.entries(state.workouts).forEach(([d, w]) => { if (w.id === cat.id && (!lastDate || d > lastDate)) lastDate = d; });
         state.routines.forEach(r => { if (r.category === cat.id && r.lastDone && (!lastDate || r.lastDone > lastDate)) lastDate = r.lastDone; });
         const diffDays = lastDate ? Math.floor((now - new Date(lastDate + 'T00:00:00')) / 86400000) : null;
         const isDue = diffDays === null || diffDays >= 6;
-        return `<div class="radar-pill ${isDue ? 'due' : 'fresh'}" style="border-color: color-mix(in srgb, ${meta.color} 55%, var(--border));" onclick="activeHoyCat='${cat.id}'; switchUnifiedTab('hoy');">
-          <div class="radar-name">${escapeHtml(meta.emoji)} ${escapeHtml(meta.name)}</div>
-          <div class="radar-state">${diffDays === null ? 'Sin registro' : diffDays === 0 ? 'Hoy' : `Hace ${diffDays}d`}</div>
-        </div>`;
+        return `<div class="radar-pill ${isDue ? 'due' : 'fresh'}" style="border-color: color-mix(in srgb, ${meta.color} 55%, var(--border));" onclick="activeHoyCat='${cat.id}'; switchUnifiedTab('hoy');"><div class="radar-name">${escapeHtml(meta.emoji)} ${escapeHtml(meta.name)}</div><div class="radar-state">${diffDays === null ? 'Sin registro' : diffDays === 0 ? 'Hoy' : `Hace ${diffDays}d`}</div></div>`;
       }).join('');
     }
-    function populateCategorySelect() {
-      const sel = document.getElementById('jt-cat');
-      sel.innerHTML = CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}">${m.emoji} ${m.name}</option>`; }).join('');
-    }
-    function syncRoutineDateToCalendar(routine, isoDate) {
-      const meta = getActivityMeta(routine.category);
-      state.workouts[isoDate] = { id: routine.category, name: `${meta.name}: ${routine.title}`, emoji: meta.emoji, color: meta.color, isCustom: false, routineId: routine.id };
-    }
-    function markRoutineDone(routineId, isoDate) {
-      const r = state.routines.find(x => x.id === routineId); if (!r) return;
-      const date = isoDate || todayISO();
-      if (!r.history.includes(date)) r.history.push(date);
-      r.history.sort(); r.lastDone = r.history[r.history.length - 1];
-      syncRoutineDateToCalendar(r, date); saveState(); renderUnified();
-      toast(`✓ "${r.title}" reflejado el ${formatDateES(date)}`);
-    }
-    function removeRoutineDate(routineId, isoDate) {
-      const r = state.routines.find(x => x.id === routineId); if (!r) return;
-      r.history = r.history.filter(d => d !== isoDate); r.lastDone = r.history.length ? r.history[r.history.length - 1] : null;
-      saveState(); renderUnified(); toast('Fecha eliminada');
-    }
-    function addRoutine() {
-      const title = document.getElementById('jt-title').value.trim();
-      const duration = document.getElementById('jt-duration').value.trim() || '15:00';
-      const url = document.getElementById('jt-url').value.trim();
-      const category = document.getElementById('jt-cat').value;
-      if (!title) return toast('Escribe un título');
-      state.routines.unshift({ id: uid(), title, duration, url, category, history: [], lastDone: null });
-      saveState(); document.getElementById('jt-title').value = ''; document.getElementById('jt-duration').value = ''; document.getElementById('jt-url').value = '';
-      switchUnifiedTab('biblioteca'); toast('Añadido a la biblioteca');
-    }
-    function editRoutine(id) {
-      const r = state.routines.find(x => x.id === id); if (!r) return;
-      const title = prompt('Título:', r.title); if (title === null) return;
-      const duration = prompt('Duración (mm:ss):', r.duration || '15:00'); if (duration === null) return;
-      const url = prompt('URL:', r.url || ''); if (url === null) return;
-      if (title.trim()) r.title = title.trim(); r.duration = duration.trim() || r.duration; r.url = url.trim();
-      saveState(); renderUnified(); toast('Entreno actualizado');
-    }
+    function populateCategorySelect() { const sel = document.getElementById('jt-cat'); sel.innerHTML = CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}">${m.emoji} ${m.name}</option>`; }).join(''); }
+    function syncRoutineDateToCalendar(routine, isoDate) { const meta = getActivityMeta(routine.category); state.workouts[isoDate] = { id: routine.category, name: `${meta.name}: ${routine.title}`, emoji: meta.emoji, color: meta.color, isCustom: false, routineId: routine.id }; }
+    function markRoutineDone(routineId, isoDate) { const r = state.routines.find(x => x.id === routineId); if (!r) return; const date = isoDate || todayISO(); if (!r.history.includes(date)) r.history.push(date); r.history.sort(); r.lastDone = r.history[r.history.length - 1]; syncRoutineDateToCalendar(r, date); saveState(); renderUnified(); toast(`✓ "${r.title}" reflejado el ${formatDateES(date)}`); }
+    function removeRoutineDate(routineId, isoDate) { const r = state.routines.find(x => x.id === routineId); if (!r) return; r.history = r.history.filter(d => d !== isoDate); r.lastDone = r.history.length ? r.history[r.history.length - 1] : null; saveState(); renderUnified(); toast('Fecha eliminada'); }
+    function addRoutine() { const title = document.getElementById('jt-title').value.trim(); const duration = document.getElementById('jt-duration').value.trim() || '15:00'; const url = document.getElementById('jt-url').value.trim(); const category = document.getElementById('jt-cat').value; if (!title) return toast('Escribe un título'); state.routines.unshift({ id: uid(), title, duration, url, category, history: [], lastDone: null }); saveState(); document.getElementById('jt-title').value = ''; document.getElementById('jt-duration').value = ''; document.getElementById('jt-url').value = ''; switchUnifiedTab('biblioteca'); toast('Añadido a la biblioteca'); }
+    function editRoutine(id) { const r = state.routines.find(x => x.id === id); if (!r) return; const title = prompt('Título:', r.title); if (title === null) return; const duration = prompt('Duración (mm:ss):', r.duration || '15:00'); if (duration === null) return; const url = prompt('URL:', r.url || ''); if (url === null) return; if (title.trim()) r.title = title.trim(); r.duration = duration.trim() || r.duration; r.url = url.trim(); saveState(); renderUnified(); toast('Entreno actualizado'); }
     function deleteRoutine(id) { if (!confirm('¿Eliminar este entrenamiento?')) return; state.routines = state.routines.filter(x => x.id !== id); saveState(); renderUnified(); toast('Entreno eliminado'); }
-    function changeRoutineCategory(id, newCat) {
-      const r = state.routines.find(x => x.id === id); if (!r) return;
-      r.category = newCat; r.history.forEach(d => syncRoutineDateToCalendar(r, d));
-      saveState(); renderUnified(); toast('Categoría actualizada');
-    }
-    function addRoutineByDateInput(id, inputId) {
-      const iso = parseDDMMYYYYToISO(document.getElementById(inputId).value);
-      if (!iso) return toast('Usa el formato dd/mm/aaaa');
-      markRoutineDone(id, iso);
-    }
+    function changeRoutineCategory(id, newCat) { const r = state.routines.find(x => x.id === id); if (!r) return; r.category = newCat; r.history.forEach(d => syncRoutineDateToCalendar(r, d)); saveState(); renderUnified(); toast('Categoría actualizada'); }
+    function addRoutineByDateInput(id, inputId) { const iso = parseDDMMYYYYToISO(document.getElementById(inputId).value); if (!iso) return toast('Usa el formato dd/mm/aaaa'); markRoutineDone(id, iso); }
     function renderRoutineCard(r, prefix) {
-      const cat = getActivityMeta(r.category);
-      const statusText = r.lastDone ? `Última vez: ${formatDateES(r.lastDone)} (${r.history.length})` : 'Sin hacer todavía';
-      const inputId = `dt-${prefix}-${r.id}`;
-      return `<div class="routine-card" style="border-color: color-mix(in srgb, ${cat.color} 40%, var(--border));">
-        <div class="routine-top">
-          <div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span><div class="routine-meta">${statusText} · ${escapeHtml(cat.name)}</div></div>
-          <div class="routine-actions">
-            ${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}
-            <button class="btn-sm btn-green" onclick="markRoutineDone('${r.id}')">✓ Hecho hoy</button>
-            <button class="btn-sm" onclick="editRoutine('${r.id}')">✏️ Editar</button>
-            <button class="btn-sm btn-red" onclick="deleteRoutine('${r.id}')">🗑️ Eliminar</button>
-          </div>
-        </div>
-        <div class="routine-bottom">
-          <select onchange="changeRoutineCategory('${r.id}', this.value)">${CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}" ${c.id === r.category ? 'selected' : ''}>${m.emoji} ${m.name}</option>`; }).join('')}</select>
-          <input id="${inputId}" value="${formatDateES(todayISO())}" placeholder="dd/mm/aaaa" maxlength="10" />
-          <button class="btn-sm btn-primary" onclick="addRoutineByDateInput('${r.id}', '${inputId}')">+ Añadir esa fecha</button>
-        </div>
-      </div>`;
+      const cat = getActivityMeta(r.category); const statusText = r.lastDone ? `Última vez: ${formatDateES(r.lastDone)} (${r.history.length})` : 'Sin hacer todavía'; const inputId = `dt-${prefix}-${r.id}`;
+      return `<div class="routine-card" style="border-color: color-mix(in srgb, ${cat.color} 40%, var(--border));"><div class="routine-top"><div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span><div class="routine-meta">${statusText} · ${escapeHtml(cat.name)}</div></div><div class="routine-actions">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm btn-green" onclick="markRoutineDone('${r.id}')">✓ Hecho hoy</button><button class="btn-sm" onclick="editRoutine('${r.id}')">✏️ Editar</button><button class="btn-sm btn-red" onclick="deleteRoutine('${r.id}')">🗑️ Eliminar</button></div></div><div class="routine-bottom"><select onchange="changeRoutineCategory('${r.id}', this.value)">${CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}" ${c.id === r.category ? 'selected' : ''}>${m.emoji} ${m.name}</option>`; }).join('')}</select><input id="${inputId}" value="${formatDateES(todayISO())}" placeholder="dd/mm/aaaa" maxlength="10" /><button class="btn-sm btn-primary" onclick="addRoutineByDateInput('${r.id}', '${inputId}')">+ Añadir esa fecha</button></div></div>`;
     }
     function renderHoyTab() {
-      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
-      const cutoffISO = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
+      const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6); const cutoffISO = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
       const suggested = CORE_JT_CATS.filter(cat => !Object.entries(state.workouts).some(([d, w]) => d >= cutoffISO && w.id === cat.id) && !state.routines.some(r => r.category === cat.id && r.history.some(d => d >= cutoffISO)));
-      const chipsPool = suggested.length ? suggested : CORE_JT_CATS;
-      if (!chipsPool.some(c => c.id === activeHoyCat)) activeHoyCat = chipsPool[0].id;
+      const chipsPool = suggested.length ? suggested : CORE_JT_CATS; if (!chipsPool.some(c => c.id === activeHoyCat)) activeHoyCat = chipsPool[0].id;
       document.getElementById('hoy-chips').innerHTML = chipsPool.map(c => { const m = getActivityMeta(c.id); return `<button class="chip ${c.id === activeHoyCat ? 'active' : ''}" style="--chip-color:${m.color};" onclick="activeHoyCat='${c.id}'; renderHoyTab();">${m.emoji} ${m.name}</button>`; }).join('');
       const list = state.routines.filter(r => r.category === activeHoyCat);
       document.getElementById('hoy-list').innerHTML = list.length ? list.map(r => renderRoutineCard(r, 'hoy')).join('') : '<div class="empty-msg">No hay vídeos en esta categoría.</div>';
@@ -1045,84 +1344,133 @@
     function renderBiblioteca() {
       const repeated = state.routines.filter(r => r.history.length > 1);
       let html = `<div class="accordion ${openAccordions.has('repetidos') ? 'open' : ''}"><button class="accordion-head" onclick="toggleAccordion('repetidos')"><span>⚠️ Repetidos</span><span class="badge badge-gold">${repeated.length}</span></button><div class="accordion-body"><div class="routine-list">${repeated.length ? repeated.map(r => renderRoutineCard(r, 'rep')).join('') : '<div class="empty-msg">Aún no has repetido ningún entrenamiento.</div>'}</div></div></div>`;
-      html += CORE_JT_CATS.map(cat => {
-        const m = getActivityMeta(cat.id);
-        const items = state.routines.filter(r => r.category === cat.id);
-        const doneCount = items.filter(r => r.history.length > 0).length;
-        return `<div class="accordion ${openAccordions.has(cat.id) ? 'open' : ''}" style="border-color: color-mix(in srgb, ${m.color} 35%, var(--border));"><button class="accordion-head" onclick="toggleAccordion('${cat.id}')"><span>${m.emoji} ${m.name}</span><span class="badge">${doneCount}/${items.length} hechos</span></button><div class="accordion-body"><div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div></div></div>`;
-      }).join('');
+      html += CORE_JT_CATS.map(cat => { const m = getActivityMeta(cat.id); const items = state.routines.filter(r => r.category === cat.id); const doneCount = items.filter(r => r.history.length > 0).length; return `<div class="accordion ${openAccordions.has(cat.id) ? 'open' : ''}" style="border-color: color-mix(in srgb, ${m.color} 35%, var(--border));"><button class="accordion-head" onclick="toggleAccordion('${cat.id}')"><span>${m.emoji} ${m.name}</span><span class="badge">${doneCount}/${items.length} hechos</span></button><div class="accordion-body"><div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div></div></div>`; }).join('');
       document.getElementById('biblioteca-accordions').innerHTML = html;
     }
-
     function renderEntrenoCalendar() {
-      const { year, month, selected } = calState.entreno;
-      document.getElementById('e-month-label').textContent = `${MONTHS[month]} ${year}`;
-      const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const today = todayISO();
+      const { year, month, selected } = calState.entreno; document.getElementById('e-month-label').textContent = `${MONTHS[month]} ${year}`;
+      const startDow = (new Date(year, month, 1).getDay() + 6) % 7; const daysInMonth = new Date(year, month + 1, 0).getDate(); const today = todayISO();
       let html = DOW.map((d, idx) => `<div class="cal-dow ${idx >= 5 ? 'weekend' : ''}">${d}</div>`).join('');
       for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
-      for (let d = 1; d <= daysInMonth; d++) {
-        const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const w = state.workouts[iso];
-        const cls = ['cal-day', ((startDow + d - 1) % 7) >= 5 ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' ');
-        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#00d2d3'}"` : ''} onclick="selectEntrenoDay('${iso}', this)"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
-      }
+      for (let d = 1; d <= daysInMonth; d++) { const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const w = state.workouts[iso]; const cls = ['cal-day', ((startDow + d - 1) % 7) >= 5 ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' '); html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#00d2d3'}"` : ''} onclick="selectEntrenoDay('${iso}')"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`; }
       document.getElementById('e-calendar').innerHTML = html;
     }
-    function selectEntrenoDay(iso, el) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); triggerSpin3D(el); }
-    function selectActivity(actId) {
-      const act = ACTIVITIES.find(a => a.id === actId); if (!act) return;
-      if (act.isCustom) { customBoxOpen = true; renderActivityGrid(); document.getElementById('e-custom-name').focus(); return; }
-      const meta = getActivityMeta(act.id);
-      customBoxOpen = false;
-      state.workouts[calState.entreno.selected] = { id: meta.id, name: meta.name, emoji: meta.emoji, color: meta.color, isCustom: false };
-      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${meta.emoji} ${meta.name} asignado`);
-    }
-    function saveCustomWorkout() {
-      const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim();
-      const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe el nombre del ejercicio');
-      const palette = ['#ff6b6b', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899', '#10b981'];
-      const color = palette[Math.floor(Math.random() * palette.length)];
-      state.workouts[calState.entreno.selected] = { id: 'custom_' + name.toLowerCase().replace(/\s+/g, '_'), name, emoji, color, isCustom: true };
-      customBoxOpen = false; document.getElementById('e-custom-name').value = '';
-      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
-    }
-    function editDayWorkout() {
-      const w = state.workouts[calState.entreno.selected]; if (!w) return;
-      const name = prompt('Nombre de la actividad:', w.name); if (name === null) return;
-      const emoji = prompt('Emoji:', w.emoji); if (emoji === null) return;
-      w.name = name.trim() || w.name; w.emoji = emoji.trim() || w.emoji;
-      saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad editada');
-    }
+    function selectEntrenoDay(iso) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
+    function selectActivity(actId) { const act = ACTIVITIES.find(a => a.id === actId); if (!act) return; if (act.isCustom) { customBoxOpen = true; renderActivityGrid(); document.getElementById('e-custom-name').focus(); return; } const meta = getActivityMeta(act.id); customBoxOpen = false; state.workouts[calState.entreno.selected] = { id: meta.id, name: meta.name, emoji: meta.emoji, color: meta.color, isCustom: false }; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${meta.emoji} ${meta.name} asignado`); }
+    function saveCustomWorkout() { const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim(); const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe el nombre del ejercicio'); const palette = ['#ff6b6b', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899', '#10b981']; const color = palette[Math.floor(Math.random() * palette.length)]; state.workouts[calState.entreno.selected] = { id: 'custom_' + name.toLowerCase().replace(/\s+/g, '_'), name, emoji, color, isCustom: true }; customBoxOpen = false; document.getElementById('e-custom-name').value = ''; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`); }
+    function editDayWorkout() { const w = state.workouts[calState.entreno.selected]; if (!w) return; const name = prompt('Nombre de la actividad:', w.name); if (name === null) return; const emoji = prompt('Emoji:', w.emoji); if (emoji === null) return; w.name = name.trim() || w.name; w.emoji = emoji.trim() || w.emoji; saveState(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad editada'); }
     function clearDayWorkout() { delete state.workouts[calState.entreno.selected]; customBoxOpen = false; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast('Actividad quitada'); }
     function renderActivityGrid() {
       const sel = calState.entreno.selected; const dayNum = Number(sel.split('-')[2]); const w = state.workouts[sel];
       document.getElementById('e-selected-heading').textContent = `DÍA ${dayNum} — ¿QUÉ HAS HECHO HOY?`;
-      const pill = document.getElementById('e-active-pill'); const clearBtn = document.getElementById('e-clear-btn'); const editBtn = document.getElementById('e-edit-btn');
-      if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--fg-cyan)'; clearBtn.style.display = 'inline-flex'; editBtn.style.display = 'inline-flex'; }
-      else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; editBtn.style.display = 'none'; }
-      document.getElementById('e-activity-grid').innerHTML = ACTIVITIES.map(act => {
-        const meta = act.isCustom ? act : getActivityMeta(act.id);
-        const isSel = w && (act.isCustom ? w.isCustom : w.id === act.id);
-        const displayEmoji = act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : escapeHtml(meta.emoji);
-        const displayTitle = act.isCustom && w && w.isCustom ? escapeHtml(w.name) : escapeHtml(meta.name);
-        const displayColor = act.isCustom && w && w.isCustom ? (w.color || '#00d2d3') : meta.color;
-        return `<button class="activity-card ${isSel ? 'selected' : ''}" style="--act-color:${displayColor}; border-color:${isSel ? displayColor : 'var(--border)'};" onclick="triggerSpin3D(this); selectActivity('${act.id}')">
-          <span class="act-emoji">${displayEmoji}</span>
-          <span class="act-title" style="color:${isSel ? displayColor : 'var(--text)'};">${displayTitle}</span>
-          <span class="act-desc">${escapeHtml(meta.desc)}</span>
-        </button>`;
-      }).join('');
+      const pill = document.getElementById('e-active-pill'), clearBtn = document.getElementById('e-clear-btn'), editBtn = document.getElementById('e-edit-btn');
+      if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--fg-cyan)'; clearBtn.style.display = 'inline-flex'; editBtn.style.display = 'inline-flex'; } else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; editBtn.style.display = 'none'; }
+      document.getElementById('e-activity-grid').innerHTML = ACTIVITIES.map(act => { const meta = act.isCustom ? act : getActivityMeta(act.id); const isSel = w && (act.isCustom ? w.isCustom : w.id === act.id); const displayEmoji = act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : escapeHtml(meta.emoji); const displayTitle = act.isCustom && w && w.isCustom ? escapeHtml(w.name) : escapeHtml(meta.name); const displayColor = act.isCustom && w && w.isCustom ? (w.color || '#00d2d3') : meta.color; return `<button class="activity-card ${isSel ? 'selected' : ''}" style="--act-color:${displayColor}; border-color:${isSel ? displayColor : 'var(--border)'};" onclick="selectActivity('${act.id}')"><span class="act-emoji">${displayEmoji}</span><span class="act-title" style="color:${isSel ? displayColor : 'var(--text)'};">${displayTitle}</span><span class="act-desc">${escapeHtml(meta.desc)}</span></button>`; }).join('');
       document.getElementById('e-custom-box').classList.toggle('show', customBoxOpen);
     }
-    function renderDayRoutines() {
-      const sel = calState.entreno.selected;
-      const matches = state.routines.filter(r => r.history.includes(sel));
-      document.getElementById('e-day-routines').innerHTML = matches.length ? matches.map(r => {
-        const cat = getActivityMeta(r.category);
-        return `<div class="item-row"><div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div><div style="display:flex;gap:6px;">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm" onclick="editRoutine('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="removeRoutineDate('${r.id}','${sel}')">🗑️</button></div></div>`;
-      }).join('') : '<div class="empty-msg">Sin vídeos de Juice &amp; Toya registrados este día.</div>';
+    function renderDayRoutines() { const sel = calState.entreno.selected; const matches = state.routines.filter(r => r.history.includes(sel)); document.getElementById('e-day-routines').innerHTML = matches.length ? matches.map(r => { const cat = getActivityMeta(r.category); return `<div class="item-row"><div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div><div style="display:flex;gap:6px;">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm" onclick="editRoutine('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="removeRoutineDate('${r.id}','${sel}')">🗑️</button></div></div>`; }).join('') : '<div class="empty-msg">Sin vídeos de Juice &amp; Toya registrados este día.</div>'; }
+
+    /* === MÓDULO FLEXIONES === */
+    const FX_STORAGE_KEY = 'fast_grow_pushups_v1';
+    const FX_VARIANTS = [
+      { id: 'declined', num: 1, title: 'Flexiones declinadas', guidePrefix: 'pies elevados, haz hasta el ', svg: '<svg width="140" height="84" viewBox="0 0 140 84" fill="none"><line x1="16" y1="68" x2="128" y2="68" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><rect x="98" y="48" width="24" height="20" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><circle cx="34" cy="40" r="8" fill="#0284c7"/><line x1="41" y1="45" x2="106" y2="54" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><line x1="46" y1="46" x2="42" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg>' },
+      { id: 'normal', num: 2, title: 'Flexiones normales', guidePrefix: 'cuerpo recto, core apretado, haz hasta el ', svg: '<svg width="140" height="84" viewBox="0 0 140 84" fill="none"><line x1="16" y1="68" x2="128" y2="68" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="43" r="8" fill="#0284c7"/><line x1="40" y1="46" x2="112" y2="60" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><line x1="46" y1="47" x2="44" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="112" y1="60" x2="116" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg>' },
+      { id: 'inclined', num: 3, title: 'Flexiones inclinadas', guidePrefix: 'manos elevadas, haz hasta el ', svg: '<svg width="140" height="84" viewBox="0 0 140 84" fill="none"><line x1="16" y1="68" x2="128" y2="68" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><rect x="18" y="42" width="24" height="26" rx="4" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><circle cx="44" cy="24" r="8" fill="#0284c7"/><line x1="49" y1="31" x2="114" y2="60" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><line x1="34" y1="42" x2="34" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg>' },
+      { id: 'knees', num: 4, title: 'Flexiones de rodillas', guidePrefix: 'última opción, haz hasta el ', svg: '<svg width="140" height="84" viewBox="0 0 140 84" fill="none"><line x1="16" y1="68" x2="128" y2="68" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="44" r="8" fill="#0284c7"/><line x1="42" y1="47" x2="96" y2="58" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><line x1="48" y1="48" x2="46" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/><line x1="96" y1="58" x2="92" y2="68" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/></svg>' }
+    ];
+    let fxState = (() => {
+      try {
+        const raw = localStorage.getItem(FX_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && Array.isArray(parsed.sessions)) return { goal: Number(parsed.goal) || 100, sessions: parsed.sessions };
+      } catch (e) {}
+      return { goal: 100, sessions: [] };
+    })();
+    let fxRound = { declined: 0, normal: 0, inclined: 0, knees: 0 };
+    let fxSelected = 'normal';
+
+    function fxPersist() { localStorage.setItem(FX_STORAGE_KEY, JSON.stringify(fxState)); }
+    function fxUpdateGoal(val) { const g = Math.max(1, parseInt(val, 10) || 100); fxState.goal = g; fxPersist(); fxRenderHeader(); }
+    function fxCalcStreak() {
+      const dates = [...new Set(fxState.sessions.map(s => s.date))].sort().reverse();
+      if (!dates.length) return 0;
+      const today = todayISO(), yest = yesterdayISO();
+      if (dates[0] !== today && dates[0] !== yest) return 0;
+      let streak = 1, cur = new Date(dates[0] + 'T00:00:00');
+      for (let i = 1; i < dates.length; i++) {
+        cur.setDate(cur.getDate() - 1);
+        const expected = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+        if (dates[i] === expected) streak++;
+        else break;
+      }
+      return streak;
+    }
+    function fxStep(id, delta) {
+      fxSelected = id; fxRound[id] = Math.max(0, (fxRound[id] || 0) + delta);
+      document.getElementById('fx-warn-msg').textContent = '';
+      fxRenderVariants(); fxRenderHeader();
+      const box = document.getElementById('fx-svg-' + id);
+      if (box) { box.classList.remove('pulse'); void box.offsetWidth; box.classList.add('pulse'); }
+    }
+    function fxSetRep(id, val) { fxSelected = id; fxRound[id] = Math.max(0, parseInt(val, 10) || 0); document.getElementById('fx-warn-msg').textContent = ''; fxRenderHeader(); }
+    function fxClearRound() { fxRound = { declined: 0, normal: 0, inclined: 0, knees: 0 }; document.getElementById('fx-warn-msg').textContent = ''; fxRender(); }
+    function fxSaveRound() {
+      const total = fxRound.declined + fxRound.normal + fxRound.inclined + fxRound.knees;
+      if (total <= 0) { document.getElementById('fx-warn-msg').textContent = 'Añade al menos 1 flexión antes de guardar la ronda.'; return; }
+      const prevRecord = fxState.sessions.reduce((m, s) => Math.max(m, s.total), 0);
+      const isNewRecord = total > prevRecord;
+      const now = new Date();
+      fxState.sessions.unshift({ id: uid(), date: todayISO(), time: now.toTimeString().slice(0,5), total, breakdown: { ...fxRound } });
+      fxPersist(); fxRender();
+      document.getElementById('fx-modal-total').textContent = `${total} flexiones`;
+      document.getElementById('fx-modal-breakdown').textContent = `Declinadas: ${fxRound.declined} · Normales: ${fxRound.normal} · Inclinadas: ${fxRound.inclined} · Rodillas: ${fxRound.knees}`;
+      document.getElementById('fx-new-record-badge').style.display = isNewRecord ? 'block' : 'none';
+      const conf = document.getElementById('fx-confetti'); conf.innerHTML = '';
+      if (isNewRecord) {
+        const colors = ['#38bdf8','#facc15','#10b981','#fb923c','#a855f7'];
+        for (let i = 0; i < 28; i++) {
+          const p = document.createElement('div'); p.className = 'fx-confetti-piece';
+          p.style.left = `${Math.random() * 100}%`; p.style.background = colors[i % colors.length];
+          p.style.animationDelay = `${Math.random() * 0.6}s`; conf.appendChild(p);
+        }
+      }
+      document.getElementById('fx-modal').classList.add('open');
+    }
+    function fxCloseModal() { document.getElementById('fx-modal').classList.remove('open'); fxClearRound(); }
+    function fxDeleteSession(id) { fxState.sessions = fxState.sessions.filter(s => s.id !== id); fxPersist(); fxRender(); toast('Sesión eliminada'); }
+    function fxRenderHeader() {
+      const roundTotal = fxRound.declined + fxRound.normal + fxRound.inclined + fxRound.knees;
+      const record = fxState.sessions.reduce((m, s) => Math.max(m, s.total), 0);
+      const streak = fxCalcStreak(); const goal = Math.max(1, fxState.goal || 100);
+      const pct = Math.min(100, Math.round((roundTotal / goal) * 100));
+      const rem = Math.max(0, goal - roundTotal); const remRec = Math.max(0, goal - record);
+      document.getElementById('fx-current-total').textContent = `${roundTotal} flexiones`;
+      document.getElementById('fx-streak-top').textContent = streak; document.getElementById('fx-record-top').textContent = record;
+      document.getElementById('fx-goal-input').value = goal; document.getElementById('fx-progress-fill').style.width = `${pct}%`;
+      document.getElementById('fx-progress-text').textContent = `${pct}% de tu meta (${roundTotal}/${goal} · a ${rem} restantes de la meta)`;
+      document.getElementById('fx-motiv-text').textContent = `Tu récord en 1 ronda es ${record} flexiones (a ${remRec} de la meta de ${goal}). ¡Paso a paso!`;
+    }
+    function fxRenderVariants() {
+      document.getElementById('fx-variants-grid').innerHTML = FX_VARIANTS.map(v => `
+        <div class="fx-variant ${fxSelected === v.id ? 'selected' : ''}" onclick="fxSelected='${v.id}'; fxRenderVariants();">
+          <span class="fx-num">${v.num}</span><div class="fx-svg-box" id="fx-svg-${v.id}">${v.svg}</div>
+          <div class="fx-v-title">${escapeHtml(v.title)}</div><div class="fx-v-guide">${escapeHtml(v.guidePrefix)}<span class="fx-fail">fallo</span>.</div>
+          <div style="font-size:0.75rem; font-weight:700; color:#64748b;">En esta ronda:</div>
+          <div class="fx-controls" onclick="event.stopPropagation();">
+            <button class="fx-btn-step" onclick="fxStep('${v.id}', -1)">−</button>
+            <input class="fx-rep-input" type="number" min="0" value="${fxRound[v.id]}" oninput="fxSetRep('${v.id}', this.value)" />
+            <button class="fx-btn-step" onclick="fxStep('${v.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+    function fxRender() {
+      fxRenderHeader(); fxRenderVariants();
+      const record = fxState.sessions.reduce((m, s) => Math.max(m, s.total), 0);
+      const totalAcc = fxState.sessions.reduce((a, b) => a + b.total, 0); const streak = fxCalcStreak();
+      document.getElementById('fx-m-record').textContent = record; document.getElementById('fx-m-total').textContent = totalAcc;
+      document.getElementById('fx-m-sessions').textContent = fxState.sessions.length; document.getElementById('fx-m-streak').textContent = `${streak} días`;
+      document.getElementById('fx-history-list').innerHTML = fxState.sessions.length ? fxState.sessions.map(s => { const b = s.breakdown || {}; const isBest = record > 0 && s.total === record; return `<div class="fx-row"><div><div class="fx-row-title">${s.total} flexiones ${isBest ? '<span class="fx-badge-rec">★ Récord</span>' : ''}</div><div class="fx-row-meta">${formatDateES(s.date)} · ${escapeHtml(s.time || '')} · Declinadas ${b.declined||0} · Normales ${b.normal||0} · Inclinadas ${b.inclined||0} · Rodillas ${b.knees||0}</div></div><button class="fx-btn-del" onclick="fxDeleteSession('${s.id}')">Eliminar</button></div>`; }).join('') : '<div class="empty-msg" style="color:#64748b;">Aún no has guardado rondas de flexiones.</div>';
     }
 
     /* DINERO */
@@ -1132,66 +1480,19 @@
       const showMetas = tab === 'metas';
       document.getElementById('g-panel-movs').style.display = showMetas ? 'none' : 'block';
       document.getElementById('g-panel-metas').style.display = showMetas ? 'block' : 'none';
-      if (!showMetas) { document.getElementById('g-type').value = tab === 'ahorros' ? 'ahorro' : 'gasto'; document.getElementById('g-filter').value = tab === 'ahorros' ? 'ahorro' : 'todos'; renderGastos(); } else renderGoals();
+      if (!showMetas) { document.getElementById('g-type').value = tab === 'ahorros' ? 'ahorro' : 'gasto'; document.getElementById('g-filter').value = tab === 'ahorros' ? 'ahorro' : 'todos'; renderGastos(); }
+      else renderGoals();
     }
-    function calcTotals() {
-      let ingresos = 0, gastos = 0, ahorro = 0;
-      for (const t of state.transactions) { if (t.type === 'ingreso') ingresos += t.amount; else if (t.type === 'gasto') gastos += t.amount; else if (t.type === 'ahorro') ahorro += t.amount; }
-      return { ingresos, gastos, ahorro, balance: ingresos - gastos - ahorro };
-    }
-    function addTransaction() {
-      const desc = document.getElementById('g-desc').value.trim(); const amount = parseFloat(document.getElementById('g-amount').value);
-      const type = document.getElementById('g-type').value; const date = document.getElementById('g-date').value || todayISO();
-      if (!desc || isNaN(amount) || amount <= 0) return toast('Datos no válidos');
-      state.transactions.unshift({ id: uid(), desc, amount, type, date }); saveState();
-      document.getElementById('g-desc').value = ''; document.getElementById('g-amount').value = ''; renderGastos();
-    }
-    function editTransaction(id) {
-      const t = state.transactions.find(x => x.id === id); if (!t) return;
-      const desc = prompt('Concepto:', t.desc); if (desc === null) return;
-      const amount = parseFloat(prompt('Cantidad (€):', t.amount));
-      const dateStr = prompt('Fecha (YYYY-MM-DD):', t.date); if (dateStr === null) return;
-      const typeStr = prompt('Tipo (gasto / ingreso / ahorro):', t.type); if (typeStr === null) return;
-      if (desc.trim()) t.desc = desc.trim();
-      if (!isNaN(amount) && amount > 0) t.amount = amount;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) t.date = dateStr.trim();
-      if (['gasto','ingreso','ahorro'].includes(typeStr.trim())) t.type = typeStr.trim();
-      saveState(); renderGastos(); toast('Movimiento editado');
-    }
+    function calcTotals() { let ingresos = 0, gastos = 0, ahorro = 0; for (const t of state.transactions) { if (t.type === 'ingreso') ingresos += t.amount; else if (t.type === 'gasto') gastos += t.amount; else if (t.type === 'ahorro') ahorro += t.amount; } return { ingresos, gastos, ahorro, balance: ingresos - gastos - ahorro }; }
+    function addTransaction() { const desc = document.getElementById('g-desc').value.trim(); const amount = parseFloat(document.getElementById('g-amount').value); const type = document.getElementById('g-type').value; const date = document.getElementById('g-date').value || todayISO(); if (!desc || isNaN(amount) || amount <= 0) return toast('Datos no válidos'); state.transactions.unshift({ id: uid(), desc, amount, type, date }); saveState(); document.getElementById('g-desc').value = ''; document.getElementById('g-amount').value = ''; renderGastos(); }
+    function editTransaction(id) { const t = state.transactions.find(x => x.id === id); if (!t) return; const desc = prompt('Concepto:', t.desc); if (desc === null) return; const amount = parseFloat(prompt('Cantidad (€):', t.amount)); const dateStr = prompt('Fecha (YYYY-MM-DD):', t.date); if (dateStr === null) return; const typeStr = prompt('Tipo (gasto / ingreso / ahorro):', t.type); if (typeStr === null) return; if (desc.trim()) t.desc = desc.trim(); if (!isNaN(amount) && amount > 0) t.amount = amount; if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) t.date = dateStr.trim(); if (['gasto','ingreso','ahorro'].includes(typeStr.trim())) t.type = typeStr.trim(); saveState(); renderGastos(); toast('Movimiento editado'); }
     function deleteTransaction(id) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); renderGastos(); }
-    function renderGastos() {
-      const tot = calcTotals();
-      document.getElementById('g-balance').textContent = formatMoney(tot.balance); document.getElementById('g-ingresos').textContent = formatMoney(tot.ingresos);
-      document.getElementById('g-gastos').textContent = formatMoney(tot.gastos); document.getElementById('g-ahorro').textContent = formatMoney(tot.ahorro);
-      const filter = document.getElementById('g-filter').value;
-      const list = state.transactions.filter(t => filter === 'todos' || t.type === filter);
-      document.getElementById('g-list').innerHTML = list.length ? list.map(t => `<div class="item-row"><div><strong>${escapeHtml(t.desc)}</strong> <span class="badge">${t.type}</span> · ${formatDateES(t.date)}</div><div style="display:flex;gap:6px;align-items:center;"><strong>${formatMoney(t.amount)}</strong><button class="btn-sm" onclick="editTransaction('${t.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteTransaction('${t.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin movimientos.</div>';
-    }
-    function addGoal() {
-      const name = document.getElementById('m-name').value.trim(); const target = parseFloat(document.getElementById('m-target').value); const current = parseFloat(document.getElementById('m-current').value) || 0;
-      if (!name || isNaN(target) || target <= 0) return toast('Datos no válidos');
-      state.goals.push({ id: uid(), name, target, current }); saveState();
-      document.getElementById('m-name').value = ''; document.getElementById('m-target').value = ''; document.getElementById('m-current').value = ''; renderGoals();
-    }
-    function editGoal(id) {
-      const g = state.goals.find(x => x.id === id); if (!g) return;
-      const name = prompt('Nombre de la meta:', g.name); if (name === null) return;
-      const target = parseFloat(prompt('Objetivo (€):', g.target));
-      const current = parseFloat(prompt('Ahorrado actual (€):', g.current));
-      if (name.trim()) g.name = name.trim();
-      if (!isNaN(target) && target > 0) g.target = target;
-      if (!isNaN(current) && current >= 0) g.current = current;
-      saveState(); renderGoals(); toast('Meta actualizada');
-    }
+    function renderGastos() { const tot = calcTotals(); document.getElementById('g-balance').textContent = formatMoney(tot.balance); document.getElementById('g-ingresos').textContent = formatMoney(tot.ingresos); document.getElementById('g-gastos').textContent = formatMoney(tot.gastos); document.getElementById('g-ahorro').textContent = formatMoney(tot.ahorro); const filter = document.getElementById('g-filter').value; const list = state.transactions.filter(t => filter === 'todos' || t.type === filter); document.getElementById('g-list').innerHTML = list.length ? list.map(t => `<div class="item-row"><div><strong>${escapeHtml(t.desc)}</strong> <span class="badge">${t.type}</span> · ${formatDateES(t.date)}</div><div style="display:flex;gap:6px;align-items:center;"><strong>${formatMoney(t.amount)}</strong><button class="btn-sm" onclick="editTransaction('${t.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteTransaction('${t.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin movimientos.</div>'; }
+    function addGoal() { const name = document.getElementById('m-name').value.trim(); const target = parseFloat(document.getElementById('m-target').value); const current = parseFloat(document.getElementById('m-current').value) || 0; if (!name || isNaN(target) || target <= 0) return toast('Datos no válidos'); state.goals.push({ id: uid(), name, target, current }); saveState(); document.getElementById('m-name').value = ''; document.getElementById('m-target').value = ''; document.getElementById('m-current').value = ''; renderGoals(); }
+    function editGoal(id) { const g = state.goals.find(x => x.id === id); if (!g) return; const name = prompt('Nombre de la meta:', g.name); if (name === null) return; const target = parseFloat(prompt('Objetivo (€):', g.target)); const current = parseFloat(prompt('Ahorrado actual (€):', g.current)); if (name.trim()) g.name = name.trim(); if (!isNaN(target) && target > 0) g.target = target; if (!isNaN(current) && current >= 0) g.current = current; saveState(); renderGoals(); toast('Meta actualizada'); }
     function addToGoal(id, d) { const g = state.goals.find(x => x.id === id); if (!g) return; g.current = Math.max(0, g.current + d); saveState(); renderGoals(); }
     function deleteGoal(id) { state.goals = state.goals.filter(g => g.id !== id); saveState(); renderGoals(); }
-    function renderGoals() {
-      document.getElementById('m-total-ahorro').textContent = formatMoney(calcTotals().ahorro);
-      document.getElementById('m-list').innerHTML = state.goals.length ? state.goals.map(g => {
-        const pct = Math.min(100, Math.round((g.current / g.target) * 100));
-        return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><strong>${escapeHtml(g.name)}</strong> <span class="badge">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-green" onclick="addToGoal('${g.id}',10)">+10 €</button><button class="btn-sm" onclick="editGoal('${g.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteGoal('${g.id}')">🗑️</button></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
-      }).join('') : '<div class="card empty-msg">Sin metas.</div>';
-    }
+    function renderGoals() { document.getElementById('m-total-ahorro').textContent = formatMoney(calcTotals().ahorro); document.getElementById('m-list').innerHTML = state.goals.length ? state.goals.map(g => { const pct = Math.min(100, Math.round((g.current / g.target) * 100)); return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><div><strong>${escapeHtml(g.name)}</strong> <span class="badge">${formatMoney(g.current)} / ${formatMoney(g.target)} (${pct}%)</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-green" onclick="addToGoal('${g.id}',10)">+10 €</button><button class="btn-sm" onclick="editGoal('${g.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteGoal('${g.id}')">🗑️</button></div></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`; }).join('') : '<div class="card empty-msg">Sin metas.</div>'; }
 
     /* REPASOS */
     function changeMonth(key, delta) {
@@ -1199,10 +1500,8 @@
       if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; }
       if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; }
       const map = { entreno: ['e-calendar', renderEntrenoCalendar], repaso: ['r-calendar', renderRepasos], recompensa: ['rw-calendar', renderRewardsCalendar] };
-      const [id, fn] = map[key];
-      fn();
-      const grid = document.getElementById(id);
-      if (grid) { grid.classList.remove('flip-month'); void grid.offsetWidth; grid.classList.add('flip-month'); }
+      const [id, fn] = map[key]; fn();
+      const grid = document.getElementById(id); if (grid) { grid.classList.remove('flip-month'); void grid.offsetWidth; grid.classList.add('flip-month'); }
     }
     const INTERVALS = [
       { label: '+1 día', add: d => d.setDate(d.getDate()+1) }, { label: '+3 días', add: d => d.setDate(d.getDate()+3) },
@@ -1210,125 +1509,42 @@
       { label: '+1 mes', add: d => d.setMonth(d.getMonth()+1) }, { label: '+3 meses', add: d => d.setMonth(d.getMonth()+3) },
       { label: '+6 meses', add: d => d.setMonth(d.getMonth()+6) }, { label: '+1 año', add: d => d.setFullYear(d.getFullYear()+1) }
     ];
-    function addSpacedReview() {
-      const topic = document.getElementById('r-topic').value.trim(); if (!topic) return toast('Escribe un tema');
-      const [y,m,d] = calState.repaso.selected.split('-').map(Number); const seriesId = uid();
-      INTERVALS.forEach(iv => { const dt = new Date(y, m-1, d); iv.add(dt); state.reviews.push({ id: uid(), seriesId, topic, date: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`, label: iv.label, done: false }); });
-      saveState(); document.getElementById('r-topic').value = ''; renderRepasos(); toast('8 repasos creados');
-    }
-    function editReview(id) {
-      const r = state.reviews.find(x => x.id === id); if (!r) return;
-      const topic = prompt('Tema del repaso:', r.topic); if (topic === null) return;
-      const dateStr = prompt('Fecha (YYYY-MM-DD):', r.date); if (dateStr === null) return;
-      if (topic.trim()) r.topic = topic.trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) r.date = dateStr.trim();
-      saveState(); renderRepasos(); toast('Repaso actualizado');
-    }
+    function addSpacedReview() { const topic = document.getElementById('r-topic').value.trim(); if (!topic) return toast('Escribe un tema'); const [y,m,d] = calState.repaso.selected.split('-').map(Number); const seriesId = uid(); INTERVALS.forEach(iv => { const dt = new Date(y, m-1, d); iv.add(dt); state.reviews.push({ id: uid(), seriesId, topic, date: `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`, label: iv.label, done: false }); }); saveState(); document.getElementById('r-topic').value = ''; renderRepasos(); toast('8 repasos creados'); }
+    function editReview(id) { const r = state.reviews.find(x => x.id === id); if (!r) return; const topic = prompt('Tema del repaso:', r.topic); if (topic === null) return; const dateStr = prompt('Fecha (YYYY-MM-DD):', r.date); if (dateStr === null) return; if (topic.trim()) r.topic = topic.trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) r.date = dateStr.trim(); saveState(); renderRepasos(); toast('Repaso actualizado'); }
     function deleteReviewSeries(seriesId) { if (!confirm('¿Eliminar toda la serie de 8 repasos?')) return; state.reviews = state.reviews.filter(x => x.seriesId !== seriesId); saveState(); renderRepasos(); toast('Serie eliminada'); }
-    function toggleReview(id, rowEl) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); triggerSpin3D(rowEl); }
+    function toggleReview(id) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); }
     function deleteReview(id) { state.reviews = state.reviews.filter(x => x.id !== id); saveState(); renderRepasos(); }
     function renderRepasos() {
       const { year, month, selected } = calState.repaso; document.getElementById('r-month-label').textContent = `${MONTHS[month]} ${year}`;
       const startDow = (new Date(year, month, 1).getDay() + 6) % 7; const days = new Date(year, month+1, 0).getDate();
       let html = DOW.map((d,i) => `<div class="cal-dow ${i>=5?'weekend':''}">${d}</div>`).join('');
       for (let i=0;i<startDow;i++) html += '<div class="cal-day empty"></div>';
-      for (let d=1;d<=days;d++) {
-        const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const dots = state.reviews.filter(r => r.date === iso).slice(0,4).map(r => `<span class="dot ${r.done?'dot-green':'dot-blue'}"></span>`).join('');
-        html += `<div class="cal-day ${iso===selected?'selected':''}" onclick="calState.repaso.selected='${iso}'; renderRepasos(); triggerSpin3D(this);"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
-      }
+      for (let d=1;d<=days;d++) { const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const dots = state.reviews.filter(r => r.date === iso).slice(0,4).map(r => `<span class="dot ${r.done?'dot-green':'dot-blue'}"></span>`).join(''); html += `<div class="cal-day ${iso===selected?'selected':''}" onclick="calState.repaso.selected='${iso}'; renderRepasos();"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`; }
       document.getElementById('r-calendar').innerHTML = html; document.getElementById('r-selected-label').textContent = formatDateES(selected);
       const list = state.reviews.filter(r => r.date === selected);
-      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);align-items:center;"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}', this.closest('.item-row'))" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="editReview('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">🗑️</button>${r.seriesId ? `<button class="btn-sm btn-red" onclick="deleteReviewSeries('${r.seriesId}')">Serie ✕</button>` : ''}</div></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
+      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);align-items:center;"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}')" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="editReview('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">🗑️</button>${r.seriesId ? `<button class="btn-sm btn-red" onclick="deleteReviewSeries('${r.seriesId}')">Serie ✕</button>` : ''}</div></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
     }
 
     /* RECOMPENSAS */
     function renderRewardsCalendar() {
-      const grid = document.getElementById('rw-calendar'), label = document.getElementById('rw-month-label');
-      if (!grid || !label) return;
-      const { year, month, selected } = calState.recompensa;
-      label.textContent = `${MONTHS[month]} ${year}`;
-      const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
-      const days = new Date(year, month + 1, 0).getDate();
-      const today = todayISO();
+      const grid = document.getElementById('rw-calendar'), label = document.getElementById('rw-month-label'); if (!grid || !label) return;
+      const { year, month, selected } = calState.recompensa; label.textContent = `${MONTHS[month]} ${year}`;
+      const startDow = (new Date(year, month, 1).getDay() + 6) % 7; const days = new Date(year, month + 1, 0).getDate(); const today = todayISO();
       let html = DOW.map((d, i) => `<div class="cal-dow ${i >= 5 ? 'weekend' : ''}">${d}</div>`).join('');
       for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
-      for (let d = 1; d <= days; d++) {
-        const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const items = state.pointHistory.filter(h => h.date === iso);
-        const daySum = items.reduce((a, b) => a + b.delta, 0);
-        const hasPts = items.length > 0;
-        const cls = ['cal-day', iso === today ? 'today' : '', iso === selected ? 'selected' : '', hasPts ? 'has-activity' : ''].filter(Boolean).join(' ');
-        const glow = daySum >= 0 ? '#22e58b' : '#ef4444';
-        html += `<div class="${cls}" ${hasPts ? `style="--day-glow:${glow}"` : ''} onclick="calState.recompensa.selected='${iso}'; renderRewardsCalendar(); triggerSpin3D(this);"><span class="cal-num">${d}</span>${hasPts ? `<span class="cal-pts-badge ${daySum >= 0 ? 'cal-pts-pos' : 'cal-pts-neg'}">${daySum > 0 ? '+' : ''}${daySum}</span>` : '<span></span>'}</div>`;
-      }
+      for (let d = 1; d <= days; d++) { const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const items = state.pointHistory.filter(h => h.date === iso); const daySum = items.reduce((a, b) => a + b.delta, 0); const hasPts = items.length > 0; const cls = ['cal-day', iso === today ? 'today' : '', iso === selected ? 'selected' : '', hasPts ? 'has-activity' : ''].filter(Boolean).join(' '); const glow = daySum >= 0 ? '#22e58b' : '#ef4444'; html += `<div class="${cls}" ${hasPts ? `style="--day-glow:${glow}"` : ''} onclick="calState.recompensa.selected='${iso}'; renderRewardsCalendar();"><span class="cal-num">${d}</span>${hasPts ? `<span class="cal-pts-badge ${daySum >= 0 ? 'cal-pts-pos' : 'cal-pts-neg'}">${daySum > 0 ? '+' : ''}${daySum}</span>` : '<span></span>'}</div>`; }
       grid.innerHTML = html;
     }
-
-    function addPoints(delta, label) {
-      const desc = document.getElementById('p-desc').value.trim() || label;
-      state.points += delta;
-      state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
-      saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`);
-    }
-    function resetPoints() {
-      const input = prompt(`Saldo actual: ${state.points} pts.\n¿A qué valor quieres restablecer los puntos totales? (0 para reiniciar)`, '0');
-      if (input === null) return;
-      const target = parseInt(input.trim(), 10);
-      if (isNaN(target)) return toast('Introduce un número válido');
-      if (!confirm(`¿Confirmas restablecer el saldo total de ${state.points} pts a ${target} pts?`)) return;
-      const diff = target - state.points;
-      state.points = target;
-      state.pointHistory.unshift({ id: uid(), desc: `Restablecimiento de saldo (${target} pts)`, delta: diff, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
-      saveState(); renderRecompensas(); toast(`Saldo restablecido a ${target} pts`);
-    }
-    function editPointHistory(id) {
-      const h = state.pointHistory.find(x => x.id === id); if (!h) return;
-      const desc = prompt('Descripción:', h.desc); if (desc === null) return;
-      const newDelta = parseInt(prompt('Puntos (ej: 20 o -40):', h.delta), 10);
-      if (desc.trim()) h.desc = desc.trim();
-      if (!isNaN(newDelta)) { state.points += (newDelta - h.delta); h.delta = newDelta; }
-      saveState(); renderRecompensas(); toast('Registro editado');
-    }
-    function deletePointHistory(id) {
-      const idx = state.pointHistory.findIndex(x => x.id === id); if (idx === -1) return;
-      state.points -= state.pointHistory[idx].delta; state.pointHistory.splice(idx, 1);
-      saveState(); renderRecompensas(); toast('Registro eliminado');
-    }
+    function addPoints(delta, label) { const desc = document.getElementById('p-desc').value.trim() || label; state.points += delta; state.pointHistory.unshift({ id: uid(), desc, delta, date: todayISO(), time: new Date().toTimeString().slice(0,5) }); saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`); }
+    function resetPoints() { const input = prompt(`Saldo actual: ${state.points} pts.\n¿A qué valor quieres restablecer los puntos totales? (0 para reiniciar)`, '0'); if (input === null) return; const target = parseInt(input.trim(), 10); if (isNaN(target)) return toast('Introduce un número válido'); if (!confirm(`¿Confirmas restablecer el saldo total de ${state.points} pts a ${target} pts?`)) return; const diff = target - state.points; state.points = target; state.pointHistory.unshift({ id: uid(), desc: `Restablecimiento de saldo (${target} pts)`, delta: diff, date: todayISO(), time: new Date().toTimeString().slice(0,5) }); saveState(); renderRecompensas(); toast(`Saldo restablecido a ${target} pts`); }
+    function editPointHistory(id) { const h = state.pointHistory.find(x => x.id === id); if (!h) return; const desc = prompt('Descripción:', h.desc); if (desc === null) return; const newDelta = parseInt(prompt('Puntos (ej: 20 o -40):', h.delta), 10); if (desc.trim()) h.desc = desc.trim(); if (!isNaN(newDelta)) { state.points += (newDelta - h.delta); h.delta = newDelta; } saveState(); renderRecompensas(); toast('Registro editado'); }
+    function deletePointHistory(id) { const idx = state.pointHistory.findIndex(x => x.id === id); if (idx === -1) return; state.points -= state.pointHistory[idx].delta; state.pointHistory.splice(idx, 1); saveState(); renderRecompensas(); toast('Registro eliminado'); }
     function undoLastPoint() { const last = state.pointHistory.shift(); if (!last) return toast('No hay movimientos para deshacer'); state.points -= last.delta; saveState(); renderRecompensas(); toast('Último movimiento deshecho'); }
-    function runMidnightClose(manual = false) {
-      const targetDay = manual ? todayISO() : yesterdayISO();
-      if (state.lastMidnightCloseDate === targetDay) { if (manual) toast(`El cierre del ${formatDateES(targetDay)} ya se aplicó`); return; }
-      const hadActivity = state.pointHistory.some(h => h.date === targetDay && h.delta > 0);
-      state.lastMidnightCloseDate = targetDay;
-      if (!hadActivity) {
-        state.points -= 40;
-        state.pointHistory.unshift({ id: uid(), desc: `Cierre automático 00:00 (${formatDateES(targetDay)} sin completar)`, delta: -40, date: todayISO(), time: '00:00' });
-        saveState(); if (manual) { renderRecompensas(); toast('Penalización de -40 pts aplicada'); }
-      } else { saveState(); if (manual) { renderRecompensas(); toast('Día ya completado, sin penalización'); } }
-    }
+    function runMidnightClose(manual = false) { const targetDay = manual ? todayISO() : yesterdayISO(); if (state.lastMidnightCloseDate === targetDay) { if (manual) toast(`El cierre del ${formatDateES(targetDay)} ya se aplicó`); return; } const hadActivity = state.pointHistory.some(h => h.date === targetDay && h.delta > 0); state.lastMidnightCloseDate = targetDay; if (!hadActivity) { state.points -= 40; state.pointHistory.unshift({ id: uid(), desc: `Cierre automático 00:00 (${formatDateES(targetDay)} sin completar)`, delta: -40, date: todayISO(), time: '00:00' }); saveState(); if (manual) { renderRecompensas(); toast('Penalización de -40 pts aplicada'); } } else { saveState(); if (manual) { renderRecompensas(); toast('Día ya completado, sin penalización'); } } }
     function scheduleMidnightWatcher() { runMidnightClose(false); setInterval(() => { const now = new Date(); if (now.getHours() === 0 && now.getMinutes() === 0) runMidnightClose(false); }, 60000); }
-    function addRewardItem() {
-      const name = document.getElementById('rw-name').value.trim(); const cost = parseInt(document.getElementById('rw-cost').value, 10);
-      if (!name || isNaN(cost) || cost <= 0) return toast('Datos no válidos');
-      state.rewards.push({ id: uid(), name, cost }); saveState();
-      document.getElementById('rw-name').value = ''; document.getElementById('rw-cost').value = ''; renderRecompensas();
-    }
-    function editReward(id) {
-      const rw = state.rewards.find(x => x.id === id); if (!rw) return;
-      const name = prompt('Nombre del premio:', rw.name); if (name === null) return;
-      const cost = parseInt(prompt('Coste (pts):', rw.cost), 10);
-      if (name.trim()) rw.name = name.trim();
-      if (!isNaN(cost) && cost > 0) rw.cost = cost;
-      saveState(); renderRecompensas(); toast('Premio actualizado');
-    }
-    function redeemReward(id) {
-      const rw = state.rewards.find(x => x.id === id); if (!rw) return;
-      if (state.points < rw.cost) return toast('Puntos insuficientes');
-      state.points -= rw.cost;
-      state.pointHistory.unshift({ id: uid(), desc: `Canjeado: ${rw.name}`, delta: -rw.cost, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
-      saveState(); renderRecompensas(); toast('¡Premio canjeado!');
-    }
+    function addRewardItem() { const name = document.getElementById('rw-name').value.trim(); const cost = parseInt(document.getElementById('rw-cost').value, 10); if (!name || isNaN(cost) || cost <= 0) return toast('Datos no válidos'); state.rewards.push({ id: uid(), name, cost }); saveState(); document.getElementById('rw-name').value = ''; document.getElementById('rw-cost').value = ''; renderRecompensas(); }
+    function editReward(id) { const rw = state.rewards.find(x => x.id === id); if (!rw) return; const name = prompt('Nombre del premio:', rw.name); if (name === null) return; const cost = parseInt(prompt('Coste (pts):', rw.cost), 10); if (name.trim()) rw.name = name.trim(); if (!isNaN(cost) && cost > 0) rw.cost = cost; saveState(); renderRecompensas(); toast('Premio actualizado'); }
+    function redeemReward(id) { const rw = state.rewards.find(x => x.id === id); if (!rw) return; if (state.points < rw.cost) return toast('Puntos insuficientes'); state.points -= rw.cost; state.pointHistory.unshift({ id: uid(), desc: `Canjeado: ${rw.name}`, delta: -rw.cost, date: todayISO(), time: new Date().toTimeString().slice(0,5) }); saveState(); renderRecompensas(); toast('¡Premio canjeado!'); }
     function deleteReward(id) { state.rewards = state.rewards.filter(x => x.id !== id); saveState(); renderRecompensas(); }
     function clearPointHistory() { if (!confirm('¿Vaciar todo el historial?')) return; state.pointHistory = []; saveState(); renderRecompensas(); }
     function renderRecompensas() {
@@ -1337,54 +1553,240 @@
       document.getElementById('p-today').textContent = `${todayPts > 0 ? '+' : ''}${todayPts} pts`;
       document.getElementById('p-points').textContent = `${state.points} pts`;
       document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.` : 'Cierre automático a las 00:00 activado.';
-
       const nextCard = document.getElementById('next-reward-card');
-      if (state.rewards.length) {
-        const sorted = [...state.rewards].sort((a, b) => a.cost - b.cost);
-        const target = sorted.find(r => r.cost > state.points) || sorted[sorted.length - 1];
-        const pct = Math.max(0, Math.min(100, Math.round((state.points / target.cost) * 100)));
-        const diff = target.cost - state.points;
-        nextCard.style.display = 'block';
-        document.getElementById('next-reward-title').textContent = `🎯 Próximo premio: ${target.name}`;
-        document.getElementById('next-reward-badge').textContent = diff > 0 ? `Faltan ${diff} pts (${pct}%)` : `¡Listo para canjear! (${state.points}/${target.cost})`;
-        document.getElementById('next-reward-fill').style.width = `${pct}%`;
-      } else nextCard.style.display = 'none';
-
+      if (state.rewards.length) { const sorted = [...state.rewards].sort((a, b) => a.cost - b.cost); const target = sorted.find(r => r.cost > state.points) || sorted[sorted.length - 1]; const pct = Math.max(0, Math.min(100, Math.round((state.points / target.cost) * 100))); const diff = target.cost - state.points; nextCard.style.display = 'block'; document.getElementById('next-reward-title').textContent = `🎯 Próximo premio: ${target.name}`; document.getElementById('next-reward-badge').textContent = diff > 0 ? `Faltan ${diff} pts (${pct}%)` : `¡Listo para canjear! (${state.points}/${target.cost})`; document.getElementById('next-reward-fill').style.width = `${pct}%`; } else nextCard.style.display = 'none';
       document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm" onclick="editReward('${rw.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
       document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span><button class="btn-sm" onclick="editPointHistory('${h.id}')">✏️</button><button class="btn-sm btn-red" onclick="deletePointHistory('${h.id}')">🗑️</button></div></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
     }
 
-    /* GOOGLE AUTH (LISTO PARA GITHUB PAGES / HTTPS) */
-    function parseJwt(token) {
-      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      return JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+    /* === MÓDULO PLANNING ("MI DÍA") === */
+    const PL_IMP_ORDER = ['normal', 'importante', 'urgente'];
+    const PL_IMP_META = {
+      normal: { label: 'Normal · 10p', pts: 10, cls: 'imp-normal' },
+      importante: { label: 'Importante · 20p', pts: 20, cls: 'imp-importante' },
+      urgente: { label: 'Urgente · 30p', pts: 30, cls: 'imp-urgente' }
+    };
+    const PL_DEFAULT_SECTIONS = {
+      descansos: ['Deporte','Meditación','Podcast','CTM','Rutina skincare','Duolingo','Flexiones','Calendario','Vídeos reflexión','Planning mañana'],
+      revisar: ['Gmail','Gastos','Teams','Educamos','Outlook','Agenda','Cuaderno verde','Mini libreta'],
+      apuntar: ['Entrenos','Esquemas','Flashcards'],
+      preparar: ['Mochila','Merienda','Ropa']
+    };
+    let plCurrentDate = todayISO();
+
+    function switchPlanningSubtab(sub) {
+      activePlanningSubtab = sub;
+      document.getElementById('pl-sub-dia').classList.toggle('active', sub === 'dia');
+      document.getElementById('pl-sub-recompensas').classList.toggle('active', sub === 'recompensas');
+      document.getElementById('pl-panel-dia').style.display = sub === 'dia' ? 'block' : 'none';
+      document.getElementById('pl-panel-recompensas').style.display = sub === 'recompensas' ? 'block' : 'none';
+      refreshActiveView();
     }
-    function renderGoogleAuthUI() {
-      const slot = document.getElementById('g_btn_slot'), chip = document.getElementById('g-user-chip');
-      if (currentUser) {
-        slot.style.display = 'none'; chip.style.display = 'inline-flex';
-        document.getElementById('g-user-pic').src = currentUser.picture || '';
-        document.getElementById('g-user-name').textContent = currentUser.given_name || currentUser.name || 'Usuario';
-      } else { slot.style.display = 'block'; chip.style.display = 'none'; }
+    function plMakeSectionItems(names) { return names.map(text => ({ id: uid(), text, done: false, imp: 'importante' })); }
+    function plGetDay(iso) {
+      if (!state.planningDays[iso]) {
+        const tpl = state.planningTemplate;
+        state.planningDays[iso] = {
+          closed: false, blocks: [], todos: [],
+          descansos: plMakeSectionItems(tpl ? tpl.descansos : PL_DEFAULT_SECTIONS.descansos),
+          revisar: plMakeSectionItems(tpl ? tpl.revisar : PL_DEFAULT_SECTIONS.revisar),
+          apuntar: plMakeSectionItems(tpl ? tpl.apuntar : PL_DEFAULT_SECTIONS.apuntar),
+          preparar: plMakeSectionItems(tpl ? tpl.preparar : PL_DEFAULT_SECTIONS.preparar)
+        };
+      }
+      return state.planningDays[iso];
     }
-    function handleGoogleCredential(response) {
+    function plSetDate(iso) { if (!iso) return; plCurrentDate = iso; plRender(); }
+    function plShiftDate(delta) { const [y,m,d] = plCurrentDate.split('-').map(Number); const dt = new Date(y, m - 1, d + delta); plCurrentDate = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`; plRender(); }
+    function plSaveTemplate() { const day = plGetDay(plCurrentDate); state.planningTemplate = { descansos: day.descansos.map(x => x.text), revisar: day.revisar.map(x => x.text), apuntar: day.apuntar.map(x => x.text), preparar: day.preparar.map(x => x.text) }; saveState(); toast('Plantilla habitual guardada'); }
+    function plApplyTemplate() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const tpl = state.planningTemplate || PL_DEFAULT_SECTIONS; day.descansos = plMakeSectionItems(tpl.descansos); day.revisar = plMakeSectionItems(tpl.revisar); day.apuntar = plMakeSectionItems(tpl.apuntar); day.preparar = plMakeSectionItems(tpl.preparar); saveState(); plRender(); toast('Plantilla habitual cargada'); }
+    function plCopyPreviousDay() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const [y,m,d] = plCurrentDate.split('-').map(Number); const prev = new Date(y, m - 1, d - 1); const prevISO = `${prev.getFullYear()}-${String(prev.getMonth()+1).padStart(2,'0')}-${String(prev.getDate()).padStart(2,'0')}`; const prevDay = state.planningDays[prevISO]; if (!prevDay) return toast('No hay datos del día anterior'); day.blocks = prevDay.blocks.map(b => ({ ...b, id: uid(), done: false })); day.todos = prevDay.todos.map(t => ({ ...t, id: uid(), done: false })); saveState(); plRender(); toast('Bloques y tareas del día anterior copiados'); }
+    function plAddBlock() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const start = document.getElementById('pl-blk-start').value || '09:00'; const end = document.getElementById('pl-blk-end').value || '10:30'; const title = document.getElementById('pl-blk-title').value.trim() || 'Bloque de trabajo'; day.blocks.push({ id: uid(), start, end, title, done: false, imp: 'importante' }); document.getElementById('pl-blk-title').value = ''; saveState(); plRender(); }
+    function plAddTodo() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const inp = document.getElementById('pl-todo-input'); const text = inp.value.trim(); if (!text) return; day.todos.push({ id: uid(), text, done: false, imp: 'importante' }); inp.value = ''; saveState(); plRender(); }
+    function plClearDoneTodos() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); day.todos = day.todos.filter(t => !t.done); saveState(); plRender(); }
+    function plEmptyTodos() { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); day.todos = []; saveState(); plRender(); }
+    function plAddSectionItem(sec) { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const inp = document.getElementById('pl-add-' + sec); const text = inp.value.trim(); if (!text) return; day[sec].push({ id: uid(), text, done: false, imp: 'importante' }); inp.value = ''; saveState(); plRender(); }
+    function plToggleItem(sec, id) { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const it = day[sec].find(x => x.id === id); if (!it) return; it.done = !it.done; saveState(); plRender(); }
+    function plDeleteItem(sec, id) { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); day[sec] = day[sec].filter(x => x.id !== id); saveState(); plRender(); }
+    function plRotateImp(sec, id) { const day = plGetDay(plCurrentDate); if (day.closed) return toast('El día está cerrado'); const it = day[sec].find(x => x.id === id); if (!it) return; const idx = PL_IMP_ORDER.indexOf(it.imp || 'importante'); it.imp = PL_IMP_ORDER[(idx + 1) % PL_IMP_ORDER.length]; saveState(); plRender(); }
+    function plComputeMetrics(day) {
+      const groups = [day.blocks, day.todos, day.descansos, day.revisar, day.apuntar, day.preparar];
+      let total = 0, done = 0, earned = 0, pending = 0;
+      for (const arr of groups) { for (const item of arr) { total++; const pts = (PL_IMP_META[item.imp] || PL_IMP_META.importante).pts; if (item.done) { done++; earned += pts; } else pending++; } }
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      const penaltyPreview = pending * 40;
+      const finalPoints = day.closed ? Math.max(0, earned - pending * 40) : earned;
+      return { total, done, pending, pct, earned, penaltyPreview, finalPoints };
+    }
+    function plCloseDay() {
+      const day = plGetDay(plCurrentDate);
+      if (day.closed) return toast('Este día ya está cerrado');
+      const m = plComputeMetrics(day);
+      day.closed = true;
+      state.planningClosedHistory = state.planningClosedHistory.filter(x => x.date !== plCurrentDate);
+      state.planningClosedHistory.unshift({ date: plCurrentDate, points: m.finalPoints, pct: m.pct, done: m.done, total: m.total, pending: m.pending });
+      saveState(); plRender();
+      toast(`Día cerrado: ${m.finalPoints} pts (${m.pct}%)`);
+    }
+    function plOpenHistoryModal() {
+      const list = document.getElementById('pl-history-list');
+      const hist = state.planningClosedHistory || [];
+      list.innerHTML = hist.length ? hist.map(h => `<div class="item-row" style="background:#f8fafc; color:#0f172a; border-color:#e2e8f0;"><div><strong>${formatDateES(h.date)}</strong> · ${h.done}/${h.total} realizadas (${h.pct}%)</div><span class="badge" style="background:#eef2ff; color:#3730a3;">${h.points} pts</span></div>`).join('') : '<div class="empty-msg" style="color:#64748b;">Aún no hay días cerrados.</div>';
+      document.getElementById('pl-history-modal').classList.add('open');
+    }
+    function plCloseHistoryModal() { document.getElementById('pl-history-modal').classList.remove('open'); }
+    function plRenderSectionList(sec, items, isBlock) {
+      const box = document.getElementById('pl-list-' + sec); if (!box) return;
+      if (!items.length) {
+        box.innerHTML = isBlock ? '<div class="empty-msg" style="color:#64748b;">No hay bloques horarios definidos. Añade un bloque arriba o copia el del día anterior.</div>' : '<div class="empty-msg" style="color:#64748b;">Sin elementos.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const meta = PL_IMP_META[it.imp] || PL_IMP_META.importante;
+        const label = isBlock ? `${escapeHtml(it.start || '')}–${escapeHtml(it.end || '')} · ${escapeHtml(it.title || '')}` : escapeHtml(it.text || '');
+        return `<div class="pl-item ${it.done ? 'done' : ''}"><div class="pl-item-left"><input type="checkbox" ${it.done ? 'checked' : ''} onchange="plToggleItem('${sec}','${it.id}')" /><span class="pl-item-text">${label}</span></div><div style="display:flex; gap:6px; align-items:center;"><span class="pl-imp-chip ${meta.cls}" onclick="plRotateImp('${sec}','${it.id}')">${meta.label}</span><button class="pl-item-del" onclick="plDeleteItem('${sec}','${it.id}')">✕</button></div></div>`;
+      }).join('');
+    }
+    function plRender() {
+      const day = plGetDay(plCurrentDate);
+      const m = plComputeMetrics(day);
+      document.getElementById('pl-date-label').textContent = formatDateES(plCurrentDate);
+      document.getElementById('pl-date-picker').value = plCurrentDate;
+      const badge = document.getElementById('pl-status-badge');
+      badge.textContent = day.closed ? '● Día Cerrado' : '● Día Abierto';
+      badge.className = 'pl-pill-status ' + (day.closed ? 'pl-status-closed' : 'pl-status-open');
+      const closeBtn = document.getElementById('pl-close-btn');
+      closeBtn.disabled = day.closed;
+      closeBtn.textContent = day.closed ? '✓ Día Cerrado' : '✓ Cerrar día';
+
+      document.getElementById('pl-m-points').textContent = `${m.finalPoints} pts`;
+      document.getElementById('pl-m-points-sub').textContent = day.closed ? `Cerrado (penalización -${m.pending * 40} pts)` : 'Abierto (sin penalización)';
+      document.getElementById('pl-m-pct').textContent = `${m.pct}%`;
+      document.getElementById('pl-m-bar').style.width = `${m.pct}%`;
+      document.getElementById('pl-m-done').textContent = `${m.done} de ${m.total} totales`;
+      document.getElementById('pl-m-pending').textContent = m.pending;
+      document.getElementById('pl-m-penalty').textContent = `-${m.penaltyPreview} pts si cierras ahora`;
+
+      document.getElementById('pl-cnt-blocks').textContent = `${day.blocks.length} bloques`;
+      document.getElementById('pl-cnt-todos').textContent = `${day.todos.filter(x=>x.done).length}/${day.todos.length}`;
+      document.getElementById('pl-cnt-descansos').textContent = `${day.descansos.filter(x=>x.done).length}/${day.descansos.length}`;
+      document.getElementById('pl-cnt-revisar').textContent = `${day.revisar.filter(x=>x.done).length}/${day.revisar.length}`;
+      document.getElementById('pl-cnt-apuntar').textContent = `${day.apuntar.filter(x=>x.done).length}/${day.apuntar.length}`;
+      document.getElementById('pl-cnt-preparar').textContent = `${day.preparar.filter(x=>x.done).length}/${day.preparar.length}`;
+
+      plRenderSectionList('blocks', day.blocks, true);
+      plRenderSectionList('todos', day.todos, false);
+      plRenderSectionList('descansos', day.descansos, false);
+      plRenderSectionList('revisar', day.revisar, false);
+      plRenderSectionList('apuntar', day.apuntar, false);
+      plRenderSectionList('preparar', day.preparar, false);
+
+      const barsEl = document.getElementById('pl-weekly-bars');
+      const [by,bm,bd] = plCurrentDate.split('-').map(Number);
+      const dowShort = ['dom','lun','mar','mié','jue','vie','sáb'];
+      let barsHtml = '';
+      for (let i = -6; i <= 0; i++) {
+        const dt = new Date(by, bm - 1, bd + i);
+        const iso = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+        const dObj = state.planningDays[iso];
+        const dm = dObj ? plComputeMetrics(dObj) : { pct: 0, finalPoints: 0 };
+        const hComp = Math.max(4, Math.min(108, dm.pct));
+        const hPts = Math.max(4, Math.min(108, Math.round((dm.finalPoints / 300) * 108)));
+        barsHtml += `<div class="pl-bar-col" onclick="plSetDate('${iso}')" style="cursor:pointer;"><div class="pl-bar-pair"><div class="pl-bar-comp" style="height:${hComp}px;" title="${dm.pct}%"></div><div class="pl-bar-pts" style="height:${hPts}px;" title="${dm.finalPoints} pts"></div></div><div class="pl-bar-lbl">${dowShort[dt.getDay()]} ${dt.getDate()}</div></div>`;
+      }
+      barsEl.innerHTML = barsHtml;
+    }
+
+    /* === MÓDULO FLASHCARDS === */
+    const FC_STORAGE_KEY = 'fast_grow_flashcards_v1';
+    let fcState = (() => {
       try {
-        const p = parseJwt(response.credential);
-        currentUser = { sub: p.sub, name: p.name, given_name: p.given_name, email: p.email, picture: p.picture };
-        localStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser));
-        renderGoogleAuthUI();
-        const key = getActiveStorageKey();
-        if (localStorage.getItem(key)) state = safeLoadState(key);
-        else saveState();
-        refreshActiveView();
-        toast(`Sesión iniciada como ${currentUser.given_name || currentUser.name}`);
-      } catch (e) { toast('No se pudo iniciar sesión con Google'); }
+        const raw = localStorage.getItem(FC_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && Array.isArray(parsed.plans)) return { plans: parsed.plans, completed: parsed.completed || {} };
+      } catch (e) {}
+      return { plans: [], completed: {} };
+    })();
+    let fcCalYear = new Date().getFullYear(), fcCalMonth = new Date().getMonth(), fcSelectedDate = todayISO();
+    let fcEditingId = null, fcConfirmDeleteId = null;
+
+    function fcPersist() { localStorage.setItem(FC_STORAGE_KEY, JSON.stringify(fcState)); }
+    function switchRepasosSubtab(sub) {
+      activeRepasosSubtab = sub;
+      document.getElementById('rep-sub-espaciados').classList.toggle('active', sub === 'espaciados');
+      document.getElementById('rep-sub-flashcards').classList.toggle('active', sub === 'flashcards');
+      document.getElementById('rep-panel-espaciados').style.display = sub === 'espaciados' ? 'block' : 'none';
+      document.getElementById('rep-panel-flashcards').style.display = sub === 'flashcards' ? 'block' : 'none';
+      refreshActiveView();
     }
-    function googleSignOut() {
-      currentUser = null; localStorage.removeItem(USER_SESSION_KEY);
-      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
-      renderGoogleAuthUI(); state = safeLoadState(STORAGE_KEY); refreshActiveView(); toast('Sesión cerrada');
+    function fcSuggestWeeks() { const freq = parseInt(document.getElementById('fc-freq').value, 10) || 1; const map = { 1: 1, 2: 2, 3: 3, 7: 4 }; document.getElementById('fc-weeks').value = map[freq] || 2; }
+    function fcOpenModal(id = null) {
+      fcEditingId = id; document.getElementById('fc-form-err').textContent = '';
+      if (id) {
+        const p = fcState.plans.find(x => x.id === id); if (!p) return;
+        document.getElementById('fc-modal-title').textContent = 'Editar planificación';
+        document.getElementById('fc-name').value = p.name; document.getElementById('fc-cards').value = p.cards;
+        document.getElementById('fc-freq').value = String(p.freqDays); document.getElementById('fc-weeks').value = p.weeks;
+        document.getElementById('fc-start').value = formatDateES(p.startISO);
+      } else {
+        document.getElementById('fc-modal-title').textContent = 'Nueva planificación';
+        document.getElementById('fc-name').value = ''; document.getElementById('fc-cards').value = '9';
+        document.getElementById('fc-freq').value = '1'; document.getElementById('fc-weeks').value = '1';
+        document.getElementById('fc-start').value = formatDateES(todayISO());
+      }
+      document.getElementById('fc-modal').classList.add('open');
     }
+    function fcCloseModal() { document.getElementById('fc-modal').classList.remove('open'); fcEditingId = null; }
+    function fcSavePlan() {
+      const name = document.getElementById('fc-name').value.trim(); const cards = parseInt(document.getElementById('fc-cards').value, 10);
+      const freqDays = parseInt(document.getElementById('fc-freq').value, 10) || 1; const weeks = Math.max(1, parseInt(document.getElementById('fc-weeks').value, 10) || 1);
+      const startISO = parseDDMMYYYYToISO(document.getElementById('fc-start').value);
+      if (!name) { document.getElementById('fc-form-err').textContent = 'Escribe un nombre para la planificación.'; return; }
+      if (isNaN(cards) || cards < 1) { document.getElementById('fc-form-err').textContent = 'Indica al menos 1 tarjeta.'; return; }
+      if (!startISO) { document.getElementById('fc-form-err').textContent = 'Usa el formato dd/mm/aaaa en la fecha de inicio.'; return; }
+      if (fcEditingId) { const p = fcState.plans.find(x => x.id === fcEditingId); if (p) Object.assign(p, { name, cards, freqDays, weeks, startISO }); }
+      else fcState.plans.push({ id: uid(), name, cards, freqDays, weeks, startISO });
+      fcPersist(); fcCloseModal(); fcRender(); toast('Planificación guardada');
+    }
+    function fcAskDelete(id) { fcConfirmDeleteId = id; fcRender(); }
+    function fcCancelDelete() { fcConfirmDeleteId = null; fcRender(); }
+    function fcConfirmDelete(id) { fcState.plans = fcState.plans.filter(p => p.id !== id); Object.keys(fcState.completed).forEach(k => { if (k.endsWith('__' + id)) delete fcState.completed[k]; }); fcConfirmDeleteId = null; fcPersist(); fcRender(); toast('Planificación eliminada'); }
+    function fcGetSessionsForDate(iso) {
+      const sessions = [];
+      for (const p of fcState.plans) {
+        const [y,m,d] = p.startISO.split('-').map(Number); const start = new Date(y, m - 1, d);
+        const [ty,tm,td] = iso.split('-').map(Number); const target = new Date(ty, tm - 1, td);
+        const diffDays = Math.round((target - start) / 86400000); const maxDays = p.weeks * 7;
+        if (diffDays >= 0 && diffDays < maxDays && diffDays % p.freqDays === 0) { const key = `${iso}__${p.id}`; sessions.push({ planId: p.id, name: p.name, cards: p.cards, done: Boolean(fcState.completed[key]), key }); }
+      }
+      return sessions;
+    }
+    function fcToggleSession(key) { fcState.completed[key] = !fcState.completed[key]; fcPersist(); fcRender(); }
+    function fcShiftMonth(delta) { fcCalMonth += delta; if (fcCalMonth < 0) { fcCalMonth = 11; fcCalYear--; } if (fcCalMonth > 11) { fcCalMonth = 0; fcCalYear++; } fcRender(); }
+    function fcFormatLongES(iso) { const [y,m,d] = iso.split('-').map(Number); const dt = new Date(y, m - 1, d); return `${d} de ${MONTHS[dt.getMonth()].toLowerCase()} de ${y}`; }
+    function fcRender() {
+      const cal = document.getElementById('fc-calendar'); if (!cal) return;
+      const today = todayISO(), monthPrefix = today.slice(0, 7), todaySessions = fcGetSessionsForDate(today);
+      document.getElementById('fc-m-pending').textContent = todaySessions.filter(s => !s.done).length;
+      document.getElementById('fc-m-cards-today').textContent = todaySessions.reduce((a, b) => a + b.cards, 0);
+      document.getElementById('fc-m-done-month').textContent = Object.entries(fcState.completed).filter(([k, v]) => v && k.startsWith(monthPrefix)).length;
+      document.getElementById('fc-month-label').textContent = `${MONTHS[fcCalMonth]} De ${fcCalYear}`;
+      const startDow = (new Date(fcCalYear, fcCalMonth, 1).getDay() + 6) % 7, daysInMonth = new Date(fcCalYear, fcCalMonth + 1, 0).getDate();
+      let html = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map(d => `<div class="fc-dow">${d}</div>`).join('');
+      for (let i = 0; i < startDow; i++) html += '<div class="fc-day empty"></div>';
+      for (let d = 1; d <= daysInMonth; d++) { const iso = `${fcCalYear}-${String(fcCalMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const sessions = fcGetSessionsForDate(iso); const cls = ['fc-day', iso === today ? 'today' : '', iso === fcSelectedDate ? 'selected' : ''].filter(Boolean).join(' '); const pills = sessions.slice(0, 3).map(s => `<span class="fc-pill ${s.done ? 'done' : ''}">${escapeHtml(s.name)} · ${s.cards}</span>`).join(''); html += `<div class="${cls}" onclick="fcSelectedDate='${iso}'; fcRender();"><span class="fc-day-num">${d}</span>${pills}</div>`; }
+      cal.innerHTML = html;
+      document.getElementById('fc-day-title').textContent = `Repasos: ${fcFormatLongES(fcSelectedDate)}`;
+      const daySessions = fcGetSessionsForDate(fcSelectedDate);
+      document.getElementById('fc-day-list').innerHTML = daySessions.length ? daySessions.map(s => `<div class="item-row ${s.done ? 'done' : ''}" style="background:#f8fafc; color:#0f172a; border-color:#e2e8f0;"><label style="display:flex; align-items:center; gap:8px; margin:0; color:#0f172a; cursor:pointer;"><input type="checkbox" ${s.done ? 'checked' : ''} onchange="fcToggleSession('${s.key}')" style="width:auto; accent-color:#4f46e5;" /><span class="item-name" style="font-weight:700;">${escapeHtml(s.name)}</span><span class="badge" style="background:#eef2ff; color:#4338ca; border-color:#c7d2fe;">${s.cards} tarjetas</span></label><span style="font-size:0.78rem; font-weight:700; color:${s.done ? '#166534' : '#4f46e5'};">${s.done ? 'Completado' : 'Pendiente'}</span></div>`).join('') : '<div class="empty-msg" style="color:#64748b;">No hay repasos este día.</div>';
+      document.getElementById('fc-plans-list').innerHTML = fcState.plans.length ? fcState.plans.map(p => `<div class="fc-card" style="background:#f8fafc;"><div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;"><strong style="font-size:1rem; color:#0f172a;">${escapeHtml(p.name)}</strong><span class="badge" style="background:#eef2ff; color:#4338ca; border-color:#c7d2fe;">${p.cards} tarjetas</span></div><div class="fc-sub" style="margin-bottom:12px;">Cada ${p.freqDays} día(s) · ${p.weeks} semana(s) · Inicio: ${fcFormatLongES(p.startISO)}</div>${fcConfirmDeleteId === p.id ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><span style="font-size:0.78rem; font-weight:700; color:#b91c1c;">¿Eliminar?</span><button class="fc-btn-del" onclick="fcConfirmDelete('${p.id}')">Sí, eliminar</button><button class="btn-sm" style="background:#e2e8f0; color:#0f172a; box-shadow:none;" onclick="fcCancelDelete()">Cancelar</button></div>` : `<div style="display:flex; gap:6px; flex-wrap:wrap;"><button class="fc-btn-edit" onclick="fcOpenModal('${p.id}')">Editar planificación</button><button class="fc-btn-del" onclick="fcAskDelete('${p.id}')">Eliminar planificación</button></div>`}</div>`).join('') : '<div class="empty-msg" style="color:#64748b;">Aún no has creado planificaciones.</div>';
+    }
+
+    /* GOOGLE AUTH */
+    function parseJwt(token) { const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''))); }
+    function renderGoogleAuthUI() { const slot = document.getElementById('g_btn_slot'), chip = document.getElementById('g-user-chip'); if (currentUser) { slot.style.display = 'none'; chip.style.display = 'inline-flex'; document.getElementById('g-user-pic').src = currentUser.picture || ''; document.getElementById('g-user-name').textContent = currentUser.given_name || currentUser.name || 'Usuario'; } else { slot.style.display = 'block'; chip.style.display = 'none'; } }
+    function handleGoogleCredential(response) { try { const p = parseJwt(response.credential); currentUser = { sub: p.sub, name: p.name, given_name: p.given_name, email: p.email, picture: p.picture }; localStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser)); renderGoogleAuthUI(); const key = getActiveStorageKey(); if (localStorage.getItem(key)) state = safeLoadState(key); else saveState(); refreshActiveView(); toast(`Sesión iniciada como ${currentUser.given_name || currentUser.name}`); } catch (e) { toast('No se pudo iniciar sesión con Google'); } }
+    function googleSignOut() { currentUser = null; localStorage.removeItem(USER_SESSION_KEY); if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); renderGoogleAuthUI(); state = safeLoadState(STORAGE_KEY); refreshActiveView(); toast('Sesión cerrada'); }
     function initGoogleAuth() {
       const saved = localStorage.getItem(USER_SESSION_KEY);
       if (saved) { try { currentUser = JSON.parse(saved); state = safeLoadState(getActiveStorageKey()); } catch (e) { currentUser = null; } }
