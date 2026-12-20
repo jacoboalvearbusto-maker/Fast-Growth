@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FAST GROW 3D — Panel de Productividad</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg: #070b12;
@@ -38,7 +39,6 @@
       overflow-x: hidden;
     }
 
-    /* Fondo ambiental con paralaje */
     #ambient-bg {
       position: fixed;
       inset: 0;
@@ -58,7 +58,6 @@
       transform-style: preserve-3d;
     }
 
-    /* Header 3D vivo */
     .topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
       gap: 12px; margin-bottom: 24px; padding: 14px 18px;
@@ -71,30 +70,22 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
     .brand-logo {
-      position: relative;
-      overflow: hidden;
+      position: relative; overflow: hidden;
       width: 44px; height: 44px; border-radius: 14px;
-      background: var(--fg-grad);
-      display: grid; place-items: center;
+      background: var(--fg-grad); display: grid; place-items: center;
       font-size: 1.35rem; color: #041822; font-weight: 900;
       box-shadow: 0 6px 0 #0b5d6c, 0 14px 24px rgba(0, 210, 211, 0.35), inset 0 2px 2px rgba(255,255,255,0.65);
       transition: transform 0.2s ease;
     }
     .brand-logo::after {
-      content: "";
-      position: absolute;
-      top: -40%; left: -80%;
+      content: ""; position: absolute; top: -40%; left: -80%;
       width: 60%; height: 180%;
       background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
-      transform: rotate(25deg);
-      animation: sheen 4.8s ease-in-out infinite;
+      transform: rotate(25deg); animation: sheen 4.8s ease-in-out infinite;
     }
-    @keyframes sheen {
-      0%, 72% { left: -80%; }
-      100% { left: 160%; }
-    }
+    @keyframes sheen { 0%, 72% { left: -80%; } 100% { left: 160%; } }
     .brand-logo:hover { transform: translateY(-2px) rotate(-4deg); }
-    .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,210,211,0.3); }
+    .brand h1 { font-size: 1.15rem; font-weight: 900; letter-spacing: 0.05em; line-height: 1.1; }
     .brand-sub { font-size: 0.76rem; color: var(--muted); }
     .save-badge {
       display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem;
@@ -102,261 +93,168 @@
       padding: 4px 10px; border-radius: 999px;
     }
     .save-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--fg-green); box-shadow: 0 0 10px var(--fg-green); }
-    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    /* Botones 3D táctiles */
     button, .btn {
       background: linear-gradient(180deg, #21304a 0%, #162033 100%);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-top-color: rgba(255,255,255,0.22);
+      color: var(--text); border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.22);
       padding: 8px 13px; border-radius: 12px; font-size: 0.84rem; font-weight: 600;
-      cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
       box-shadow: 0 4px 0 #0a101b, 0 8px 16px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.14);
       transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.12s ease, filter 0.15s ease;
     }
-    button:hover, .btn:hover {
-      filter: brightness(1.08);
-      border-color: rgba(0, 210, 211, 0.55);
-      transform: translateY(-1px);
-      box-shadow: 0 5px 0 #0a101b, 0 12px 22px rgba(0,210,211,0.16), inset 0 1px 0 rgba(255,255,255,0.18);
-    }
-    button:active, .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #0a101b, 0 3px 8px rgba(0,0,0,0.35); }
-    .btn-primary {
-      background: var(--fg-grad); border: none; color: #041822; font-weight: 800;
-      box-shadow: 0 4px 0 #0b6b78, 0 10px 22px rgba(0, 210, 211, 0.32), inset 0 2px 1px rgba(255,255,255,0.55);
-    }
-    .btn-green { background: linear-gradient(180deg, rgba(34,229,139,0.28), rgba(16,140,86,0.24)); border-color: rgba(34,229,139,0.55); color: #a7f3d0; box-shadow: 0 4px 0 #093524, 0 8px 16px rgba(0,0,0,0.28); }
-    .btn-red { background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(153,27,27,0.25)); border-color: rgba(239,68,68,0.55); color: #fecaca; box-shadow: 0 4px 0 #3f0e13, 0 8px 16px rgba(0,0,0,0.28); }
-    .btn-gold { background: linear-gradient(180deg, rgba(245,185,66,0.28), rgba(161,98,7,0.24)); border-color: rgba(245,185,66,0.55); color: #fef08a; box-shadow: 0 4px 0 #452906, 0 8px 16px rgba(0,0,0,0.28); }
-    .btn-cyan { background: linear-gradient(180deg, rgba(0,210,211,0.26), rgba(14,116,144,0.24)); border-color: rgba(0,210,211,0.55); color: #a5f3fc; box-shadow: 0 4px 0 #083344, 0 8px 16px rgba(0,0,0,0.28); }
-    .btn-sm { padding: 5px 9px; font-size: 0.77rem; border-radius: 10px; box-shadow: 0 3px 0 #0a101b, 0 5px 10px rgba(0,0,0,0.25); }
+    button:hover, .btn:hover { filter: brightness(1.08); border-color: rgba(0, 210, 211, 0.55); transform: translateY(-1px); }
+    button:active, .btn:active { transform: translateY(3px); }
+    .btn-primary { background: var(--fg-grad); border: none; color: #041822; font-weight: 800; }
+    .btn-green { background: linear-gradient(180deg, rgba(34,229,139,0.28), rgba(16,140,86,0.24)); border-color: rgba(34,229,139,0.55); color: #a7f3d0; }
+    .btn-red { background: linear-gradient(180deg, rgba(239,68,68,0.28), rgba(153,27,27,0.25)); border-color: rgba(239,68,68,0.55); color: #fecaca; }
+    .btn-gold { background: linear-gradient(180deg, rgba(245,185,66,0.28), rgba(161,98,7,0.24)); border-color: rgba(245,185,66,0.55); color: #fef08a; }
+    .btn-cyan { background: linear-gradient(180deg, rgba(0,210,211,0.26), rgba(14,116,144,0.24)); border-color: rgba(0,210,211,0.55); color: #a5f3fc; }
+    .btn-sm { padding: 5px 9px; font-size: 0.77rem; border-radius: 10px; }
 
-    /* Home */
-    .home-head {
-      max-width: 720px; margin: 0 auto 18px;
-      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-    }
-    .home-greeting { font-size: 1.28rem; font-weight: 800; display: flex; align-items: center; gap: 10px; text-shadow: 0 4px 16px rgba(0,210,211,0.25); }
+    .home-head { max-width: 720px; margin: 0 auto 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    .home-greeting { font-size: 1.28rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
     .home-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 720px; margin: 0 auto 18px; }
-    .mini-kpi {
-      background: linear-gradient(155deg, rgba(26,38,59,0.9), rgba(16,24,38,0.92));
-      border: 1px solid var(--border); border-radius: 16px; padding: 11px 14px;
-      box-shadow: 0 4px 0 #070d16, 0 10px 18px rgba(0,0,0,0.3);
-    }
+    .mini-kpi { background: linear-gradient(155deg, rgba(26,38,59,0.9), rgba(16,24,38,0.92)); border: 1px solid var(--border); border-radius: 16px; padding: 11px 14px; }
     .mini-kpi-label { font-size: 0.74rem; color: var(--muted); }
     .mini-kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
 
     .menu-list { display: flex; flex-direction: column; gap: 15px; max-width: 720px; margin: 0 auto; perspective: 1000px; }
     .menu-card {
       position: relative; display: flex; align-items: center; justify-content: space-between;
-      padding: 19px 22px;
-      background: linear-gradient(145deg, #182336 0%, #101724 100%);
-      border: 1px solid var(--border);
-      border-top-color: rgba(255,255,255,0.22);
-      border-radius: 22px; cursor: pointer; overflow: hidden;
-      transform-style: preserve-3d;
-      box-shadow: 0 8px 0 #070d16, 0 18px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.14);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      padding: 19px 22px; background: linear-gradient(145deg, #182336 0%, #101724 100%);
+      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.22);
+      border-radius: 22px; cursor: pointer; overflow: hidden; transform-style: preserve-3d;
+      box-shadow: 0 8px 0 #070d16, 0 18px 34px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.16s ease;
     }
-    .menu-card::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px;
-      background: var(--fg-grad-v); border-radius: 22px 0 0 22px;
-      box-shadow: 0 0 16px rgba(0,210,211,0.55);
-    }
-    .menu-card::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.12), transparent 55%);
-      opacity: 0; transition: opacity 0.2s ease;
-    }
+    .menu-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--fg-grad-v); }
+    .menu-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,0.12), transparent 55%); opacity: 0; transition: opacity 0.2s ease; }
     .menu-card:hover::after { opacity: 1; }
-    .menu-card:hover {
-      border-color: rgba(0, 210, 211, 0.6);
-      box-shadow: 0 10px 0 #070d16, 0 24px 42px rgba(0, 210, 211, 0.18), inset 0 1px 0 rgba(255,255,255,0.22);
-    }
     .menu-left { display: flex; align-items: center; gap: 16px; transform: translateZ(20px); }
-    .menu-icon {
-      width: 54px; height: 54px; border-radius: 17px;
-      background: var(--fg-grad);
-      display: grid; place-items: center; font-size: 1.6rem; color: #041822;
-      box-shadow: 0 6px 0 #0b5d6c, 0 14px 24px rgba(0, 210, 211, 0.35), inset 0 2px 2px rgba(255,255,255,0.65);
-      flex-shrink: 0;
-    }
+    .menu-icon { width: 54px; height: 54px; border-radius: 17px; background: var(--fg-grad); display: grid; place-items: center; font-size: 1.6rem; color: #041822; flex-shrink: 0; }
     .menu-title { font-size: 1.14rem; font-weight: 800; }
     .menu-sub { font-size: 0.85rem; color: var(--muted); }
     .menu-arrow { color: var(--fg-cyan); font-size: 1.6rem; font-weight: 800; transform: translateZ(16px); }
 
-    /* Views */
     .view { display: none; animation: fadeIn3D 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
     .view.active { display: block; }
-    @keyframes fadeIn3D {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
+    @keyframes fadeIn3D { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
     .view-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .view-title { display: flex; align-items: center; gap: 12px; }
-    .view-title h2 { font-size: 1.4rem; text-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+    .view-title h2 { font-size: 1.4rem; }
 
-    /* Hero ENTRENO */
     .entreno-hero { text-align: center; padding: 8px 12px 14px; }
-    .entreno-title {
-      font-size: clamp(2.1rem, 5.2vw, 3.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em;
-      background: var(--fg-grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05;
-      filter: drop-shadow(0 6px 14px rgba(0, 210, 211, 0.28));
-    }
+    .entreno-title { font-size: clamp(2.1rem, 5.2vw, 3.2rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; background: var(--fg-grad); -webkit-background-clip: text; background-clip: text; color: transparent; line-height: 1.05; }
     .entreno-subtitle { margin-top: 6px; font-size: 0.86rem; font-weight: 700; letter-spacing: 0.14em; color: #dbeafe; }
     .entreno-subtitle span { color: var(--fg-green); }
 
-    /* Radar de 6 días */
-    .radar-bar {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px; margin-bottom: 16px;
-    }
-    .radar-pill {
-      padding: 9px 10px; border-radius: 14px;
-      background: linear-gradient(160deg, #162235, #0e1624);
-      border: 1px solid var(--border);
-      text-align: center; cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .radar-pill:hover { transform: translateY(-2px); border-color: rgba(0,210,211,0.5); }
-    .radar-pill.due { border-color: rgba(245,185,66,0.7); box-shadow: 0 0 14px rgba(245,185,66,0.14); }
+    .radar-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .radar-pill { padding: 9px 10px; border-radius: 14px; background: linear-gradient(160deg, #162235, #0e1624); border: 1px solid var(--border); text-align: center; cursor: pointer; transition: transform 0.15s ease; }
+    .radar-pill:hover { transform: translateY(-2px); }
+    .radar-pill.due { border-color: rgba(245,185,66,0.7); }
     .radar-pill.fresh { border-color: rgba(34,229,139,0.55); }
     .radar-name { font-size: 0.8rem; font-weight: 700; }
     .radar-state { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    /* Pill Tabs 3D */
     .pill-tabs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-    .pill-tab {
-      padding: 9px 18px; border-radius: 999px;
-      background: linear-gradient(180deg, #192438 0%, #101724 100%);
-      border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-      font-weight: 700; font-size: 0.88rem;
-      box-shadow: 0 4px 0 #070d16, 0 8px 14px rgba(0,0,0,0.3);
-    }
-    .pill-tab.active {
-      background: var(--fg-grad); color: #041822; border-color: transparent;
-      box-shadow: 0 4px 0 #0b6b78, 0 12px 22px rgba(0,210,211,0.35), inset 0 2px 1px rgba(255,255,255,0.55);
-    }
+    .pill-tab { padding: 9px 18px; border-radius: 999px; background: linear-gradient(180deg, #192438 0%, #101724 100%); border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 700; font-size: 0.88rem; }
+    .pill-tab.active { background: var(--fg-grad); color: #041822; border-color: transparent; }
 
-    /* Cards & Stats */
-    .card {
-      background: linear-gradient(160deg, #162032 0%, #0f1623 100%);
-      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.18);
-      border-radius: 22px; padding: 18px; margin-bottom: 18px;
-      box-shadow: 0 7px 0 #070c15, 0 16px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
+    .card { background: linear-gradient(160deg, #162032 0%, #0f1623 100%); border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.18); border-radius: 22px; padding: 18px; margin-bottom: 18px; box-shadow: 0 7px 0 #070c15, 0 16px 32px rgba(0,0,0,0.4); }
     .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 18px; }
-    .stat-box {
-      background: linear-gradient(155deg, #1a263b 0%, #101826 100%);
-      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.2);
-      border-radius: 18px; padding: 14px 16px;
-      box-shadow: 0 5px 0 #070d16, 0 12px 20px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
+    .stat-box { background: linear-gradient(155deg, #1a263b 0%, #101826 100%); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; }
     .stat-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
     .stat-val { font-size: 1.48rem; font-weight: 800; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .tab { padding: 8px 14px; border-radius: 12px; background: #141e2e; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; box-shadow: 0 3px 0 #070d16; }
-    .tab.active { background: #1c2a42; color: var(--text); border-color: rgba(0,210,211,0.65); box-shadow: 0 3px 0 #0b5d6c, 0 0 14px rgba(0,210,211,0.18); }
+    .tab { padding: 8px 14px; border-radius: 12px; background: #141e2e; border: 1px solid var(--border); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .tab.active { background: #1c2a42; color: var(--text); border-color: rgba(0,210,211,0.65); }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; align-items: end; }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; background: #0a101b; border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 11px; font-size: 0.9rem; outline: none;
-      box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
-    }
-    input:focus, select:focus { border-color: var(--fg-cyan); box-shadow: inset 0 2px 6px rgba(0,0,0,0.45), 0 0 0 2px rgba(0,210,211,0.22); }
+    input, select, textarea { width: 100%; background: #0a101b; border: 1px solid var(--border); color: var(--text); padding: 9px 11px; border-radius: 11px; font-size: 0.9rem; outline: none; }
 
-    /* Calendar 3D */
     .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
     .cal-month-title { font-size: 1.18rem; font-weight: 800; }
     .circle-btn { width: 40px; height: 40px; padding: 0; border-radius: 50%; display: grid; place-items: center; font-size: 1.15rem; }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; perspective: 1100px; transform-style: preserve-3d; }
+    .cal-grid.flip-month { animation: calFlip3D 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes calFlip3D {
+      0% { opacity: 0.4; transform: rotateY(-18deg) scale(0.96); }
+      60% { opacity: 1; transform: rotateY(4deg) scale(1.01); }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
     .cal-dow { text-align: center; font-size: 0.74rem; color: var(--muted); padding-bottom: 4px; font-weight: 700; letter-spacing: 0.06em; }
     .cal-dow.weekend { color: #38bdf8; }
 
     .cal-day {
       position: relative; aspect-ratio: 1 / 1; min-height: 74px;
       background: linear-gradient(160deg, #1b273d 0%, #111927 100%);
-      border: 1px solid var(--border); border-top-color: rgba(255,255,255,0.16);
-      border-radius: 16px; padding: 8px; cursor: pointer;
+      border: 1px solid var(--border); border-radius: 16px; padding: 8px; cursor: pointer;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 4px 0 #070d16, 0 8px 14px rgba(0,0,0,0.28);
-      transition: transform 0.16s cubic-bezier(0.34,1.56,0.64,1), border-color 0.16s ease, box-shadow 0.16s ease;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
     }
-    .cal-day:hover { transform: translateY(-3px); border-color: rgba(0,210,211,0.6); box-shadow: 0 7px 0 #070d16, 0 14px 20px rgba(0,210,211,0.18); }
-    .cal-day.empty { background: transparent; border-color: transparent; box-shadow: none; pointer-events: none; }
+    .cal-day:hover { transform: translateY(-4px) rotateX(10deg) rotateY(-8deg) scale(1.04); z-index: 2; border-color: rgba(0,210,211,0.6); }
+    .cal-day.empty { background: transparent; border-color: transparent; pointer-events: none; }
     .cal-day.today { border-color: rgba(34,229,139,0.8); background: linear-gradient(160deg, rgba(22,152,255,0.22), rgba(34,229,139,0.16)); }
-    .cal-day.selected { border: 2px solid var(--fg-cyan); transform: translateY(-2px); box-shadow: 0 6px 0 #0b5d6c, 0 0 18px rgba(0,210,211,0.32); }
-    .cal-day.has-activity { border-color: var(--day-glow, var(--fg-cyan)); box-shadow: 0 4px 0 #070d16, 0 0 16px color-mix(in srgb, var(--day-glow, #00d2d3) 28%, transparent); }
+    .cal-day.selected { border: 2px solid var(--fg-cyan); transform: translateY(-2px); }
+    .cal-day.has-activity { border-color: var(--day-glow, var(--fg-cyan)); }
+    .cal-day.just-flipped { animation: daySpin3D 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes daySpin3D { 0% { transform: rotateY(0deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.08); } 100% { transform: rotateY(360deg) scale(1); } }
     .cal-num { font-size: 0.86rem; font-weight: 700; }
-    .cal-day.weekend .cal-num { color: #7dd3fc; }
-    .cal-emoji { align-self: center; font-size: 1.5rem; line-height: 1; margin-bottom: 4px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.45)); }
+    .cal-emoji { align-self: center; font-size: 1.5rem; line-height: 1; margin-bottom: 4px; }
     .cal-dots { display: flex; flex-wrap: wrap; gap: 3px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
-    .dot-blue { background: var(--fg-blue); color: var(--fg-blue); }
-    .dot-green { background: var(--fg-green); color: var(--fg-green); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-blue { background: var(--fg-blue); }
+    .dot-green { background: var(--fg-green); }
+    .cal-pts-badge { font-size: 0.68rem; font-weight: 800; padding: 2px 5px; border-radius: 6px; align-self: center; }
+    .cal-pts-pos { background: rgba(34, 229, 139, 0.2); color: #86efac; }
+    .cal-pts-neg { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
-    /* Activity Grid */
     .selector-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .selector-title { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
     .active-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: #0a101b; border: 1px solid var(--border); font-size: 0.84rem; font-weight: 700; }
 
-    .activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .activity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; perspective: 1000px; }
     .activity-card {
       text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
-      padding: 15px; border-radius: 18px;
-      background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
-      border: 1px solid var(--border);
-      box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.3);
+      padding: 15px; border-radius: 18px; background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
+      border: 1px solid var(--border); transform-style: preserve-3d;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease;
     }
-    .activity-card:hover { transform: translateY(-3px); border-color: var(--act-color, rgba(0,210,211,0.6)); }
-    .activity-card.selected {
-      border-color: var(--act-color, var(--fg-cyan));
-      box-shadow: 0 5px 0 color-mix(in srgb, var(--act-color, #00d2d3) 45%, #050a12), 0 0 22px color-mix(in srgb, var(--act-color, #00d2d3) 34%, transparent);
-    }
-    .activity-card.padel.selected { border-color: var(--lime); box-shadow: 0 5px 0 #5b7225, 0 0 22px rgba(217,249,157,0.34); }
+    .activity-card:hover { transform: translateY(-5px) rotateX(8deg) rotateY(-6deg) scale(1.02); border-color: var(--act-color, var(--fg-cyan)); }
+    .activity-card.just-flipped { animation: cardSpin3D 0.48s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes cardSpin3D { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg) scale(1.05); } 100% { transform: rotateY(360deg); } }
     .act-emoji { font-size: 1.65rem; line-height: 1; }
     .act-title { font-size: 0.98rem; font-weight: 800; }
     .act-desc { font-size: 0.79rem; color: var(--muted); }
     .custom-box { margin-top: 14px; padding: 14px; border-radius: 16px; background: #0a101b; border: 1px solid rgba(0,210,211,0.45); display: none; }
     .custom-box.show { display: block; }
 
-    /* Lists, accordions, badges */
     .chip-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--chip-color, var(--border)); font-size: 0.84rem; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 #070d16; }
-    .chip.active { background: color-mix(in srgb, var(--chip-color, #00d2d3) 26%, #121926); box-shadow: 0 3px 0 #070d16, 0 0 16px color-mix(in srgb, var(--chip-color, #00d2d3) 35%, transparent); }
+    .chip { padding: 7px 13px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--chip-color, var(--border)); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .chip.active { background: color-mix(in srgb, var(--chip-color, #00d2d3) 26%, #121926); }
 
     .routine-list { display: flex; flex-direction: column; gap: 12px; }
-    .routine-card {
-      background: linear-gradient(160deg, #1b273c 0%, #111826 100%);
-      border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px;
-      display: flex; flex-direction: column; gap: 10px;
-      box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.28);
-    }
+    .routine-card { background: linear-gradient(160deg, #1b273c 0%, #111826 100%); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
     .routine-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .routine-meta { font-size: 0.8rem; color: var(--muted); }
     .routine-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .routine-bottom { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); }
     .routine-bottom select, .routine-bottom input { width: auto; min-width: 140px; padding: 6px 10px; font-size: 0.82rem; }
 
-    .accordion { background: linear-gradient(160deg, #162032, #0f1623); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 12px; overflow: hidden; box-shadow: 0 5px 0 #070d16, 0 10px 18px rgba(0,0,0,0.28); }
-    .accordion.repeated { border-color: rgba(245, 185, 66, 0.72); box-shadow: 0 5px 0 #3f2806, 0 0 18px rgba(245, 185, 66, 0.16); }
+    .accordion { background: linear-gradient(160deg, #162032, #0f1623); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 12px; overflow: hidden; }
     .accordion-head { width: 100%; background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 15px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 0.98rem; font-weight: 800; }
     .accordion-body { display: none; padding: 0 16px 16px; }
     .accordion.open .accordion-body { display: block; }
 
     .item-list { display: flex; flex-direction: column; gap: 9px; }
-    .item-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      padding: 11px 14px; background: linear-gradient(160deg, #1b263b 0%, #121a29 100%);
-      border: 1px solid var(--border); border-radius: 14px;
-      box-shadow: 0 4px 0 #070d16, 0 6px 12px rgba(0,0,0,0.24);
-    }
+    #r-day-list { perspective: 900px; }
+    .item-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 11px 14px; background: linear-gradient(160deg, #1b263b 0%, #121a29 100%); border: 1px solid var(--border); border-radius: 14px; transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    #r-day-list .item-row:hover { transform: translateZ(8px) rotateX(5deg) scale(1.015); border-color: rgba(0, 210, 211, 0.55); }
     .item-row.done { opacity: 0.62; }
     .item-row.done .item-name { text-decoration: line-through; }
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; background: #0a101b; color: var(--muted); border: 1px solid var(--border); }
@@ -364,39 +262,24 @@
     .badge-green { background: rgba(34,229,139,0.16); color: #86efac; border-color: rgba(34,229,139,0.3); }
     .badge-red { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.3); }
     .badge-blue { background: rgba(22,152,255,0.16); color: #7dd3fc; border-color: rgba(22,152,255,0.3); }
-    .progress-track { height: 13px; background: #090e18; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.6); }
-    .progress-fill { height: 100%; background: var(--fg-grad); border-radius: 999px; box-shadow: 0 0 12px rgba(0,210,211,0.5); transition: width 0.35s ease; }
+    .progress-track { height: 13px; background: #090e18; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+    .progress-fill { height: 100%; background: var(--fg-grad); border-radius: 999px; transition: width 0.35s ease; }
     .reward-btns { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
     .empty-msg { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 18px 8px; }
 
-    /* Dock inferior fijo estilo app nativa */
     .bottom-dock {
-      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 900;
-      display: flex; align-items: center; gap: 6px;
-      padding: 6px 8px;
-      background: rgba(16, 23, 36, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.24);
-      border-top-color: rgba(255,255,255,0.2);
-      border-radius: 999px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 4px 0 #070d16;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 900;
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: rgba(16, 23, 36, 0.92); border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 999px; backdrop-filter: blur(14px); box-shadow: 0 12px 30px rgba(0,0,0,0.55);
     }
-    .dock-btn {
-      background: transparent; border: 1px solid transparent; box-shadow: none;
-      color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-    }
-    .dock-btn:hover { background: rgba(255,255,255,0.06); box-shadow: none; transform: none; color: var(--text); }
-    .dock-btn.active {
-      background: var(--fg-grad); color: #041822;
-      box-shadow: 0 4px 14px rgba(0,210,211,0.35);
-    }
+    .dock-btn { background: transparent; border: 1px solid transparent; box-shadow: none; color: var(--muted); padding: 8px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
+    .dock-btn.active { background: var(--fg-grad); color: #041822; }
 
     .toast {
       position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #172030; color: #fff; border: 1px solid rgba(0,210,211,0.55);
       padding: 10px 18px; border-radius: 999px; font-size: 0.86rem; font-weight: 600;
-      box-shadow: 0 6px 0 #070d16, 0 14px 26px rgba(0,0,0,0.45);
       opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 999;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -406,7 +289,6 @@
       .home-summary { grid-template-columns: 1fr; }
       .cal-grid { gap: 5px; }
       .cal-day { min-height: 58px; padding: 5px; border-radius: 12px; aspect-ratio: auto; }
-      .cal-emoji { font-size: 1.15rem; }
       .activity-grid { grid-template-columns: 1fr; }
       .dock-btn { padding: 7px 11px; font-size: 0.78rem; }
     }
@@ -433,6 +315,14 @@
         </span>
       </div>
       <div class="top-actions">
+        <div id="google-auth-area" style="display:flex; align-items:center; gap:8px;">
+          <div id="g_btn_slot"></div>
+          <div id="g-user-chip" style="display:none; align-items:center; gap:8px; background:rgba(255,255,255,0.06); padding:4px 10px 4px 5px; border-radius:999px; border:1px solid var(--border);">
+            <img id="g-user-pic" alt="Perfil" style="width:26px; height:26px; border-radius:50%; object-fit:cover;" />
+            <span id="g-user-name" style="font-size:0.82rem; font-weight:700;"></span>
+            <button class="btn-sm btn-red" onclick="googleSignOut()">Salir</button>
+          </div>
+        </div>
         <button onclick="openInNewTab()">↗ Nueva pestaña</button>
         <button onclick="downloadHtml()">⬇ Descargar HTML</button>
         <button onclick="exportJson()">📤 Exportar</button>
@@ -447,78 +337,24 @@
         <div class="home-greeting">👤 Hola, ¡crea y evoluciona!</div>
         <span class="badge badge-green" id="home-date-badge"></span>
       </div>
-
       <div class="home-summary">
-        <div class="mini-kpi">
-          <div class="mini-kpi-label">Saldo de puntos</div>
-          <div class="mini-kpi-val" style="color:var(--fg-green);" id="kpi-points">0 pts</div>
-        </div>
-        <div class="mini-kpi">
-          <div class="mini-kpi-label">Ahorro total</div>
-          <div class="mini-kpi-val" style="color:var(--fg-cyan);" id="kpi-savings">0,00 €</div>
-        </div>
-        <div class="mini-kpi">
-          <div class="mini-kpi-label">Entrenos este mes</div>
-          <div class="mini-kpi-val" style="color:var(--fg-blue);" id="kpi-workouts">0 días</div>
-        </div>
+        <div class="mini-kpi"><div class="mini-kpi-label">Saldo de puntos</div><div class="mini-kpi-val" style="color:var(--fg-green);" id="kpi-points">0 pts</div></div>
+        <div class="mini-kpi"><div class="mini-kpi-label">Ahorro total</div><div class="mini-kpi-val" style="color:var(--fg-cyan);" id="kpi-savings">0,00 €</div></div>
+        <div class="mini-kpi"><div class="mini-kpi-label">Entrenos este mes</div><div class="mini-kpi-val" style="color:var(--fg-blue);" id="kpi-workouts">0 días</div></div>
       </div>
-
       <div class="menu-list">
-        <div class="menu-card tilt-card" onclick="navigate('gastos')">
-          <div class="menu-left">
-            <div class="menu-icon">$</div>
-            <div>
-              <div class="menu-title">Dinero</div>
-              <div class="menu-sub">Gastos, ingresos, ahorros y metas financieras</div>
-            </div>
-          </div>
-          <span class="menu-arrow">›</span>
-        </div>
-        <div class="menu-card tilt-card" onclick="navigate('deporte')">
-          <div class="menu-left">
-            <div class="menu-icon">🏋️</div>
-            <div>
-              <div class="menu-title">Entrenamiento</div>
-              <div class="menu-sub">ENTRENO · Calendario, radar 6 días y Juice &amp; Toya</div>
-            </div>
-          </div>
-          <span class="menu-arrow">›</span>
-        </div>
-        <div class="menu-card tilt-card" onclick="navigate('recompensas')">
-          <div class="menu-left">
-            <div class="menu-icon">🏆</div>
-            <div>
-              <div class="menu-title">Sistema de Recompensas</div>
-              <div class="menu-sub">Puntos, cierre 00:00, progreso y premios</div>
-            </div>
-          </div>
-          <span class="menu-arrow">›</span>
-        </div>
-        <div class="menu-card tilt-card" onclick="navigate('repasos')">
-          <div class="menu-left">
-            <div class="menu-icon">🗂️</div>
-            <div>
-              <div class="menu-title">Mis Repasos</div>
-              <div class="menu-sub">Repaso espaciado automático (8 intervalos)</div>
-            </div>
-          </div>
-          <span class="menu-arrow">›</span>
-        </div>
+        <div class="menu-card tilt-card" onclick="navigate('gastos')"><div class="menu-left"><div class="menu-icon">$</div><div><div class="menu-title">Dinero</div><div class="menu-sub">Gastos, ingresos, ahorros y metas financieras</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('deporte')"><div class="menu-left"><div class="menu-icon">🏋️</div><div><div class="menu-title">Entrenamiento</div><div class="menu-sub">ENTRENO · Calendario 3D, radar 6 días y Juice &amp; Toya</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('recompensas')"><div class="menu-left"><div class="menu-icon">🏆</div><div><div class="menu-title">Sistema de Recompensas</div><div class="menu-sub">Calendario 3D, puntos, cierre 00:00 y premios</div></div></div><span class="menu-arrow">›</span></div>
+        <div class="menu-card tilt-card" onclick="navigate('repasos')"><div class="menu-left"><div class="menu-icon">🗂️</div><div><div class="menu-title">Mis Repasos</div><div class="menu-sub">Repaso espaciado automático (8 intervalos)</div></div></div><span class="menu-arrow">›</span></div>
       </div>
     </main>
 
     <!-- DEPORTE -->
     <section id="view-deporte" class="view">
-      <div class="view-header">
-        <div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Entrenamiento</h2></div>
-      </div>
-      <div class="entreno-hero">
-        <div class="entreno-title">ENTRENO</div>
-        <div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario unificado</div>
-      </div>
-
+      <div class="view-header"><div class="view-title"><button onclick="navigate('home')">← Inicio</button><h2>Entrenamiento</h2></div></div>
+      <div class="entreno-hero"><div class="entreno-title">ENTRENO</div><div class="entreno-subtitle">Entrenos <span>Juice &amp; Toya</span> · Calendario 3D unificado</div></div>
       <div class="radar-bar" id="radar-bar"></div>
-
       <div class="pill-tabs">
         <button class="pill-tab active" id="pill-calendario" onclick="switchUnifiedTab('calendario')">Calendario</button>
         <button class="pill-tab" id="pill-hoy" onclick="switchUnifiedTab('hoy')">Hoy</button>
@@ -540,15 +376,17 @@
             <div class="selector-title" id="e-selected-heading">DÍA — ¿QUÉ HAS HECHO HOY?</div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <span class="active-pill" id="e-active-pill">Sin actividad asignada</span>
+              <button class="btn-sm btn-cyan" onclick="toggleEmojiEditor()">🎨 Emojis y colores</button>
               <button class="btn-sm" id="e-edit-btn" onclick="editDayWorkout()" style="display:none;">✏️ Editar</button>
               <button class="btn-sm btn-red" id="e-clear-btn" onclick="clearDayWorkout()" style="display:none;">🗑️ Quitar</button>
             </div>
           </div>
+          <div id="emoji-editor-box" class="custom-box" style="margin-bottom:14px;"></div>
           <div class="activity-grid" id="e-activity-grid"></div>
           <div class="custom-box" id="e-custom-box">
             <div class="form-grid">
               <div><label>Emoji personalizado</label><input id="e-custom-emoji" value="⚡" maxlength="6" /></div>
-              <div><label>Nombre del ejercicio</label><input id="e-custom-name" placeholder="Ej: Ciclismo, Natación, Boxeo..." /></div>
+              <div><label>Nombre del ejercicio</label><input id="e-custom-name" placeholder="Ej: Natación, Boxeo, Ciclismo..." /></div>
               <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="saveCustomWorkout()">Guardar actividad</button></div>
             </div>
           </div>
@@ -566,9 +404,7 @@
           <div id="hoy-list" class="routine-list"></div>
         </div>
       </div>
-
       <div id="uni-panel-biblioteca" style="display:none;"><div id="biblioteca-accordions"></div></div>
-
       <div id="uni-panel-anadir" style="display:none;">
         <div class="card">
           <h3 style="margin-bottom:12px;">Añadir entrenamiento a Juice &amp; Toya</h3>
@@ -662,8 +498,14 @@
           <div class="stat-box" style="padding:8px 18px; border-color:var(--fg-cyan);"><div class="stat-label" style="margin:0;">Saldo total</div><div class="stat-val" style="color:var(--fg-green);" id="p-points">0 pts</div></div>
         </div>
       </div>
-
-      <!-- Progreso hacia próximo premio -->
+      <div class="card">
+        <div class="cal-header">
+          <button class="circle-btn" onclick="changeMonth('recompensa', -1)">‹</button>
+          <strong class="cal-month-title" id="rw-month-label"></strong>
+          <button class="circle-btn" onclick="changeMonth('recompensa', 1)">›</button>
+        </div>
+        <div class="cal-grid" id="rw-calendar"></div>
+      </div>
       <div class="card" id="next-reward-card" style="display:none;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong id="next-reward-title">Próximo premio</strong>
@@ -671,7 +513,6 @@
         </div>
         <div class="progress-track"><div class="progress-fill" id="next-reward-fill" style="width:0%"></div></div>
       </div>
-
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <strong>Registrar puntuación diaria</strong>
@@ -709,7 +550,6 @@
     </section>
   </div>
 
-  <!-- Dock inferior fijo -->
   <nav class="bottom-dock" aria-label="Navegación rápida">
     <button class="dock-btn active" id="dock-home" onclick="navigate('home')">🏠 Inicio</button>
     <button class="dock-btn" id="dock-deporte" onclick="navigate('deporte')">🏋️ Entreno</button>
@@ -724,30 +564,42 @@
   <script>
     const STORAGE_KEY = 'panel_productividad_data';
     const LEGACY_KEY = 'panel_productividad_v1';
+    const SYNC_CHANNEL = 'fast_grow_sync_v1';
+    const GOOGLE_CLIENT_ID = 'TU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+    const USER_SESSION_KEY = 'fast_grow_google_user';
+
     const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
     const DOW = ['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
 
     const CORE_JT_CATS = [
       { id: 'abdominales', name: 'Abdominales', emoji: '🔥', color: '#f97316' },
       { id: 'calistenia', name: 'Calistenia', emoji: '🏋️', color: '#1698ff' },
-      { id: 'hiit', name: 'HIIT', emoji: '⚡', color: '#facc15' },
-      { id: 'yoga', name: 'Yoga/Stretch', emoji: '🧘', color: '#00d2d3' },
+      { id: 'hiit', name: 'HIIT', emoji: '⚡', color: '#eab308' },
+      { id: 'yoga', name: 'Yoga/Stretch', emoji: '🧘', color: '#06b6d4' },
       { id: 'fuerza', name: 'Fuerza', emoji: '💪', color: '#22e58b' },
-      { id: 'cardio', name: 'Cardio', emoji: '🏃‍♂️', color: '#38bdf8' }
+      { id: 'cardio', name: 'Cardio', emoji: '🏃‍♂️', color: '#a855f7' }
     ];
 
     const ACTIVITIES = [
       ...CORE_JT_CATS.map(c => ({ ...c, desc: `Sesión de ${c.name.toLowerCase()}.` })),
       { id: 'descanso', name: 'Descanso', emoji: '😴', color: '#64748b', desc: 'Día libre de recuperación.' },
-      { id: 'futbol', name: 'Fútbol', emoji: '⚽', color: '#22e58b', desc: 'Partido o sesión en campo.' },
-      { id: 'correr', name: 'Correr', emoji: '🏃‍♂️', color: '#00d2d3', desc: 'Rodaje o series.' },
-      { id: 'pickleball', name: 'Pickleball', emoji: '🏓', color: '#1698ff', desc: 'Partido rápido de pala.' },
-      { id: 'padel', name: 'Pádel', emoji: '🏓', color: '#d9f99d', desc: 'Partido en pista.', isPadel: true },
+      { id: 'futbol', name: 'Fútbol', emoji: '⚽', color: '#10b981', desc: 'Partido o sesión en campo.' },
+      { id: 'correr', name: 'Correr', emoji: '🏃‍♂️', color: '#38bdf8', desc: 'Rodaje o series.' },
+      { id: 'pickleball', name: 'Pickleball', emoji: '🏓', color: '#ec4899', desc: 'Partido rápido de pala.' },
+      { id: 'padel', name: 'Pádel', emoji: '🎾', color: '#d9f99d', desc: 'Partido en pista.', isPadel: true },
       { id: 'rutina', name: 'Rutina', emoji: '🪖', color: '#84cc16', desc: 'Bloque estructurado.' },
-      { id: 'otro', name: 'Otro', emoji: '➕', color: '#00d2d3', desc: 'Añade tu propio ejercicio', isCustom: true }
+      { id: 'otro', name: 'Otro', emoji: '➕', color: '#f43f5e', desc: 'Añade tu propio ejercicio', isCustom: true }
     ];
 
-    const defaultState = { transactions: [], goals: [], workouts: {}, routines: [], reviews: [], points: 0, pointHistory: [], rewards: [], lastMidnightCloseDate: null };
+    const defaultState = {
+      updatedAt: 0,
+      transactions: [], goals: [], workouts: {}, routines: [], reviews: [],
+      points: 0, pointHistory: [], rewards: [], lastMidnightCloseDate: null,
+      customActivityMeta: {}
+    };
+
+    let currentUser = null;
+    function getActiveStorageKey() { return currentUser && currentUser.sub ? `${STORAGE_KEY}_${currentUser.sub}` : STORAGE_KEY; }
 
     function todayISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
     function yesterdayISO() { const d = new Date(); d.setDate(d.getDate() - 1); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -778,21 +630,31 @@
       return [];
     }
 
-    function safeLoadState() {
+    function mergeStateByTimestamp(localObj, incomingObj) {
+      if (!incomingObj) return localObj;
+      if (!localObj) return incomingObj;
+      return (incomingObj.updatedAt || 0) >= (localObj.updatedAt || 0) ? incomingObj : localObj;
+    }
+
+    function safeLoadState(storageKeyOverride = null) {
       try {
-        let raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
-        if (!raw) {
-          const emb = document.getElementById('embedded-backup-data');
-          if (emb && emb.textContent.trim() !== 'null') raw = emb.textContent.trim();
-        }
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
+        const key = storageKeyOverride || getActiveStorageKey();
+        let rawLocal = localStorage.getItem(key) || (key === STORAGE_KEY ? localStorage.getItem(LEGACY_KEY) : null);
+        let parsedLocal = rawLocal ? JSON.parse(rawLocal) : null;
+
+        const emb = document.getElementById('embedded-backup-data');
+        let parsedEmb = null;
+        if (emb && emb.textContent.trim() !== 'null') parsedEmb = JSON.parse(emb.textContent.trim());
+
+        const chosen = mergeStateByTimestamp(parsedLocal, parsedEmb) || structuredClone(defaultState);
         return {
-          ...structuredClone(defaultState), ...parsed,
-          workouts: normalizeWorkouts(parsed.workouts),
-          routines: migrateRoutines(parsed),
-          pointHistory: Array.isArray(parsed.pointHistory) ? parsed.pointHistory : [],
-          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : []
+          ...structuredClone(defaultState), ...chosen,
+          updatedAt: chosen.updatedAt || Date.now(),
+          workouts: normalizeWorkouts(chosen.workouts),
+          routines: migrateRoutines(chosen),
+          pointHistory: Array.isArray(chosen.pointHistory) ? chosen.pointHistory : [],
+          rewards: Array.isArray(chosen.rewards) ? chosen.rewards : [],
+          customActivityMeta: chosen.customActivityMeta && typeof chosen.customActivityMeta === 'object' ? chosen.customActivityMeta : {}
         };
       } catch (e) { return structuredClone(defaultState); }
     }
@@ -805,16 +667,48 @@
     const openAccordions = new Set(['repetidos', 'cardio']);
     const calState = {
       entreno: { year: new Date().getFullYear(), month: new Date().getMonth(), selected: todayISO() },
-      repaso:  { year: new Date().getFullYear(), month: new Date().getMonth(), selected: todayISO() }
+      repaso:  { year: new Date().getFullYear(), month: new Date().getMonth(), selected: todayISO() },
+      recompensa: { year: new Date().getFullYear(), month: new Date().getMonth(), selected: todayISO() }
     };
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveState(broadcast = true) {
+      state.updatedAt = Date.now();
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(getActiveStorageKey(), serialized);
       const txt = document.getElementById('saveText');
-      if (txt) { txt.textContent = 'Guardado automáticamente'; clearTimeout(window._st); window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 1800); }
+      if (txt) {
+        const hora = new Date(state.updatedAt).toTimeString().slice(0, 5);
+        txt.textContent = `Sincronizado (${hora})`;
+        clearTimeout(window._st);
+        window._st = setTimeout(() => { txt.textContent = 'Guardado en este dispositivo'; }, 2200);
+      }
+      if (broadcast) localStorage.setItem(SYNC_CHANNEL, `${getActiveStorageKey()}:${state.updatedAt}`);
       updateHomeKpis();
     }
-    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('beforeunload', () => saveState(false));
+
+    function refreshActiveView() {
+      const activeView = document.querySelector('.view.active');
+      if (!activeView) return;
+      const id = activeView.id.replace('view-', '');
+      if (id === 'home') updateHomeKpis();
+      if (id === 'deporte') renderUnified();
+      if (id === 'gastos') { renderGastos(); renderGoals(); }
+      if (id === 'repasos') renderRepasos();
+      if (id === 'recompensas') renderRecompensas();
+    }
+
+    window.addEventListener('storage', (event) => {
+      const activeKey = getActiveStorageKey();
+      if (event.key !== activeKey && event.key !== SYNC_CHANNEL) return;
+      const fresh = safeLoadState(activeKey);
+      if ((fresh.updatedAt || 0) > (state.updatedAt || 0)) {
+        state = fresh;
+        refreshActiveView();
+        toast('Datos sincronizados desde otra pestaña');
+      }
+    });
+
     function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(() => el.classList.remove('show'), 2300); }
 
     function updateHomeKpis() {
@@ -838,11 +732,7 @@
       document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
       const activeDock = document.getElementById('dock-' + view);
       if (activeDock) activeDock.classList.add('active');
-      if (view === 'home') updateHomeKpis();
-      if (view === 'deporte') renderUnified();
-      if (view === 'gastos') { renderGastos(); renderGoals(); }
-      if (view === 'repasos') renderRepasos();
-      if (view === 'recompensas') renderRecompensas();
+      refreshActiveView();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -862,23 +752,20 @@
         try {
           const imp = JSON.parse(reader.result);
           if (!confirm('¿Restaurar esta copia?')) return;
-          state = { ...structuredClone(defaultState), ...imp, workouts: normalizeWorkouts(imp.workouts), routines: migrateRoutines(imp) };
+          state = { ...structuredClone(defaultState), ...imp, updatedAt: Date.now(), workouts: normalizeWorkouts(imp.workouts), routines: migrateRoutines(imp) };
           saveState(); navigate('home'); toast('Datos restaurados');
         } catch (e) { toast('JSON no válido'); }
       };
       reader.readAsText(file); ev.target.value = '';
     }
 
-    /* Fondo ambiental con paralaje */
     function initAmbientCanvas() {
       const canvas = document.getElementById('ambient-bg');
       if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const ctx = canvas.getContext('2d');
       let w, h, mx = 0.5, my = 0.5;
       const dots = Array.from({ length: 28 }, (_, i) => ({
-        x: Math.random(), y: Math.random(),
-        r: 1.4 + Math.random() * 2.2,
-        s: 0.00018 + Math.random() * 0.00035,
+        x: Math.random(), y: Math.random(), r: 1.4 + Math.random() * 2.2, s: 0.00018 + Math.random() * 0.00035,
         c: i % 3 === 0 ? 'rgba(22,152,255,0.45)' : i % 3 === 1 ? 'rgba(0,210,211,0.42)' : 'rgba(34,229,139,0.4)'
       }));
       function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
@@ -888,41 +775,79 @@
       function draw() {
         ctx.clearRect(0, 0, w, h);
         dots.forEach(d => {
-          d.y -= d.s;
-          if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
-          const px = d.x * w + (mx - 0.5) * 28;
-          const py = d.y * h + (my - 0.5) * 20;
-          ctx.beginPath();
-          ctx.arc(px, py, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.c;
-          ctx.fill();
+          d.y -= d.s; if (d.y < -0.05) { d.y = 1.05; d.x = Math.random(); }
+          ctx.beginPath(); ctx.arc(d.x * w + (mx - 0.5) * 28, d.y * h + (my - 0.5) * 20, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.c; ctx.fill();
         });
         requestAnimationFrame(draw);
       }
       draw();
     }
 
-    /* EFECTO 3D TILT */
     function init3DTilt() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       document.querySelectorAll('.tilt-card').forEach(card => {
         card.addEventListener('mousemove', e => {
           const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          const rx = ((y / rect.height) - 0.5) * -9;
-          const ry = ((x / rect.width) - 0.5) * 9;
+          const x = e.clientX - rect.left, y = e.clientY - rect.top;
           card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
           card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
-          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+          card.style.transform = `perspective(900px) rotateX(${((y / rect.height) - 0.5) * -9}deg) rotateY(${((x / rect.width) - 0.5) * 9}deg) translateZ(6px)`;
         });
-        card.addEventListener('mouseleave', () => {
-          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
-        });
+        card.addEventListener('mouseleave', () => { card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)'; });
       });
     }
 
-    /* DEPORTE UNIFICADO */
+    function triggerSpin3D(el) {
+      if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      el.classList.remove('just-flipped'); void el.offsetWidth; el.classList.add('just-flipped');
+    }
+
+    /* DEPORTE */
+    function getActivityMeta(actId) {
+      state.customActivityMeta = state.customActivityMeta || {};
+      const base = ACTIVITIES.find(a => a.id === actId) || { id: actId, name: actId, emoji: '⚡', color: '#00d2d3', desc: '' };
+      return { ...base, ...(state.customActivityMeta[actId] || {}) };
+    }
+
+    function toggleEmojiEditor() {
+      const box = document.getElementById('emoji-editor-box');
+      const open = !box.classList.contains('show');
+      box.classList.toggle('show', open);
+      if (!open) return;
+      const editable = ACTIVITIES.filter(a => !a.isCustom);
+      box.innerHTML = `
+        <strong style="display:block; margin-bottom:10px; font-size:0.9rem;">Edita el emoji y el color de cada actividad:</strong>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px;">
+          ${editable.map(a => {
+            const m = getActivityMeta(a.id);
+            return `<div style="display:flex; align-items:center; gap:6px; background:#0f1623; padding:6px 8px; border-radius:10px; border:1px solid ${m.color};">
+              <input id="em-${a.id}" value="${escapeAttr(m.emoji)}" maxlength="4" style="width:42px; text-align:center; padding:4px;" />
+              <input id="col-${a.id}" type="color" value="${escapeAttr(m.color)}" style="width:34px; height:30px; padding:2px; border:none; background:none;" />
+              <span style="font-size:0.8rem; font-weight:700; flex:1;">${escapeHtml(m.name)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;">
+          <button class="btn-sm btn-primary" onclick="saveActivityMeta()">Guardar estilos</button>
+        </div>`;
+    }
+
+    function saveActivityMeta() {
+      state.customActivityMeta = state.customActivityMeta || {};
+      ACTIVITIES.filter(a => !a.isCustom).forEach(a => {
+        const em = document.getElementById('em-' + a.id);
+        const col = document.getElementById('col-' + a.id);
+        if (em && col) {
+          state.customActivityMeta[a.id] = { emoji: em.value.trim() || a.emoji, color: col.value || a.color };
+          Object.values(state.workouts).forEach(w => {
+            if (w.id === a.id && !w.isCustom) { w.emoji = state.customActivityMeta[a.id].emoji; w.color = state.customActivityMeta[a.id].color; }
+          });
+        }
+      });
+      saveState(); renderUnified(); toast('Emojis y colores actualizados');
+    }
+
     function switchUnifiedTab(tab) {
       activeUnifiedTab = tab;
       ['calendario','hoy','biblioteca','anadir'].forEach(t => {
@@ -932,8 +857,7 @@
       renderUnified();
     }
     function renderUnified() {
-      populateCategorySelect();
-      renderRadarBar();
+      populateCategorySelect(); renderRadarBar();
       if (activeUnifiedTab === 'calendario') { renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
       if (activeUnifiedTab === 'hoy') renderHoyTab();
       if (activeUnifiedTab === 'biblioteca') renderBiblioteca();
@@ -942,33 +866,25 @@
       const box = document.getElementById('radar-bar'); if (!box) return;
       const now = new Date();
       box.innerHTML = CORE_JT_CATS.map(cat => {
+        const meta = getActivityMeta(cat.id);
         let lastDate = null;
-        Object.entries(state.workouts).forEach(([d, w]) => {
-          if (w.id === cat.id && (!lastDate || d > lastDate)) lastDate = d;
-        });
-        state.routines.forEach(r => {
-          if (r.category === cat.id && r.lastDone && (!lastDate || r.lastDone > lastDate)) lastDate = r.lastDone;
-        });
-        let diffDays = null;
-        if (lastDate) {
-          const dt = new Date(lastDate + 'T00:00:00');
-          diffDays = Math.floor((now - dt) / 86400000);
-        }
+        Object.entries(state.workouts).forEach(([d, w]) => { if (w.id === cat.id && (!lastDate || d > lastDate)) lastDate = d; });
+        state.routines.forEach(r => { if (r.category === cat.id && r.lastDone && (!lastDate || r.lastDone > lastDate)) lastDate = r.lastDone; });
+        const diffDays = lastDate ? Math.floor((now - new Date(lastDate + 'T00:00:00')) / 86400000) : null;
         const isDue = diffDays === null || diffDays >= 6;
-        const label = diffDays === null ? 'Sin registro' : diffDays === 0 ? 'Hoy' : `Hace ${diffDays}d`;
-        return `<div class="radar-pill ${isDue ? 'due' : 'fresh'}" onclick="activeHoyCat='${cat.id}'; switchUnifiedTab('hoy');">
-          <div class="radar-name">${cat.emoji} ${cat.name}</div>
-          <div class="radar-state">${label}</div>
+        return `<div class="radar-pill ${isDue ? 'due' : 'fresh'}" style="border-color: color-mix(in srgb, ${meta.color} 55%, var(--border));" onclick="activeHoyCat='${cat.id}'; switchUnifiedTab('hoy');">
+          <div class="radar-name">${escapeHtml(meta.emoji)} ${escapeHtml(meta.name)}</div>
+          <div class="radar-state">${diffDays === null ? 'Sin registro' : diffDays === 0 ? 'Hoy' : `Hace ${diffDays}d`}</div>
         </div>`;
       }).join('');
     }
     function populateCategorySelect() {
       const sel = document.getElementById('jt-cat');
-      if (!sel.options.length) sel.innerHTML = CORE_JT_CATS.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+      sel.innerHTML = CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}">${m.emoji} ${m.name}</option>`; }).join('');
     }
     function syncRoutineDateToCalendar(routine, isoDate) {
-      const cat = CORE_JT_CATS.find(c => c.id === routine.category) || CORE_JT_CATS[5];
-      state.workouts[isoDate] = { id: cat.id, name: `${cat.name}: ${routine.title}`, emoji: cat.emoji, color: cat.color, isCustom: false, routineId: routine.id };
+      const meta = getActivityMeta(routine.category);
+      state.workouts[isoDate] = { id: routine.category, name: `${meta.name}: ${routine.title}`, emoji: meta.emoji, color: meta.color, isCustom: false, routineId: routine.id };
     }
     function markRoutineDone(routineId, isoDate) {
       const r = state.routines.find(x => x.id === routineId); if (!r) return;
@@ -980,8 +896,7 @@
     }
     function removeRoutineDate(routineId, isoDate) {
       const r = state.routines.find(x => x.id === routineId); if (!r) return;
-      r.history = r.history.filter(d => d !== isoDate);
-      r.lastDone = r.history.length ? r.history[r.history.length - 1] : null;
+      r.history = r.history.filter(d => d !== isoDate); r.lastDone = r.history.length ? r.history[r.history.length - 1] : null;
       saveState(); renderUnified(); toast('Fecha eliminada');
     }
     function addRoutine() {
@@ -1014,57 +929,45 @@
       markRoutineDone(id, iso);
     }
     function renderRoutineCard(r, prefix) {
-      const cat = CORE_JT_CATS.find(c => c.id === r.category) || CORE_JT_CATS[5];
+      const cat = getActivityMeta(r.category);
       const statusText = r.lastDone ? `Última vez: ${formatDateES(r.lastDone)} (${r.history.length})` : 'Sin hacer todavía';
       const inputId = `dt-${prefix}-${r.id}`;
-      return `
-        <div class="routine-card" style="border-color: color-mix(in srgb, ${cat.color} 35%, var(--border));">
-          <div class="routine-top">
-            <div>
-              <strong>${cat.emoji} ${escapeHtml(r.title)}</strong>
-              <span class="badge" style="margin-left:6px;">${escapeHtml(r.duration || '—')}</span>
-              <div class="routine-meta">${statusText} · ${cat.name}</div>
-            </div>
-            <div class="routine-actions">
-              ${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}
-              <button class="btn-sm btn-green" onclick="markRoutineDone('${r.id}')">✓ Hecho hoy</button>
-              <button class="btn-sm" onclick="editRoutine('${r.id}')">✏️ Editar</button>
-              <button class="btn-sm btn-red" onclick="deleteRoutine('${r.id}')">🗑️ Eliminar</button>
-            </div>
+      return `<div class="routine-card" style="border-color: color-mix(in srgb, ${cat.color} 40%, var(--border));">
+        <div class="routine-top">
+          <div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span><div class="routine-meta">${statusText} · ${escapeHtml(cat.name)}</div></div>
+          <div class="routine-actions">
+            ${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}
+            <button class="btn-sm btn-green" onclick="markRoutineDone('${r.id}')">✓ Hecho hoy</button>
+            <button class="btn-sm" onclick="editRoutine('${r.id}')">✏️ Editar</button>
+            <button class="btn-sm btn-red" onclick="deleteRoutine('${r.id}')">🗑️ Eliminar</button>
           </div>
-          <div class="routine-bottom">
-            <select onchange="changeRoutineCategory('${r.id}', this.value)">
-              ${CORE_JT_CATS.map(c => `<option value="${c.id}" ${c.id === r.category ? 'selected' : ''}>${c.emoji} ${c.name}</option>`).join('')}
-            </select>
-            <input id="${inputId}" value="${formatDateES(todayISO())}" placeholder="dd/mm/aaaa" maxlength="10" />
-            <button class="btn-sm btn-primary" onclick="addRoutineByDateInput('${r.id}', '${inputId}')">+ Añadir esa fecha</button>
-          </div>
-        </div>`;
+        </div>
+        <div class="routine-bottom">
+          <select onchange="changeRoutineCategory('${r.id}', this.value)">${CORE_JT_CATS.map(c => { const m = getActivityMeta(c.id); return `<option value="${c.id}" ${c.id === r.category ? 'selected' : ''}>${m.emoji} ${m.name}</option>`; }).join('')}</select>
+          <input id="${inputId}" value="${formatDateES(todayISO())}" placeholder="dd/mm/aaaa" maxlength="10" />
+          <button class="btn-sm btn-primary" onclick="addRoutineByDateInput('${r.id}', '${inputId}')">+ Añadir esa fecha</button>
+        </div>
+      </div>`;
     }
     function renderHoyTab() {
       const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 6);
       const cutoffISO = `${cutoff.getFullYear()}-${String(cutoff.getMonth()+1).padStart(2,'0')}-${String(cutoff.getDate()).padStart(2,'0')}`;
-      const suggested = CORE_JT_CATS.filter(cat => {
-        const hasRecentWorkout = Object.entries(state.workouts).some(([d, w]) => d >= cutoffISO && w.id === cat.id);
-        const hasRecentRoutine = state.routines.some(r => r.category === cat.id && r.history.some(d => d >= cutoffISO));
-        return !hasRecentWorkout && !hasRecentRoutine;
-      });
+      const suggested = CORE_JT_CATS.filter(cat => !Object.entries(state.workouts).some(([d, w]) => d >= cutoffISO && w.id === cat.id) && !state.routines.some(r => r.category === cat.id && r.history.some(d => d >= cutoffISO)));
       const chipsPool = suggested.length ? suggested : CORE_JT_CATS;
       if (!chipsPool.some(c => c.id === activeHoyCat)) activeHoyCat = chipsPool[0].id;
-      document.getElementById('hoy-chips').innerHTML = chipsPool.map(c =>
-        `<button class="chip ${c.id === activeHoyCat ? 'active' : ''}" style="--chip-color:${c.color};" onclick="activeHoyCat='${c.id}'; renderHoyTab();">${c.emoji} ${c.name}</button>`
-      ).join('');
+      document.getElementById('hoy-chips').innerHTML = chipsPool.map(c => { const m = getActivityMeta(c.id); return `<button class="chip ${c.id === activeHoyCat ? 'active' : ''}" style="--chip-color:${m.color};" onclick="activeHoyCat='${c.id}'; renderHoyTab();">${m.emoji} ${m.name}</button>`; }).join('');
       const list = state.routines.filter(r => r.category === activeHoyCat);
       document.getElementById('hoy-list').innerHTML = list.length ? list.map(r => renderRoutineCard(r, 'hoy')).join('') : '<div class="empty-msg">No hay vídeos en esta categoría.</div>';
     }
     function toggleAccordion(key) { if (openAccordions.has(key)) openAccordions.delete(key); else openAccordions.add(key); renderBiblioteca(); }
     function renderBiblioteca() {
       const repeated = state.routines.filter(r => r.history.length > 1);
-      let html = `<div class="accordion repeated ${openAccordions.has('repetidos') ? 'open' : ''}"><button class="accordion-head" onclick="toggleAccordion('repetidos')"><span>⚠️ Repetidos</span><span class="badge badge-gold">${repeated.length}</span></button><div class="accordion-body"><div class="routine-list">${repeated.length ? repeated.map(r => renderRoutineCard(r, 'rep')).join('') : '<div class="empty-msg">Aún no has repetido ningún entrenamiento.</div>'}</div></div></div>`;
+      let html = `<div class="accordion ${openAccordions.has('repetidos') ? 'open' : ''}"><button class="accordion-head" onclick="toggleAccordion('repetidos')"><span>⚠️ Repetidos</span><span class="badge badge-gold">${repeated.length}</span></button><div class="accordion-body"><div class="routine-list">${repeated.length ? repeated.map(r => renderRoutineCard(r, 'rep')).join('') : '<div class="empty-msg">Aún no has repetido ningún entrenamiento.</div>'}</div></div></div>`;
       html += CORE_JT_CATS.map(cat => {
+        const m = getActivityMeta(cat.id);
         const items = state.routines.filter(r => r.category === cat.id);
         const doneCount = items.filter(r => r.history.length > 0).length;
-        return `<div class="accordion ${openAccordions.has(cat.id) ? 'open' : ''}" style="border-color: color-mix(in srgb, ${cat.color} 32%, var(--border));"><button class="accordion-head" onclick="toggleAccordion('${cat.id}')"><span>${cat.emoji} ${cat.name}</span><span class="badge">${doneCount}/${items.length} hechos</span></button><div class="accordion-body"><div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div></div></div>`;
+        return `<div class="accordion ${openAccordions.has(cat.id) ? 'open' : ''}" style="border-color: color-mix(in srgb, ${m.color} 35%, var(--border));"><button class="accordion-head" onclick="toggleAccordion('${cat.id}')"><span>${m.emoji} ${m.name}</span><span class="badge">${doneCount}/${items.length} hechos</span></button><div class="accordion-body"><div class="routine-list">${items.length ? items.map(r => renderRoutineCard(r, cat.id)).join('') : '<div class="empty-msg">Sin entrenamientos en esta categoría.</div>'}</div></div></div>`;
       }).join('');
       document.getElementById('biblioteca-accordions').innerHTML = html;
     }
@@ -1079,26 +982,29 @@
       for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
       for (let d = 1; d <= daysInMonth; d++) {
         const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-        const isWeekend = ((startDow + d - 1) % 7) >= 5;
         const w = state.workouts[iso];
-        const cls = ['cal-day', isWeekend ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' ');
-        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#00d2d3'}"` : ''} onclick="selectEntrenoDay('${iso}')"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
+        const cls = ['cal-day', ((startDow + d - 1) % 7) >= 5 ? 'weekend' : '', iso === today ? 'today' : '', iso === selected ? 'selected' : '', w ? 'has-activity' : ''].filter(Boolean).join(' ');
+        html += `<div class="${cls}" ${w ? `style="--day-glow:${w.color || '#00d2d3'}"` : ''} onclick="selectEntrenoDay('${iso}', this)"><span class="cal-num">${d}</span>${w ? `<span class="cal-emoji" title="${escapeAttr(w.name)}">${escapeHtml(w.emoji)}</span>` : '<span></span>'}</div>`;
       }
       document.getElementById('e-calendar').innerHTML = html;
     }
-    function selectEntrenoDay(iso) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); }
+    function selectEntrenoDay(iso, el) { calState.entreno.selected = iso; renderEntrenoCalendar(); renderActivityGrid(); renderDayRoutines(); triggerSpin3D(el); }
     function selectActivity(actId) {
       const act = ACTIVITIES.find(a => a.id === actId); if (!act) return;
       if (act.isCustom) { customBoxOpen = true; renderActivityGrid(); document.getElementById('e-custom-name').focus(); return; }
+      const meta = getActivityMeta(act.id);
       customBoxOpen = false;
-      state.workouts[calState.entreno.selected] = { id: act.id, name: act.name, emoji: act.emoji, color: act.color, isCustom: false };
-      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${act.emoji} ${act.name} asignado`);
+      state.workouts[calState.entreno.selected] = { id: meta.id, name: meta.name, emoji: meta.emoji, color: meta.color, isCustom: false };
+      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${meta.emoji} ${meta.name} asignado`);
     }
     function saveCustomWorkout() {
       const emoji = (document.getElementById('e-custom-emoji').value || '⚡').trim();
-      const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe un nombre');
-      state.workouts[calState.entreno.selected] = { id: 'otro', name, emoji, color: '#00d2d3', isCustom: true };
-      customBoxOpen = false; saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
+      const name = document.getElementById('e-custom-name').value.trim(); if (!name) return toast('Escribe el nombre del ejercicio');
+      const palette = ['#ff6b6b', '#a855f7', '#06b6d4', '#f59e0b', '#ec4899', '#10b981'];
+      const color = palette[Math.floor(Math.random() * palette.length)];
+      state.workouts[calState.entreno.selected] = { id: 'custom_' + name.toLowerCase().replace(/\s+/g, '_'), name, emoji, color, isCustom: true };
+      customBoxOpen = false; document.getElementById('e-custom-name').value = '';
+      saveState(); renderRadarBar(); renderEntrenoCalendar(); renderActivityGrid(); toast(`${emoji} ${name} guardado`);
     }
     function editDayWorkout() {
       const w = state.workouts[calState.entreno.selected]; if (!w) return;
@@ -1115,8 +1021,16 @@
       if (w) { pill.textContent = `${w.emoji} ${w.name}`; pill.style.borderColor = w.color || 'var(--fg-cyan)'; clearBtn.style.display = 'inline-flex'; editBtn.style.display = 'inline-flex'; }
       else { pill.textContent = 'Sin actividad asignada'; pill.style.borderColor = 'var(--border)'; clearBtn.style.display = 'none'; editBtn.style.display = 'none'; }
       document.getElementById('e-activity-grid').innerHTML = ACTIVITIES.map(act => {
+        const meta = act.isCustom ? act : getActivityMeta(act.id);
         const isSel = w && (act.isCustom ? w.isCustom : w.id === act.id);
-        return `<button class="activity-card ${isSel ? 'selected' : ''} ${act.isPadel ? 'padel' : ''}" style="--act-color:${act.color};" onclick="selectActivity('${act.id}')"><span class="act-emoji">${act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : act.emoji}</span><span class="act-title">${act.isCustom && w && w.isCustom ? escapeHtml(`${act.name}: ${w.name}`) : act.name}</span><span class="act-desc">${act.desc}</span></button>`;
+        const displayEmoji = act.isCustom && w && w.isCustom ? escapeHtml(w.emoji) : escapeHtml(meta.emoji);
+        const displayTitle = act.isCustom && w && w.isCustom ? escapeHtml(w.name) : escapeHtml(meta.name);
+        const displayColor = act.isCustom && w && w.isCustom ? (w.color || '#00d2d3') : meta.color;
+        return `<button class="activity-card ${isSel ? 'selected' : ''}" style="--act-color:${displayColor}; border-color:${isSel ? displayColor : 'var(--border)'};" onclick="triggerSpin3D(this); selectActivity('${act.id}')">
+          <span class="act-emoji">${displayEmoji}</span>
+          <span class="act-title" style="color:${isSel ? displayColor : 'var(--text)'};">${displayTitle}</span>
+          <span class="act-desc">${escapeHtml(meta.desc)}</span>
+        </button>`;
       }).join('');
       document.getElementById('e-custom-box').classList.toggle('show', customBoxOpen);
     }
@@ -1124,8 +1038,8 @@
       const sel = calState.entreno.selected;
       const matches = state.routines.filter(r => r.history.includes(sel));
       document.getElementById('e-day-routines').innerHTML = matches.length ? matches.map(r => {
-        const cat = CORE_JT_CATS.find(c => c.id === r.category) || CORE_JT_CATS[5];
-        return `<div class="item-row"><div><strong>${cat.emoji} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div><div style="display:flex;gap:6px;">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm" onclick="editRoutine('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="removeRoutineDate('${r.id}','${sel}')">🗑️</button></div></div>`;
+        const cat = getActivityMeta(r.category);
+        return `<div class="item-row"><div><strong>${escapeHtml(cat.emoji)} ${escapeHtml(r.title)}</strong> <span class="badge">${escapeHtml(r.duration || '—')}</span></div><div style="display:flex;gap:6px;">${r.url ? `<a class="btn btn-sm" href="${escapeAttr(r.url)}" target="_blank" rel="noopener noreferrer">▶ Abrir</a>` : ''}<button class="btn-sm" onclick="editRoutine('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="removeRoutineDate('${r.id}','${sel}')">🗑️</button></div></div>`;
       }).join('') : '<div class="empty-msg">Sin vídeos de Juice &amp; Toya registrados este día.</div>';
     }
 
@@ -1153,10 +1067,9 @@
     function editTransaction(id) {
       const t = state.transactions.find(x => x.id === id); if (!t) return;
       const desc = prompt('Concepto:', t.desc); if (desc === null) return;
-      const amountStr = prompt('Cantidad (€):', t.amount); if (amountStr === null) return;
+      const amount = parseFloat(prompt('Cantidad (€):', t.amount));
       const dateStr = prompt('Fecha (YYYY-MM-DD):', t.date); if (dateStr === null) return;
       const typeStr = prompt('Tipo (gasto / ingreso / ahorro):', t.type); if (typeStr === null) return;
-      const amount = parseFloat(amountStr);
       if (desc.trim()) t.desc = desc.trim();
       if (!isNaN(amount) && amount > 0) t.amount = amount;
       if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) t.date = dateStr.trim();
@@ -1199,7 +1112,16 @@
     }
 
     /* REPASOS */
-    function changeMonth(key, delta) { calState[key].month += delta; if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; } if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; } if (key === 'entreno') renderEntrenoCalendar(); else renderRepasos(); }
+    function changeMonth(key, delta) {
+      calState[key].month += delta;
+      if (calState[key].month < 0) { calState[key].month = 11; calState[key].year--; }
+      if (calState[key].month > 11) { calState[key].month = 0; calState[key].year++; }
+      const map = { entreno: ['e-calendar', renderEntrenoCalendar], repaso: ['r-calendar', renderRepasos], recompensa: ['rw-calendar', renderRewardsCalendar] };
+      const [id, fn] = map[key];
+      fn();
+      const grid = document.getElementById(id);
+      if (grid) { grid.classList.remove('flip-month'); void grid.offsetWidth; grid.classList.add('flip-month'); }
+    }
     const INTERVALS = [
       { label: '+1 día', add: d => d.setDate(d.getDate()+1) }, { label: '+3 días', add: d => d.setDate(d.getDate()+3) },
       { label: '+1 semana', add: d => d.setDate(d.getDate()+7) }, { label: '+2 semanas', add: d => d.setDate(d.getDate()+14) },
@@ -1221,7 +1143,7 @@
       saveState(); renderRepasos(); toast('Repaso actualizado');
     }
     function deleteReviewSeries(seriesId) { if (!confirm('¿Eliminar toda la serie de 8 repasos?')) return; state.reviews = state.reviews.filter(x => x.seriesId !== seriesId); saveState(); renderRepasos(); toast('Serie eliminada'); }
-    function toggleReview(id) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); }
+    function toggleReview(id, rowEl) { const r = state.reviews.find(x => x.id === id); if (r) r.done = !r.done; saveState(); renderRepasos(); triggerSpin3D(rowEl); }
     function deleteReview(id) { state.reviews = state.reviews.filter(x => x.id !== id); saveState(); renderRepasos(); }
     function renderRepasos() {
       const { year, month, selected } = calState.repaso; document.getElementById('r-month-label').textContent = `${MONTHS[month]} ${year}`;
@@ -1231,14 +1153,36 @@
       for (let d=1;d<=days;d++) {
         const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
         const dots = state.reviews.filter(r => r.date === iso).slice(0,4).map(r => `<span class="dot ${r.done?'dot-green':'dot-blue'}"></span>`).join('');
-        html += `<div class="cal-day ${iso===selected?'selected':''}" onclick="calState.repaso.selected='${iso}'; renderRepasos();"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
+        html += `<div class="cal-day ${iso===selected?'selected':''}" onclick="calState.repaso.selected='${iso}'; renderRepasos(); triggerSpin3D(this);"><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
       }
       document.getElementById('r-calendar').innerHTML = html; document.getElementById('r-selected-label').textContent = formatDateES(selected);
       const list = state.reviews.filter(r => r.date === selected);
-      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);align-items:center;"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}')" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="editReview('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">🗑️</button>${r.seriesId ? `<button class="btn-sm btn-red" onclick="deleteReviewSeries('${r.seriesId}')">Serie ✕</button>` : ''}</div></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
+      document.getElementById('r-day-list').innerHTML = list.length ? list.map(r => `<div class="item-row ${r.done?'done':''}"><label style="display:flex;gap:8px;margin:0;color:var(--text);align-items:center;"><input type="checkbox" ${r.done?'checked':''} onchange="toggleReview('${r.id}', this.closest('.item-row'))" style="width:auto;"/><span class="item-name">${escapeHtml(r.topic)}</span><span class="badge">${r.label}</span></label><div style="display:flex;gap:6px;"><button class="btn-sm" onclick="editReview('${r.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReview('${r.id}')">🗑️</button>${r.seriesId ? `<button class="btn-sm btn-red" onclick="deleteReviewSeries('${r.seriesId}')">Serie ✕</button>` : ''}</div></div>`).join('') : '<div class="empty-msg">Sin repasos.</div>';
     }
 
     /* RECOMPENSAS */
+    function renderRewardsCalendar() {
+      const grid = document.getElementById('rw-calendar'), label = document.getElementById('rw-month-label');
+      if (!grid || !label) return;
+      const { year, month, selected } = calState.recompensa;
+      label.textContent = `${MONTHS[month]} ${year}`;
+      const startDow = (new Date(year, month, 1).getDay() + 6) % 7;
+      const days = new Date(year, month + 1, 0).getDate();
+      const today = todayISO();
+      let html = DOW.map((d, i) => `<div class="cal-dow ${i >= 5 ? 'weekend' : ''}">${d}</div>`).join('');
+      for (let i = 0; i < startDow; i++) html += '<div class="cal-day empty"></div>';
+      for (let d = 1; d <= days; d++) {
+        const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const items = state.pointHistory.filter(h => h.date === iso);
+        const daySum = items.reduce((a, b) => a + b.delta, 0);
+        const hasPts = items.length > 0;
+        const cls = ['cal-day', iso === today ? 'today' : '', iso === selected ? 'selected' : '', hasPts ? 'has-activity' : ''].filter(Boolean).join(' ');
+        const glow = daySum >= 0 ? '#22e58b' : '#ef4444';
+        html += `<div class="${cls}" ${hasPts ? `style="--day-glow:${glow}"` : ''} onclick="calState.recompensa.selected='${iso}'; renderRewardsCalendar(); triggerSpin3D(this);"><span class="cal-num">${d}</span>${hasPts ? `<span class="cal-pts-badge ${daySum >= 0 ? 'cal-pts-pos' : 'cal-pts-neg'}">${daySum > 0 ? '+' : ''}${daySum}</span>` : '<span></span>'}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
     function addPoints(delta, label) {
       const desc = document.getElementById('p-desc').value.trim() || label;
       state.points += delta;
@@ -1246,24 +1190,14 @@
       saveState(); document.getElementById('p-desc').value = ''; renderRecompensas(); toast(`${delta>0?'+':''}${delta} pts`);
     }
     function resetPoints() {
-      const input = prompt(
-        `Saldo actual: ${state.points} pts.\n¿A qué valor quieres restablecer los puntos totales? (0 para reiniciar)`,
-        '0'
-      );
+      const input = prompt(`Saldo actual: ${state.points} pts.\n¿A qué valor quieres restablecer los puntos totales? (0 para reiniciar)`, '0');
       if (input === null) return;
       const target = parseInt(input.trim(), 10);
       if (isNaN(target)) return toast('Introduce un número válido');
       if (!confirm(`¿Confirmas restablecer el saldo total de ${state.points} pts a ${target} pts?`)) return;
-
       const diff = target - state.points;
       state.points = target;
-      state.pointHistory.unshift({
-        id: uid(),
-        desc: `Restablecimiento de saldo (${target} pts)`,
-        delta: diff,
-        date: todayISO(),
-        time: new Date().toTimeString().slice(0,5)
-      });
+      state.pointHistory.unshift({ id: uid(), desc: `Restablecimiento de saldo (${target} pts)`, delta: diff, date: todayISO(), time: new Date().toTimeString().slice(0,5) });
       saveState(); renderRecompensas(); toast(`Saldo restablecido a ${target} pts`);
     }
     function editPointHistory(id) {
@@ -1316,12 +1250,11 @@
     function deleteReward(id) { state.rewards = state.rewards.filter(x => x.id !== id); saveState(); renderRecompensas(); }
     function clearPointHistory() { if (!confirm('¿Vaciar todo el historial?')) return; state.pointHistory = []; saveState(); renderRecompensas(); }
     function renderRecompensas() {
+      renderRewardsCalendar();
       const todayPts = state.pointHistory.filter(h => h.date === todayISO()).reduce((acc, h) => acc + h.delta, 0);
       document.getElementById('p-today').textContent = `${todayPts > 0 ? '+' : ''}${todayPts} pts`;
       document.getElementById('p-points').textContent = `${state.points} pts`;
-      document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate
-        ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.`
-        : 'Cierre automático a las 00:00 activado.';
+      document.getElementById('p-close-status').textContent = state.lastMidnightCloseDate ? `Último cierre registrado: ${formatDateES(state.lastMidnightCloseDate)} · Cierre automático a las 00:00.` : 'Cierre automático a las 00:00 activado.';
 
       const nextCard = document.getElementById('next-reward-card');
       if (state.rewards.length) {
@@ -1333,12 +1266,54 @@
         document.getElementById('next-reward-title').textContent = `🎯 Próximo premio: ${target.name}`;
         document.getElementById('next-reward-badge').textContent = diff > 0 ? `Faltan ${diff} pts (${pct}%)` : `¡Listo para canjear! (${state.points}/${target.cost})`;
         document.getElementById('next-reward-fill').style.width = `${pct}%`;
-      } else {
-        nextCard.style.display = 'none';
-      }
+      } else nextCard.style.display = 'none';
 
       document.getElementById('rw-list').innerHTML = state.rewards.length ? state.rewards.map(rw => `<div class="item-row"><div><strong>${escapeHtml(rw.name)}</strong> <span class="badge badge-gold">${rw.cost} pts</span></div><div style="display:flex;gap:6px;"><button class="btn-sm btn-gold" onclick="redeemReward('${rw.id}')">Canjear</button><button class="btn-sm" onclick="editReward('${rw.id}')">✏️</button><button class="btn-sm btn-red" onclick="deleteReward('${rw.id}')">🗑️</button></div></div>`).join('') : '<div class="empty-msg">Sin premios configurados.</div>';
       document.getElementById('p-history').innerHTML = state.pointHistory.slice(0,40).map(h => `<div class="item-row"><div>${escapeHtml(h.desc)} · ${formatDateES(h.date)}${h.time ? ` ${h.time}` : ''}</div><div style="display:flex;gap:6px;align-items:center;"><span class="badge ${h.delta>=0?'badge-green':'badge-red'}">${h.delta>0?'+':''}${h.delta} pts</span><button class="btn-sm" onclick="editPointHistory('${h.id}')">✏️</button><button class="btn-sm btn-red" onclick="deletePointHistory('${h.id}')">🗑️</button></div></div>`).join('') || '<div class="empty-msg">Sin historial.</div>';
+    }
+
+    /* GOOGLE AUTH (LISTO PARA GITHUB PAGES / HTTPS) */
+    function parseJwt(token) {
+      const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')));
+    }
+    function renderGoogleAuthUI() {
+      const slot = document.getElementById('g_btn_slot'), chip = document.getElementById('g-user-chip');
+      if (currentUser) {
+        slot.style.display = 'none'; chip.style.display = 'inline-flex';
+        document.getElementById('g-user-pic').src = currentUser.picture || '';
+        document.getElementById('g-user-name').textContent = currentUser.given_name || currentUser.name || 'Usuario';
+      } else { slot.style.display = 'block'; chip.style.display = 'none'; }
+    }
+    function handleGoogleCredential(response) {
+      try {
+        const p = parseJwt(response.credential);
+        currentUser = { sub: p.sub, name: p.name, given_name: p.given_name, email: p.email, picture: p.picture };
+        localStorage.setItem(USER_SESSION_KEY, JSON.stringify(currentUser));
+        renderGoogleAuthUI();
+        const key = getActiveStorageKey();
+        if (localStorage.getItem(key)) state = safeLoadState(key);
+        else saveState();
+        refreshActiveView();
+        toast(`Sesión iniciada como ${currentUser.given_name || currentUser.name}`);
+      } catch (e) { toast('No se pudo iniciar sesión con Google'); }
+    }
+    function googleSignOut() {
+      currentUser = null; localStorage.removeItem(USER_SESSION_KEY);
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect();
+      renderGoogleAuthUI(); state = safeLoadState(STORAGE_KEY); refreshActiveView(); toast('Sesión cerrada');
+    }
+    function initGoogleAuth() {
+      const saved = localStorage.getItem(USER_SESSION_KEY);
+      if (saved) { try { currentUser = JSON.parse(saved); state = safeLoadState(getActiveStorageKey()); } catch (e) { currentUser = null; } }
+      renderGoogleAuthUI();
+      if (GOOGLE_CLIENT_ID.startsWith('TU_CLIENT_ID_AQUI')) return;
+      const tryInit = () => {
+        if (!window.google || !google.accounts || !google.accounts.id) return setTimeout(tryInit, 250);
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+        google.accounts.id.renderButton(document.getElementById('g_btn_slot'), { theme: 'filled_black', size: 'medium', shape: 'pill', text: 'signin_with', locale: 'es' });
+      };
+      tryInit();
     }
 
     function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
@@ -1349,6 +1324,7 @@
     init3DTilt();
     updateHomeKpis();
     scheduleMidnightWatcher();
+    window.addEventListener('load', initGoogleAuth);
   </script>
 </body>
 </html>
