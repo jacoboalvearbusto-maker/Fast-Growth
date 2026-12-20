@@ -674,7 +674,6 @@
             <button class="pill-tab active" id="rep-sub-espaciados" onclick="switchRepasosSubtab('espaciados')">🗂️ Repasos espaciados</button>
             <button class="pill-tab" id="rep-sub-flashcards" onclick="switchRepasosSubtab('flashcards')">🃏 Flashcards</button>
           </div>
-          <button class="btn btn-sm btn-primary" onclick="toggleFlip('repaso-flip-stage')">🔄 Girar tarjeta 3D</button>
         </div>
       </div>
 
@@ -691,26 +690,15 @@
             </div>
           </div>
           <div class="split-3d-right">
-            <div class="flip-stage-3d" id="repaso-flip-stage">
-              <div class="card flip-face-3d flip-face-front">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                  <h3 style="margin:0;">Repasos del <span id="r-selected-label"></span></h3>
-                  <button class="btn-sm btn-cyan" onclick="toggleFlip('repaso-flip-stage')">↪ Cara B</button>
-                </div>
-                <div class="form-grid" style="margin-bottom:12px;">
-                  <div><label>Tema</label><input id="r-topic" placeholder="Ej: Historia Tema 3" /></div>
-                  <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addSpacedReview()">+ Crear serie (8 repasos)</button></div>
-                </div>
-                <div class="item-list" id="r-day-list"></div>
+            <div class="card">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                <h3 style="margin:0;">Repasos del <span id="r-selected-label"></span></h3>
               </div>
-              <div class="card flip-face-3d flip-face-back">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-                  <h3 style="margin:0;">Cara B · Referencia 3D</h3>
-                  <button class="btn-sm" onclick="toggleFlip('repaso-flip-stage')">↩ Volver a la lista</button>
-                </div>
-                <p class="routine-meta" style="margin-bottom:14px;">Vista trasera giratoria con acceso directo al Short de referencia para el efecto 3D.</p>
-                <a class="btn btn-primary" href="https://youtube.com/shorts/5C6shMOlN0w" target="_blank" rel="noopener noreferrer" style="width:100%; justify-content:center;">🎬 Abrir Short en YouTube</a>
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div><label>Tema</label><input id="r-topic" placeholder="Ej: Historia Tema 3" /></div>
+                <div><button class="btn-primary" style="width:100%; justify-content:center;" onclick="addSpacedReview()">+ Crear serie (8 repasos)</button></div>
               </div>
+              <div class="item-list" id="r-day-list"></div>
             </div>
           </div>
         </div>
