@@ -1,18 +1,3 @@
-He repasado las 26 capturas que enviaste para respetar el contraste real de cada pantalla y mantener la barra inferior en el orden **Inicio → Dinero → Entreno → Planning → Repasos**.
-
----
-
-### Paleta real detectada en tus capturas
-
-* **Capas oscuras (Inicio, Dinero, Entreno-Calendario/Hoy/Biblioteca/Añadir, Recompensas, Repasos espaciados):** fondo `#050a14` con resplandores cian/esmeralda, tarjetas `#0a1322`–`#0d1829` y acentos `#22d3ee` / `#34d399`.
-* **Capas claras (Ronda de Flexiones, Planning → Mi Día, Flashcards y modal Nueva planificación):** fondo `#f4f7fb` / `#ffffff`, bordes `#e2e8f0`, textos `#0f172a` / `#475569`, botones de acción en esmeralda `#10b981`, índigo `#4f46e5` y controles azul cielo `#0284c7`.
-* **Barra inferior flotante:** cápsula oscura con píldora activa degradada cian-esmeralda (`Inicio` → `Dinero` → `Entreno` → `Planning` → `Repasos`).
-
----
-
-### Código HTML completo (`index.html`)
-
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -23,7 +8,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
   <style>
     :root {
       --bg-dark: #050a14;
-      --bg-light: #eef2f7;
+      --bg-light: #f4f7fb;
       --cyan: #22d3ee;
       --emerald: #34d399;
     }
@@ -46,7 +31,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
       border-radius: 1.15rem;
     }
     .fg-light-surface {
-      background: #f4f7fb;
+      background: var(--bg-light);
       color: #0f172a;
       border: 1px solid #dbe3ee;
       border-radius: 1.25rem;
@@ -104,7 +89,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
   </style>
 </head>
 <body class="min-h-screen pb-28">
-  <!-- Cabecera original -->
+  <!-- Cabecera fija -->
   <header class="sticky top-0 z-40 px-4 pt-3">
     <div class="max-w-5xl mx-auto glass-bar rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -294,7 +279,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
       </div>
     </section>
 
-    <!-- ENTRENO (oscuro en Calendario/Hoy/Biblioteca/Añadir; claro en Flexiones) -->
+    <!-- ENTRENO (mixto) -->
     <section id="view-entreno" class="view hidden space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full glass-bar text-xs text-slate-200">← Inicio</button>
@@ -442,7 +427,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
       </div>
     </section>
 
-    <!-- PLANNING (Mi Día claro original; Recompensas oscuro original) -->
+    <!-- PLANNING (Mi Día claro; Recompensas oscuro) -->
     <section id="view-planning" class="view hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -602,7 +587,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
       </div>
     </section>
 
-    <!-- MIS REPASOS (espaciados oscuro; Flashcards claro original) -->
+    <!-- MIS REPASOS (espaciados oscuro; Flashcards claro) -->
     <section id="view-repasos" class="view hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -667,7 +652,7 @@ He repasado las 26 capturas que enviaste para respetar el contraste real de cada
     </section>
   </main>
 
-  <!-- Modal Nueva Planificación (claro original) -->
+  <!-- Modal Nueva Planificación -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-slate-900">Nueva planificación</h3>
