@@ -1,172 +1,207 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fast Growth</title>
+  <meta name="description" content="Fast Growth: panel de productividad personal para entrenar, controlar gastos y ahorros, planificar tu día y organizar repasos con flashcards." />
+  <meta name="robots" content="index, follow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
-      background: #070b14;
-      color: #f1f5f9;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
     }
-    .glass {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      backdrop-filter: blur(12px);
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
     }
-    .nav-pill-active {
-      background: linear-gradient(90deg, #06b6d4 0%, #10b981 100%);
-      color: #041019;
-      font-weight: 700;
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
     }
   </style>
 </head>
-<body class="min-h-screen pb-28">
-  <div class="max-w-5xl mx-auto px-4 pt-6 space-y-6">
-    <!-- Cabecera -->
-    <header class="flex flex-wrap items-center justify-between gap-3">
+<body class="min-h-screen antialiased">
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
       <div>
-        <h1 class="text-2xl font-bold tracking-tight">Fast Growth</h1>
-        <p class="text-xs text-slate-400">Crear · Conectar · Evolucionar</p>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Fast Growth</h1>
+        <p class="text-sm text-slate-500">Productividad personal, entrenos, finanzas y repasos en local.</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="px-3 py-1.5 rounded-full glass text-xs">
-          Puntos: <strong id="pointsValue" class="text-emerald-400">0</strong>
-        </span>
-        <button id="exportBtn" type="button" class="px-3 py-1.5 rounded-full glass text-xs hover:border-cyan-400/50">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-sm">
+          <span class="text-slate-500">Puntos hoy:</span>
+          <span id="dailyPoints" class="font-semibold text-slate-900 ml-1">0</span>
+        </div>
+        <button id="exportJsonBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium transition">
           Exportar JSON
         </button>
-        <label class="px-3 py-1.5 rounded-full glass text-xs hover:border-cyan-400/50 cursor-pointer">
+        <label class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium transition cursor-pointer">
           Importar JSON
-          <input id="importInput" type="file" accept=".json,application/json" class="hidden" />
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
-        <button id="closeDayBtn" type="button" class="px-3 py-1.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-medium">
+        <button id="closeDayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-medium transition">
           Cerrar día
         </button>
       </div>
     </header>
 
-    <div id="toast" class="hidden px-4 py-2.5 rounded-2xl text-xs font-medium border"></div>
+    <!-- Navigation -->
+    <nav class="flex flex-wrap gap-2 mb-6" aria-label="Secciones principales">
+      <button data-tab="planning" type="button" class="nav-btn tab-active px-4 py-2 rounded-xl text-sm font-medium transition border border-slate-200">
+        Planning
+      </button>
+      <button data-tab="entrenos" type="button" class="nav-btn bg-white text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-medium transition border border-slate-200">
+        Entrenos
+      </button>
+      <button data-tab="flashcards" type="button" class="nav-btn bg-white text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-medium transition border border-slate-200">
+        Flashcards
+      </button>
+      <button data-tab="dinero" type="button" class="nav-btn bg-white text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-xl text-sm font-medium transition border border-slate-200">
+        Dinero
+      </button>
+    </nav>
 
-    <!-- INICIO -->
-    <section id="view-inicio" class="view space-y-4">
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Tareas pendientes</p>
-          <p id="kpiTasks" class="text-2xl font-bold mt-1">0</p>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Balance</p>
-          <p id="kpiBalance" class="text-2xl font-bold text-emerald-400 mt-1">0,00 €</p>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Vídeos J&T / Entreno</p>
-          <p id="kpiVideos" class="text-2xl font-bold text-cyan-400 mt-1">0</p>
-        </div>
-        <div class="glass rounded-2xl p-4">
-          <p class="text-xs text-slate-400">Récord flexiones</p>
-          <p id="kpiPushups" class="text-2xl font-bold mt-1">0</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- DINERO -->
-    <section id="view-dinero" class="view hidden space-y-4">
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold">Dinero</h2>
-        <form id="moneyForm" class="flex flex-col sm:flex-row gap-2">
-          <input id="moneyDesc" type="text" required placeholder="Concepto" class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <input id="moneyAmount" type="number" step="0.01" min="0.01" required placeholder="Importe €" class="w-32 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <select id="moneyType" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm">
-            <option value="ingreso">Ingreso / Ahorro</option>
-            <option value="gasto">Gasto</option>
-          </select>
-          <button type="submit" class="px-4 py-2 rounded-xl nav-pill-active text-sm">Guardar</button>
-        </form>
-        <ul id="moneyList" class="space-y-2"></ul>
-      </div>
-    </section>
-
-    <!-- ENTRENO -->
-    <section id="view-entreno" class="view hidden space-y-4">
-      <div class="glass rounded-2xl p-5 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold">Flexiones (1 ronda)</h2>
-          <span id="pushupBestBadge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800">Récord: 0</span>
-        </div>
-        <form id="pushupForm" class="flex gap-2">
-          <input id="pushupReps" type="number" min="1" required placeholder="Repeticiones" class="w-40 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl nav-pill-active text-sm">Registrar</button>
-        </form>
-        <ul id="pushupList" class="text-xs text-slate-300 space-y-1"></ul>
-      </div>
-
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <div>
-          <h2 class="text-lg font-semibold">Biblioteca de vídeos</h2>
-          <p class="text-xs text-slate-400">Sin enlaces duplicados. La marca <strong>Repetido (2 días)</strong> solo sale si se hace 2+ veces en 48 h.</p>
-        </div>
-        <form id="videoForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-          <input id="videoTitle" type="text" required placeholder="Título (ej. Juice & Toya Full Body)" class="sm:col-span-4 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <input id="videoUrl" type="url" required placeholder="https://youtu.be/..." class="sm:col-span-5 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <select id="videoCat" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm">
-            <option value="Cardio">Cardio</option>
-            <option value="Calistenia">Calistenia</option>
-            <option value="Fuerza">Fuerza</option>
-            <option value="HIIT">HIIT</option>
-            <option value="Movilidad">Movilidad</option>
-          </select>
-          <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl nav-pill-active text-sm">+</button>
-        </form>
-        <div id="catBar" class="flex flex-wrap gap-2"></div>
-        <ul id="videoList" class="space-y-2"></ul>
-      </div>
-    </section>
+    <!-- Toast Notice -->
+    <div id="noticeBar" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-medium border"></div>
 
     <!-- PLANNING -->
-    <section id="view-planning" class="view hidden space-y-4">
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold">Planning del día</h2>
-        <form id="taskForm" class="flex flex-col sm:flex-row gap-2">
-          <input id="taskTitle" type="text" required placeholder="Nueva tarea..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <select id="taskPriority" class="px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm">
+    <section id="tab-planning" class="tab-panel space-y-4">
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold mb-1">Tareas del día</h2>
+        <p class="text-xs text-slate-500 mb-4">Normal +10 pts · Importante +20 pts · Urgente +30 pts · Sin completar al cerrar: -40 pts.</p>
+        <form id="taskForm" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="taskTitle" type="text" required placeholder="Ej: Estudiar tema 3, grabar oratoria..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10" />
+          <select id="taskPriority" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
             <option value="normal">Normal (+10)</option>
             <option value="importante">Importante (+20)</option>
             <option value="urgente">Urgente (+30)</option>
           </select>
-          <button type="submit" class="px-4 py-2 rounded-xl nav-pill-active text-sm">Añadir</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            Añadir
+          </button>
         </form>
         <ul id="taskList" class="space-y-2"></ul>
       </div>
-      <div class="glass rounded-2xl p-5">
-        <h3 class="text-sm font-semibold mb-2">Historial de cierres</h3>
-        <ul id="dayLogs" class="text-xs text-slate-400 space-y-1"></ul>
+
+      <div class="card p-5">
+        <h3 class="text-sm font-semibold text-slate-800 mb-2">Historial de cierres</h3>
+        <ul id="dayLogList" class="space-y-1.5 text-xs text-slate-600"></ul>
       </div>
     </section>
 
-    <!-- REPASOS (FLASHCARDS) -->
-    <section id="view-repasos" class="view hidden space-y-4">
-      <div class="glass rounded-2xl p-5 space-y-4">
-        <h2 class="text-lg font-semibold">Repasos (Flashcards)</h2>
-        <form id="reviewForm" class="flex flex-col sm:flex-row gap-2">
-          <input id="reviewTopic" type="text" required placeholder="Concepto o pregunta..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-sm" />
-          <button type="submit" class="px-4 py-2 rounded-xl nav-pill-active text-sm">Programar</button>
+    <!-- ENTRENOS -->
+    <section id="tab-entrenos" class="tab-panel hidden space-y-4">
+      <!-- Flexiones 1 ronda -->
+      <div class="card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-semibold">Flexiones (1 ronda)</h2>
+            <p class="text-xs text-slate-500">Registro directo de tu única ronda de flexiones.</p>
+          </div>
+          <span id="pushupBest" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">Récord: 0</span>
+        </div>
+        <form id="pushupForm" class="flex gap-2 mb-3">
+          <input id="pushupReps" type="number" min="1" required placeholder="Repeticiones" class="w-40 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            Registrar
+          </button>
+        </form>
+        <ul id="pushupHistory" class="space-y-1.5 text-sm text-slate-700"></ul>
+      </div>
+
+      <!-- Vídeos de entreno -->
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold mb-1">Biblioteca de vídeos de entreno</h2>
+        <p class="text-xs text-slate-500 mb-4">
+          No se permiten enlaces duplicados. La marca de <strong>Repetido (2 días)</strong> solo aparece si se hace 2 o más veces en las últimas 48 h.
+        </p>
+        <form id="videoForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
+          <input id="videoTitle" type="text" required placeholder="Nombre (ej: Juice & Toya Full Body)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <input id="videoUrl" type="url" required placeholder="https://www.youtube.com/watch?v=..." class="sm:col-span-5 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <select id="videoCategory" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="Cardio">Cardio</option>
+            <option value="Calistenia">Calistenia</option>
+            <option value="Fuerza">Fuerza</option>
+            <option value="HIIT">HIIT</option>
+            <option value="Abdominales">Abdominales</option>
+            <option value="Movilidad">Movilidad</option>
+          </select>
+          <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            +
+          </button>
+        </form>
+
+        <div class="flex flex-wrap gap-2 mb-4" id="categoryFilters">
+          <button data-cat="Todas" type="button" class="cat-btn tab-active px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Todas</button>
+          <button data-cat="Cardio" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Cardio</button>
+          <button data-cat="Calistenia" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Calistenia</button>
+          <button data-cat="Fuerza" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Fuerza</button>
+          <button data-cat="HIIT" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">HIIT</button>
+          <button data-cat="Abdominales" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Abdominales</button>
+          <button data-cat="Movilidad" type="button" class="cat-btn bg-white text-slate-600 px-3 py-1 rounded-lg text-xs font-medium border border-slate-200">Movilidad</button>
+        </div>
+
+        <ul id="videoList" class="space-y-2"></ul>
+      </div>
+    </section>
+
+    <!-- FLASHCARDS -->
+    <section id="tab-flashcards" class="tab-panel hidden space-y-4">
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold mb-1">Flashcards y repasos espaciados</h2>
+        <p class="text-xs text-slate-500 mb-4">Intervalos: 1d, 3d, 7d, 14d, 30d, 90d, 180d, 365d.</p>
+        <form id="reviewForm" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="reviewTopic" type="text" required placeholder="Tema o pregunta de repaso" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            Programar repaso
+          </button>
         </form>
         <ul id="reviewList" class="space-y-2"></ul>
       </div>
     </section>
-  </div>
 
-  <!-- Barra inferior: Inicio -> Dinero -> Entreno -> Planning -> Repasos -->
-  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 glass rounded-full px-2 py-1.5 flex items-center gap-1 shadow-2xl">
-    <button data-view="inicio" type="button" class="tab-btn nav-pill-active px-3.5 py-2 rounded-full text-xs whitespace-nowrap">🏠 Inicio</button>
-    <button data-view="dinero" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">💰 Dinero</button>
-    <button data-view="entreno" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">🏋️ Entreno</button>
-    <button data-view="planning" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">📅 Planning</button>
-    <button data-view="repasos" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">📁 Repasos</button>
-  </nav>
+    <!-- DINERO -->
+    <section id="tab-dinero" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card p-4">
+          <p class="text-xs text-slate-500">Ingresos / Ahorros</p>
+          <p id="totalIncome" class="text-xl font-bold text-emerald-700 mt-1">0.00 €</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs text-slate-500">Gastos</p>
+          <p id="totalExpense" class="text-xl font-bold text-rose-700 mt-1">0.00 €</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs text-slate-500">Balance</p>
+          <p id="totalBalance" class="text-xl font-bold text-slate-900 mt-1">0.00 €</p>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h2 class="text-lg font-semibold mb-3">Registrar movimiento</h2>
+        <form id="moneyForm" class="flex flex-col sm:flex-row gap-2 mb-4">
+          <input id="moneyDesc" type="text" required placeholder="Concepto" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <input id="moneyAmount" type="number" step="0.01" min="0.01" required placeholder="Importe (€)" class="w-32 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          <select id="moneyType" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="ingreso">Ingreso / Ahorro</option>
+            <option value="gasto">Gasto</option>
+          </select>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition">
+            Guardar
+          </button>
+        </form>
+        <ul id="moneyList" class="space-y-2"></ul>
+      </div>
+    </section>
+  </div>
 
   <script>
     (function () {
@@ -174,16 +209,16 @@
       const LEGACY_KEYS = ['fast_grow_state', 'fastGrowData'];
       const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
       const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-      const INTERVALS = [1, 3, 7, 14, 30, 90, 180, 365];
-      const PTS = { normal: 10, importante: 20, urgente: 30 };
-      const CATEGORIES = ['Todas', 'Cardio', 'Calistenia', 'Fuerza', 'HIIT', 'Movilidad'];
+      const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 90, 180, 365];
+      const PRIORITY_POINTS = { normal: 10, importante: 20, urgente: 30 };
 
-      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      function makeId() {
+        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+      }
 
-      function getVideoKey(raw) {
+      function getVideoKey(rawUrl) {
         try {
-          const u = new URL(String(raw).trim());
+          const u = new URL(String(rawUrl).trim());
           const host = u.hostname.replace(/^www\./, '').toLowerCase();
           if (host === 'youtu.be') {
             const id = u.pathname.slice(1).split('/')[0];
@@ -198,293 +233,494 @@
             }
           }
           return 'url:' + host + u.pathname.replace(/\/+$/, '').toLowerCase();
-        } catch {
-          return 'raw:' + String(raw).trim().toLowerCase();
+        } catch (e) {
+          return 'raw:' + String(rawUrl).trim().toLowerCase();
         }
       }
 
-      function defaultState() {
-        return { points: 0, tasks: [], dayLogs: [], money: [], pushups: [], videos: [], reviews: [] };
+      function createDefaultState() {
+        return {
+          points: 0,
+          tasks: [],
+          dayLogs: [],
+          pushups: [],
+          videos: [],
+          reviews: [],
+          money: []
+        };
+      }
+
+      function normalizeState(parsed) {
+        const base = createDefaultState();
+        if (!parsed || typeof parsed !== 'object') return base;
+        const videos = Array.isArray(parsed.videos) ? parsed.videos.map(function (v) {
+          return {
+            id: v.id || makeId(),
+            title: String(v.title || 'Vídeo sin título'),
+            url: String(v.url || ''),
+            videoKey: v.videoKey || getVideoKey(v.url || ''),
+            category: String(v.category || 'Cardio'),
+            addedAt: typeof v.addedAt === 'number' ? v.addedAt : Date.now(),
+            completions: Array.isArray(v.completions) ? v.completions.filter(function (ts) { return typeof ts === 'number'; }) : []
+          };
+        }) : [];
+
+        return {
+          points: Number.isFinite(Number(parsed.points)) ? Number(parsed.points) : 0,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          dayLogs: Array.isArray(parsed.dayLogs) ? parsed.dayLogs : [],
+          pushups: Array.isArray(parsed.pushups) ? parsed.pushups : [],
+          videos: videos,
+          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+          money: Array.isArray(parsed.money) ? parsed.money : []
+        };
       }
 
       function loadState() {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          for (const k of LEGACY_KEYS) {
-            const v = localStorage.getItem(k);
-            if (v) { raw = v; break; }
-          }
-        }
-        if (!raw) return defaultState();
+        let raw = null;
         try {
-          const p = JSON.parse(raw);
-          return {
-            points: Number(p.points) || 0,
-            tasks: Array.isArray(p.tasks) ? p.tasks : [],
-            dayLogs: Array.isArray(p.dayLogs) ? p.dayLogs : [],
-            money: Array.isArray(p.money) ? p.money : [],
-            pushups: Array.isArray(p.pushups) ? p.pushups : [],
-            videos: Array.isArray(p.videos) ? p.videos.map((v) => ({
-              ...v,
-              videoKey: v.videoKey || getVideoKey(v.url || ''),
-              completions: Array.isArray(v.completions) ? v.completions : []
-            })) : [],
-            reviews: Array.isArray(p.reviews) ? p.reviews : []
-          };
-        } catch {
-          return defaultState();
+          raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            for (let i = 0; i < LEGACY_KEYS.length; i++) {
+              const legacy = localStorage.getItem(LEGACY_KEYS[i]);
+              if (legacy) {
+                raw = legacy;
+                break;
+              }
+            }
+          }
+          if (!raw) return createDefaultState();
+          return normalizeState(JSON.parse(raw));
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          const serialized = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          localStorage.setItem(LEGACY_KEYS[0], serialized);
+        } catch (e) {
+          showNotice('No se pudo guardar en localStorage.', 'error');
         }
       }
 
       let state = loadState();
-      let activeCat = 'Todas';
+      let activeVideoCategory = 'Todas';
+      let noticeTimer = null;
 
-      function save() {
-        const s = JSON.stringify(state);
-        localStorage.setItem(STORAGE_KEY, s);
-        localStorage.setItem(LEGACY_KEYS[0], s);
+      function showNotice(msg, type) {
+        const bar = document.getElementById('noticeBar');
+        bar.textContent = msg;
+        bar.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-medium border ';
+        if (type === 'error') {
+          bar.className += 'bg-rose-50 text-rose-800 border-rose-200';
+        } else if (type === 'success') {
+          bar.className += 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        } else {
+          bar.className += 'bg-amber-50 text-amber-800 border-amber-200';
+        }
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () {
+          bar.classList.add('hidden');
+        }, 4000);
       }
 
-      function toast(msg, kind = 'ok') {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.className = 'px-4 py-2.5 rounded-2xl text-xs font-medium border ' + (
-          kind === 'err' ? 'bg-rose-500/15 border-rose-400/40 text-rose-200'
-          : kind === 'warn' ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
-          : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-        );
-        clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.add('hidden'), 3500);
+      function getRecentCompletions(video) {
+        const now = Date.now();
+        const history = Array.isArray(video.completions) ? video.completions : [];
+        return history.filter(function (ts) { return now - ts <= TWO_DAYS_MS; });
       }
 
-      // Navegación
-      document.querySelectorAll('.tab-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const v = btn.dataset.view;
-          document.querySelectorAll('.tab-btn').forEach((b) => {
-            b.className = 'tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap';
-          });
-          btn.className = 'tab-btn nav-pill-active px-3.5 py-2 rounded-full text-xs whitespace-nowrap';
-          document.querySelectorAll('.view').forEach((s) => s.classList.add('hidden'));
-          document.getElementById('view-' + v).classList.remove('hidden');
+      function formatDate(ts) {
+        return new Date(ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
         });
-      });
+      }
 
-      // Export / Import
-      document.getElementById('exportBtn').addEventListener('click', () => {
+      // Export / Import JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', function () {
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'fast-growth-' + new Date().toISOString().slice(0, 10) + '.json';
+        a.download = 'fast-growth-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
         URL.revokeObjectURL(url);
-        toast('JSON exportado.');
+        showNotice('Copia de seguridad exportada en JSON.', 'success');
       });
 
-      document.getElementById('importInput').addEventListener('change', (e) => {
-        const f = e.target.files?.[0];
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
+      document.getElementById('importJsonInput').addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
           try {
-            localStorage.setItem(STORAGE_KEY, String(r.result));
-            state = loadState();
-            save();
+            const imported = JSON.parse(String(reader.result || '{}'));
+            state = normalizeState(imported);
+            saveState();
             renderAll();
-            toast('JSON importado.');
-          } catch { toast('JSON inválido.', 'err'); }
+            showNotice('Datos importados correctamente.', 'success');
+          } catch (err) {
+            showNotice('El archivo JSON no es válido.', 'error');
+          }
         };
-        r.readAsText(f);
+        reader.readAsText(file);
         e.target.value = '';
       });
 
+      // Tabs
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.nav-btn').forEach(function (b) {
+            b.classList.remove('tab-active');
+            b.classList.add('bg-white', 'text-slate-700');
+          });
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-slate-700');
+
+          document.querySelectorAll('.tab-panel').forEach(function (p) {
+            p.classList.add('hidden');
+          });
+          document.getElementById('tab-' + target).classList.remove('hidden');
+        });
+      });
+
       // Planning
-      document.getElementById('taskForm').addEventListener('submit', (e) => {
+      function renderPlanning() {
+        document.getElementById('dailyPoints').textContent = state.points;
+        const list = document.getElementById('taskList');
+        list.innerHTML = '';
+        if (state.tasks.length === 0) {
+          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay tareas pendientes hoy.</li>';
+        } else {
+          state.tasks.forEach(function (task) {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+            li.innerHTML =
+              '<label class="flex items-center gap-3 flex-1 cursor-pointer">' +
+                '<input type="checkbox" ' + (task.done ? 'checked' : '') + ' class="w-4 h-4 rounded accent-slate-900" />' +
+                '<span class="text-sm ' + (task.done ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(task.title) + '</span>' +
+                '<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 uppercase">' + escapeHtml(task.priority) + '</span>' +
+              '</label>' +
+              '<button type="button" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2">Eliminar</button>';
+            li.querySelector('input').addEventListener('change', function (e) {
+              const pts = PRIORITY_POINTS[task.priority] || 10;
+              if (e.target.checked && !task.done) {
+                task.done = true;
+                state.points += pts;
+              } else if (!e.target.checked && task.done) {
+                task.done = false;
+                state.points -= pts;
+              }
+              saveState();
+              renderPlanning();
+            });
+            li.querySelector('button').addEventListener('click', function () {
+              state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
+              saveState();
+              renderPlanning();
+            });
+            list.appendChild(li);
+          });
+        }
+
+        const logList = document.getElementById('dayLogList');
+        logList.innerHTML = '';
+        if (state.dayLogs.length === 0) {
+          logList.innerHTML = '<li class="text-slate-400">Aún no has cerrado ningún día.</li>';
+          return;
+        }
+        state.dayLogs.slice(0, 7).forEach(function (entry) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between py-1 border-b border-slate-100 last:border-0';
+          li.innerHTML = '<span>' + escapeHtml(entry.summary) + '</span><span class="text-slate-400">' + formatDate(entry.at) + '</span>';
+          logList.appendChild(li);
+        });
+      }
+
+      document.getElementById('taskForm').addEventListener('submit', function (e) {
         e.preventDefault();
         const title = document.getElementById('taskTitle').value.trim();
         const priority = document.getElementById('taskPriority').value;
         if (!title) return;
-        state.tasks.unshift({ id: uid(), title, priority, done: false });
+        state.tasks.unshift({ id: makeId(), title: title, priority: priority, done: false });
         document.getElementById('taskTitle').value = '';
-        save(); renderAll();
+        saveState();
+        renderPlanning();
       });
 
-      document.getElementById('closeDayBtn').addEventListener('click', () => {
-        const pending = state.tasks.filter((t) => !t.done).length;
-        const done = state.tasks.filter((t) => t.done).length;
+      document.getElementById('closeDayBtn').addEventListener('click', function () {
+        const pending = state.tasks.filter(function (t) { return !t.done; }).length;
+        const done = state.tasks.filter(function (t) { return t.done; }).length;
+        let summary = 'Completadas: ' + done + ', pendientes: 0 (puntos: ' + state.points + ')';
         if (pending > 0) {
-          const pen = pending * 40;
-          state.points -= pen;
-          state.dayLogs.unshift({ at: Date.now(), text: `Hechas: ${done}, pendientes: ${pending} (-${pen} pts)` });
-          toast(`Día cerrado (-${pen} pts).`, 'err');
+          const penalty = pending * 40;
+          state.points -= penalty;
+          summary = 'Completadas: ' + done + ', pendientes: ' + pending + ' (-' + penalty + ' pts · total: ' + state.points + ')';
+          showNotice('Día cerrado: ' + pending + ' sin completar (-' + penalty + ' pts).', 'error');
         } else {
-          state.dayLogs.unshift({ at: Date.now(), text: `Día perfecto (${done} hechas)` });
-          toast('Día cerrado sin penalización.');
+          showNotice('Día cerrado perfecto. ¡Todo completado!', 'success');
         }
+        state.dayLogs.unshift({ id: makeId(), summary: summary, at: Date.now() });
         state.tasks = [];
-        save(); renderAll();
+        saveState();
+        renderPlanning();
+      });
+
+      // Pushups
+      function renderPushups() {
+        const best = state.pushups.reduce(function (max, item) {
+          return Math.max(max, Number(item.reps) || 0);
+        }, 0);
+        document.getElementById('pushupBest').textContent = 'Récord: ' + best;
+        const list = document.getElementById('pushupHistory');
+        list.innerHTML = '';
+        if (state.pushups.length === 0) {
+          list.innerHTML = '<li class="text-slate-400 text-xs">Aún no hay rondas registradas.</li>';
+          return;
+        }
+        state.pushups.slice(0, 7).forEach(function (entry) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0';
+          li.innerHTML = '<span><strong>' + Number(entry.reps) + '</strong> flexiones</span><span class="text-xs text-slate-400">' + formatDate(entry.at) + '</span>';
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('pushupForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const reps = Number(document.getElementById('pushupReps').value);
+        if (!reps || reps < 1) return;
+        state.pushups.unshift({ id: makeId(), reps: reps, at: Date.now() });
+        document.getElementById('pushupReps').value = '';
+        saveState();
+        renderPushups();
+        showNotice('Registradas ' + reps + ' flexiones en tu ronda única.', 'success');
+      });
+
+      // Videos (Sin enlaces duplicados + "Repetido (2 días)" solo si se hace en 48h)
+      function renderVideos() {
+        const list = document.getElementById('videoList');
+        list.innerHTML = '';
+        const filtered = activeVideoCategory === 'Todas'
+          ? state.videos
+          : state.videos.filter(function (v) { return v.category === activeVideoCategory; });
+
+        if (filtered.length === 0) {
+          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay vídeos en esta categoría.</li>';
+          return;
+        }
+
+        filtered.forEach(function (video) {
+          const recentCount = getRecentCompletions(video).length;
+          const isRepeated2Days = recentCount >= 2;
+          const li = document.createElement('li');
+          li.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50';
+          li.innerHTML =
+            '<div class="min-w-0">' +
+              '<div class="flex flex-wrap items-center gap-2">' +
+                '<a href="' + escapeHtml(video.url) + '" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-slate-900 hover:underline truncate">' +
+                  escapeHtml(video.title) +
+                '</a>' +
+                '<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">' + escapeHtml(video.category) + '</span>' +
+                (isRepeated2Days
+                  ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-800 font-semibold">Repetido (2 días)</span>'
+                  : '') +
+              '</div>' +
+              '<p class="text-xs text-slate-500 mt-0.5">' +
+                'Hecho en últimas 48 h: ' + recentCount + ' ' + (recentCount === 1 ? 'vez' : 'veces') +
+              '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 shrink-0">' +
+              '<button type="button" class="mark-done px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">Hecho hoy</button>' +
+              '<button type="button" class="del-video px-2 py-1.5 text-xs text-rose-600 hover:text-rose-800 font-medium">Eliminar</button>' +
+            '</div>';
+
+          li.querySelector('.mark-done').addEventListener('click', function () {
+            if (!Array.isArray(video.completions)) video.completions = [];
+            video.completions.push(Date.now());
+            video.completions = video.completions.filter(function (ts) { return Date.now() - ts <= THIRTY_DAYS_MS; });
+            saveState();
+            renderVideos();
+            const nowRecent = getRecentCompletions(video).length;
+            if (nowRecent >= 2) {
+              showNotice('"' + video.title + '" marcado como Repetido (hecho ' + nowRecent + ' veces en 2 días).', 'info');
+            } else {
+              showNotice('Entreno registrado: ' + video.title + '.', 'success');
+            }
+          });
+
+          li.querySelector('.del-video').addEventListener('click', function () {
+            state.videos = state.videos.filter(function (v) { return v.id !== video.id; });
+            saveState();
+            renderVideos();
+          });
+
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('videoForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const title = document.getElementById('videoTitle').value.trim();
+        const url = document.getElementById('videoUrl').value.trim();
+        const category = document.getElementById('videoCategory').value;
+        if (!title || !url) return;
+
+        const key = getVideoKey(url);
+        const exists = state.videos.some(function (v) {
+          return (v.videoKey || getVideoKey(v.url)) === key;
+        });
+        if (exists) {
+          showNotice('Ese vídeo ya está guardado. No se permiten enlaces repetidos.', 'error');
+          return;
+        }
+
+        state.videos.unshift({
+          id: makeId(),
+          title: title,
+          url: url,
+          videoKey: key,
+          category: category,
+          addedAt: Date.now(),
+          completions: []
+        });
+        document.getElementById('videoTitle').value = '';
+        document.getElementById('videoUrl').value = '';
+        saveState();
+        renderVideos();
+        showNotice('Vídeo añadido correctamente.', 'success');
+      });
+
+      document.querySelectorAll('.cat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeVideoCategory = btn.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach(function (b) {
+            b.classList.remove('tab-active');
+            b.classList.add('bg-white', 'text-slate-600');
+          });
+          btn.classList.add('tab-active');
+          btn.classList.remove('bg-white', 'text-slate-600');
+          renderVideos();
+        });
+      });
+
+      // Flashcards / Repasos
+      function renderReviews() {
+        const list = document.getElementById('reviewList');
+        list.innerHTML = '';
+        if (state.reviews.length === 0) {
+          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No tienes repasos programados.</li>';
+          return;
+        }
+        state.reviews.forEach(function (r) {
+          const nextDays = REVIEW_INTERVALS[r.stage] !== undefined ? REVIEW_INTERVALS[r.stage] : REVIEW_INTERVALS[REVIEW_INTERVALS.length - 1];
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+          li.innerHTML =
+            '<div>' +
+              '<p class="text-sm font-medium text-slate-800">' + escapeHtml(r.topic) + '</p>' +
+              '<p class="text-xs text-slate-500">Fase ' + (r.stage + 1) + '/' + REVIEW_INTERVALS.length + ' · Próximo repaso: ' + formatDate(r.nextDue) + ' (+' + nextDays + 'd)</p>' +
+            '</div>' +
+            '<div class="flex gap-2">' +
+              '<button type="button" class="advance-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">Repasado</button>' +
+              '<button type="button" class="del-btn text-xs text-rose-600 px-2">Eliminar</button>' +
+            '</div>';
+          li.querySelector('.advance-btn').addEventListener('click', function () {
+            r.stage = Math.min(r.stage + 1, REVIEW_INTERVALS.length - 1);
+            r.nextDue = Date.now() + REVIEW_INTERVALS[r.stage] * 24 * 60 * 60 * 1000;
+            saveState();
+            renderReviews();
+          });
+          li.querySelector('.del-btn').addEventListener('click', function () {
+            state.reviews = state.reviews.filter(function (item) { return item.id !== r.id; });
+            saveState();
+            renderReviews();
+          });
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('reviewForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const topic = document.getElementById('reviewTopic').value.trim();
+        if (!topic) return;
+        state.reviews.unshift({
+          id: makeId(),
+          topic: topic,
+          stage: 0,
+          nextDue: Date.now() + REVIEW_INTERVALS[0] * 24 * 60 * 60 * 1000
+        });
+        document.getElementById('reviewTopic').value = '';
+        saveState();
+        renderReviews();
       });
 
       // Dinero
-      document.getElementById('moneyForm').addEventListener('submit', (e) => {
+      function renderMoney() {
+        let inc = 0;
+        let exp = 0;
+        const list = document.getElementById('moneyList');
+        list.innerHTML = '';
+
+        state.money.forEach(function (m) {
+          const amt = Number(m.amount) || 0;
+          if (m.type === 'ingreso') inc += amt;
+          else exp += amt;
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+          li.innerHTML =
+            '<div>' +
+              '<p class="text-sm font-medium text-slate-800">' + escapeHtml(m.desc) + '</p>' +
+              '<p class="text-xs text-slate-400">' + formatDate(m.at) + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-3">' +
+              '<span class="text-sm font-semibold ' + (m.type === 'ingreso' ? 'text-emerald-700' : 'text-rose-700') + '">' +
+                (m.type === 'ingreso' ? '+' : '-') + amt.toFixed(2) + ' €' +
+              '</span>' +
+              '<button type="button" class="text-xs text-slate-400 hover:text-rose-600">✕</button>' +
+            '</div>';
+          li.querySelector('button').addEventListener('click', function () {
+            state.money = state.money.filter(function (item) { return item.id !== m.id; });
+            saveState();
+            renderMoney();
+          });
+          list.appendChild(li);
+        });
+
+        document.getElementById('totalIncome').textContent = inc.toFixed(2) + ' €';
+        document.getElementById('totalExpense').textContent = exp.toFixed(2) + ' €';
+        document.getElementById('totalBalance').textContent = (inc - exp).toFixed(2) + ' €';
+      }
+
+      document.getElementById('moneyForm').addEventListener('submit', function (e) {
         e.preventDefault();
         const desc = document.getElementById('moneyDesc').value.trim();
         const amount = Number(document.getElementById('moneyAmount').value);
         const type = document.getElementById('moneyType').value;
-        if (!desc || !amount) return;
-        state.money.unshift({ id: uid(), desc, amount, type, at: Date.now() });
+        if (!desc || !amount || amount <= 0) return;
+        state.money.unshift({ id: makeId(), desc: desc, amount: amount, type: type, at: Date.now() });
         document.getElementById('moneyDesc').value = '';
         document.getElementById('moneyAmount').value = '';
-        save(); renderAll();
-      });
-
-      // Flexiones
-      document.getElementById('pushupForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const reps = Number(document.getElementById('pushupReps').value);
-        if (!reps) return;
-        state.pushups.unshift({ id: uid(), reps, at: Date.now() });
-        document.getElementById('pushupReps').value = '';
-        save(); renderAll();
-      });
-
-      // Vídeos
-      document.getElementById('videoForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const title = document.getElementById('videoTitle').value.trim();
-        const url = document.getElementById('videoUrl').value.trim();
-        const category = document.getElementById('videoCat').value;
-        if (!title || !url) return;
-        const videoKey = getVideoKey(url);
-        if (state.videos.some((v) => (v.videoKey || getVideoKey(v.url)) === videoKey)) {
-          toast('Enlace duplicado: ya está en tu biblioteca.', 'err');
-          return;
-        }
-        state.videos.unshift({ id: uid(), title, url, videoKey, category, completions: [] });
-        document.getElementById('videoTitle').value = '';
-        document.getElementById('videoUrl').value = '';
-        save(); renderAll();
-        toast('Vídeo añadido.');
-      });
-
-      // Repasos
-      document.getElementById('reviewForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const topic = document.getElementById('reviewTopic').value.trim();
-        if (!topic) return;
-        state.reviews.unshift({ id: uid(), topic, stage: 0, nextDue: Date.now() + INTERVALS[0] * 86400000 });
-        document.getElementById('reviewTopic').value = '';
-        save(); renderAll();
+        saveState();
+        renderMoney();
       });
 
       function renderAll() {
-        document.getElementById('pointsValue').textContent = state.points;
-
-        // KPIs
-        const inc = state.money.filter((m) => m.type === 'ingreso').reduce((a, b) => a + Number(b.amount || 0), 0);
-        const exp = state.money.filter((m) => m.type === 'gasto').reduce((a, b) => a + Number(b.amount || 0), 0);
-        const bestPush = state.pushups.reduce((m, p) => Math.max(m, Number(p.reps || 0)), 0);
-        document.getElementById('kpiTasks').textContent = state.tasks.filter((t) => !t.done).length;
-        document.getElementById('kpiBalance').textContent = (inc - exp).toFixed(2).replace('.', ',') + ' €';
-        document.getElementById('kpiVideos').textContent = state.videos.length;
-        document.getElementById('kpiPushups').textContent = bestPush;
-
-        // Tareas
-        const taskList = document.getElementById('taskList');
-        taskList.innerHTML = '';
-        state.tasks.forEach((t) => {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800';
-          li.innerHTML = `<label class="flex items-center gap-3 flex-1 cursor-pointer"><input type="checkbox" ${t.done ? 'checked' : ''} class="w-4 h-4 accent-emerald-400" /><span class="${t.done ? 'line-through text-slate-500' : ''}">${esc(t.title)}</span><span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">${esc(t.priority)}</span></label><button type="button" class="text-xs text-rose-400">Eliminar</button>`;
-          li.querySelector('input').addEventListener('change', (ev) => {
-            const p = PTS[t.priority] || 10;
-            if (ev.target.checked && !t.done) { t.done = true; state.points += p; }
-            else if (!ev.target.checked && t.done) { t.done = false; state.points -= p; }
-            save(); renderAll();
-          });
-          li.querySelector('button').addEventListener('click', () => {
-            state.tasks = state.tasks.filter((x) => x.id !== t.id);
-            save(); renderAll();
-          });
-          taskList.appendChild(li);
-        });
-
-        // Logs
-        document.getElementById('dayLogs').innerHTML = state.dayLogs.slice(0, 6).map((l) => `<li>${esc(l.text)}</li>`).join('') || '<li>Sin cierres aún.</li>';
-
-        // Dinero
-        const moneyList = document.getElementById('moneyList');
-        moneyList.innerHTML = '';
-        state.money.forEach((m) => {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm';
-          li.innerHTML = `<span>${esc(m.desc)}</span><div class="flex items-center gap-3"><strong class="${m.type === 'ingreso' ? 'text-emerald-400' : 'text-rose-400'}">${m.type === 'ingreso' ? '+' : '-'}${Number(m.amount).toFixed(2)} €</strong><button type="button" class="text-xs text-slate-500">✕</button></div>`;
-          li.querySelector('button').addEventListener('click', () => {
-            state.money = state.money.filter((x) => x.id !== m.id);
-            save(); renderAll();
-          });
-          moneyList.appendChild(li);
-        });
-
-        // Flexiones
-        document.getElementById('pushupBestBadge').textContent = 'Récord: ' + bestPush;
-        document.getElementById('pushupList').innerHTML = state.pushups.slice(0, 5).map((p) => `<li><strong>${p.reps}</strong> flexiones · ${new Date(p.at).toLocaleDateString('es-ES')}</li>`).join('') || '<li>Sin registros.</li>';
-
-        // Categorías vídeos
-        const catBar = document.getElementById('catBar');
-        catBar.innerHTML = '';
-        CATEGORIES.forEach((cat) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = cat;
-          b.className = cat === activeCat ? 'nav-pill-active px-3 py-1 rounded-full text-xs' : 'glass px-3 py-1 rounded-full text-xs text-slate-300';
-          b.addEventListener('click', () => { activeCat = cat; renderAll(); });
-          catBar.appendChild(b);
-        });
-
-        // Vídeos
-        const videoList = document.getElementById('videoList');
-        videoList.innerHTML = '';
-        const list = activeCat === 'Todas' ? state.videos : state.videos.filter((v) => v.category === activeCat);
-        list.forEach((v) => {
-          const recent = (v.completions || []).filter((ts) => Date.now() - ts <= TWO_DAYS_MS).length;
-          const li = document.createElement('li');
-          li.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800';
-          li.innerHTML = `<div><div class="flex flex-wrap items-center gap-2"><a href="${esc(v.url)}" target="_blank" rel="noopener" class="font-medium text-cyan-300 hover:underline">${esc(v.title)}</a><span class="text-[11px] px-2 py-0.5 rounded bg-slate-800">${esc(v.category)}</span>${recent >= 2 ? '<span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold">Repetido (2 días)</span>' : ''}</div><p class="text-xs text-slate-400 mt-0.5">Últimas 48 h: ${recent}</p></div><div class="flex gap-2"><button type="button" class="done-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs">Hecho hoy</button><button type="button" class="del-btn px-2 text-xs text-rose-400">Eliminar</button></div>`;
-          li.querySelector('.done-btn').addEventListener('click', () => {
-            v.completions = (v.completions || []).filter((ts) => Date.now() - ts <= THIRTY_DAYS_MS);
-            v.completions.push(Date.now());
-            save(); renderAll();
-            const nowR = v.completions.filter((ts) => Date.now() - ts <= TWO_DAYS_MS).length;
-            toast(nowR >= 2 ? `"${v.title}" marcado como Repetido (2 días).` : 'Entreno registrado.');
-          });
-          li.querySelector('.del-btn').addEventListener('click', () => {
-            state.videos = state.videos.filter((x) => x.id !== v.id);
-            save(); renderAll();
-          });
-          videoList.appendChild(li);
-        });
-
-        // Repasos
-        const reviewList = document.getElementById('reviewList');
-        reviewList.innerHTML = '';
-        state.reviews.forEach((r) => {
-          const days = INTERVALS[r.stage] ?? 365;
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800';
-          li.innerHTML = `<div><p class="text-sm font-medium">${esc(r.topic)}</p><p class="text-xs text-slate-400">Fase ${r.stage + 1}/${INTERVALS.length} · Próximo: ${new Date(r.nextDue).toLocaleDateString('es-ES')} (+${days}d)</p></div><div class="flex gap-2"><button type="button" class="adv px-3 py-1.5 rounded-lg nav-pill-active text-xs">Repasado</button><button type="button" class="del text-xs text-rose-400 px-2">Eliminar</button></div>`;
-          li.querySelector('.adv').addEventListener('click', () => {
-            r.stage = Math.min(r.stage + 1, INTERVALS.length - 1);
-            r.nextDue = Date.now() + INTERVALS[r.stage] * 86400000;
-            save(); renderAll();
-          });
-          li.querySelector('.del').addEventListener('click', () => {
-            state.reviews = state.reviews.filter((x) => x.id !== r.id);
-            save(); renderAll();
-          });
-          reviewList.appendChild(li);
-        });
+        renderPlanning();
+        renderPushups();
+        renderVideos();
+        renderReviews();
+        renderMoney();
       }
 
       renderAll();
