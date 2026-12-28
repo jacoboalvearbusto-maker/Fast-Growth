@@ -121,7 +121,7 @@
       <div class="card p-5">
         <h2 class="text-lg font-semibold mb-1">Biblioteca de vídeos de entreno</h2>
         <p class="text-xs text-slate-500 mb-4">
-          No se permiten enlaces duplicados. La marca de <strong>Repetido (2 días)</strong> solo aparece si se hace 2 o más veces en las últimas 48 h.
+          No se permiten enlaces duplicados. La marca de <strong>Repetido</strong> solo aplica cuando el vídeo se realiza en <strong>2 días</strong> (últimas 48 h).
         </p>
         <form id="videoForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 mb-4">
           <input id="videoTitle" type="text" required placeholder="Nombre (ej: Juice & Toya Full Body)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
@@ -204,527 +204,517 @@
   </div>
 
   <script>
-    (function () {
-      const STORAGE_KEY = 'fast_growth_state_v1';
-      const LEGACY_KEYS = ['fast_grow_state', 'fastGrowData'];
-      const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
-      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
-      const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 90, 180, 365];
-      const PRIORITY_POINTS = { normal: 10, importante: 20, urgente: 30 };
+    const STORAGE_KEY = 'fast_growth_state_v1';
+    const LEGACY_KEYS = ['fast_grow_state', 'fastGrowData'];
+    const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 90, 180, 365];
+    const PRIORITY_POINTS = { normal: 10, importante: 20, urgente: 30 };
 
-      function makeId() {
-        return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
-      }
+    function createDefaultState() {
+      return {
+        points: 0,
+        tasks: [],
+        dayLogs: [],
+        pushups: [],
+        videos: [],
+        reviews: [],
+        money: []
+      };
+    }
 
-      function getVideoKey(rawUrl) {
-        try {
-          const u = new URL(String(rawUrl).trim());
-          const host = u.hostname.replace(/^www\./, '').toLowerCase();
-          if (host === 'youtu.be') {
-            const id = u.pathname.slice(1).split('/')[0];
-            if (id) return 'yt:' + id.toLowerCase();
+    function normalizeState(parsed) {
+      const base = createDefaultState();
+      if (!parsed || typeof parsed !== 'object') return base;
+      const videos = Array.isArray(parsed.videos) ? parsed.videos.map((v) => ({
+        id: v.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        title: String(v.title || 'Vídeo sin título'),
+        url: String(v.url || ''),
+        videoKey: v.videoKey || getVideoKey(v.url || ''),
+        category: String(v.category || 'Cardio'),
+        addedAt: typeof v.addedAt === 'number' ? v.addedAt : Date.now(),
+        completions: Array.isArray(v.completions) ? v.completions.filter((ts) => typeof ts === 'number') : []
+      })) : [];
+
+      return {
+        points: Number.isFinite(Number(parsed.points)) ? Number(parsed.points) : 0,
+        tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+        dayLogs: Array.isArray(parsed.dayLogs) ? parsed.dayLogs : [],
+        pushups: Array.isArray(parsed.pushups) ? parsed.pushups : [],
+        videos,
+        reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
+        money: Array.isArray(parsed.money) ? parsed.money : []
+      };
+    }
+
+    function loadState() {
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          const legacy = localStorage.getItem(k);
+          if (legacy) {
+            raw = legacy;
+            break;
           }
-          if (host.endsWith('youtube.com')) {
-            const v = u.searchParams.get('v');
-            if (v) return 'yt:' + v.toLowerCase();
-            const parts = u.pathname.split('/').filter(Boolean);
-            if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
-              return 'yt:' + parts[1].toLowerCase();
-            }
+        }
+      }
+      if (!raw) return createDefaultState();
+      try {
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      const serialized = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(LEGACY_KEYS[0], serialized);
+    }
+
+    let state = loadState();
+    let activeVideoCategory = 'Todas';
+
+    function showNotice(msg, type = 'info') {
+      const bar = document.getElementById('noticeBar');
+      bar.textContent = msg;
+      bar.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-medium border ';
+      if (type === 'error') {
+        bar.className += 'bg-rose-50 text-rose-800 border-rose-200';
+      } else if (type === 'success') {
+        bar.className += 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      } else {
+        bar.className += 'bg-amber-50 text-amber-800 border-amber-200';
+      }
+      clearTimeout(showNotice._t);
+      showNotice._t = setTimeout(() => bar.classList.add('hidden'), 3500);
+    }
+
+    function getVideoKey(rawUrl) {
+      try {
+        const u = new URL(String(rawUrl).trim());
+        const host = u.hostname.replace(/^www\./, '').toLowerCase();
+        if (host === 'youtu.be') {
+          const id = u.pathname.slice(1).split('/')[0];
+          if (id) return `yt:${id.toLowerCase()}`;
+        }
+        if (host.endsWith('youtube.com')) {
+          const v = u.searchParams.get('v');
+          if (v) return `yt:${v.toLowerCase()}`;
+          const parts = u.pathname.split('/').filter(Boolean);
+          if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
+            return `yt:${parts[1].toLowerCase()}`;
           }
-          return 'url:' + host + u.pathname.replace(/\/+$/, '').toLowerCase();
-        } catch (e) {
-          return 'raw:' + String(rawUrl).trim().toLowerCase();
         }
+        return `url:${host}${u.pathname.replace(/\/+$/, '').toLowerCase()}`;
+      } catch {
+        return `raw:${String(rawUrl).trim().toLowerCase()}`;
       }
+    }
 
-      function createDefaultState() {
-        return {
-          points: 0,
-          tasks: [],
-          dayLogs: [],
-          pushups: [],
-          videos: [],
-          reviews: [],
-          money: []
-        };
-      }
+    function getRecentCompletions(video) {
+      const now = Date.now();
+      const history = Array.isArray(video.completions) ? video.completions : [];
+      return history.filter((ts) => now - ts <= TWO_DAYS_MS);
+    }
 
-      function normalizeState(parsed) {
-        const base = createDefaultState();
-        if (!parsed || typeof parsed !== 'object') return base;
-        const videos = Array.isArray(parsed.videos) ? parsed.videos.map(function (v) {
-          return {
-            id: v.id || makeId(),
-            title: String(v.title || 'Vídeo sin título'),
-            url: String(v.url || ''),
-            videoKey: v.videoKey || getVideoKey(v.url || ''),
-            category: String(v.category || 'Cardio'),
-            addedAt: typeof v.addedAt === 'number' ? v.addedAt : Date.now(),
-            completions: Array.isArray(v.completions) ? v.completions.filter(function (ts) { return typeof ts === 'number'; }) : []
-          };
-        }) : [];
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
+    }
 
-        return {
-          points: Number.isFinite(Number(parsed.points)) ? Number(parsed.points) : 0,
-          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-          dayLogs: Array.isArray(parsed.dayLogs) ? parsed.dayLogs : [],
-          pushups: Array.isArray(parsed.pushups) ? parsed.pushups : [],
-          videos: videos,
-          reviews: Array.isArray(parsed.reviews) ? parsed.reviews : [],
-          money: Array.isArray(parsed.money) ? parsed.money : []
-        };
-      }
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
 
-      function loadState() {
-        let raw = null;
+    function makeId() {
+      return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    // Export / Import JSON
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fast-growth-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showNotice('Copia de seguridad exportada en JSON.', 'success');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-          raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            for (let i = 0; i < LEGACY_KEYS.length; i++) {
-              const legacy = localStorage.getItem(LEGACY_KEYS[i]);
-              if (legacy) {
-                raw = legacy;
-                break;
-              }
-            }
-          }
-          if (!raw) return createDefaultState();
-          return normalizeState(JSON.parse(raw));
-        } catch (e) {
-          return createDefaultState();
+          const imported = JSON.parse(String(reader.result || '{}'));
+          state = normalizeState(imported);
+          saveState();
+          renderAll();
+          showNotice('Datos importados correctamente.', 'success');
+        } catch {
+          showNotice('El archivo JSON no es válido.', 'error');
         }
-      }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
 
-      function saveState() {
-        try {
-          const serialized = JSON.stringify(state);
-          localStorage.setItem(STORAGE_KEY, serialized);
-          localStorage.setItem(LEGACY_KEYS[0], serialized);
-        } catch (e) {
-          showNotice('No se pudo guardar en localStorage.', 'error');
-        }
-      }
-
-      let state = loadState();
-      let activeVideoCategory = 'Todas';
-      let noticeTimer = null;
-
-      function showNotice(msg, type) {
-        const bar = document.getElementById('noticeBar');
-        bar.textContent = msg;
-        bar.className = 'mb-4 px-4 py-3 rounded-xl text-sm font-medium border ';
-        if (type === 'error') {
-          bar.className += 'bg-rose-50 text-rose-800 border-rose-200';
-        } else if (type === 'success') {
-          bar.className += 'bg-emerald-50 text-emerald-800 border-emerald-200';
-        } else {
-          bar.className += 'bg-amber-50 text-amber-800 border-amber-200';
-        }
-        clearTimeout(noticeTimer);
-        noticeTimer = setTimeout(function () {
-          bar.classList.add('hidden');
-        }, 4000);
-      }
-
-      function getRecentCompletions(video) {
-        const now = Date.now();
-        const history = Array.isArray(video.completions) ? video.completions : [];
-        return history.filter(function (ts) { return now - ts <= TWO_DAYS_MS; });
-      }
-
-      function formatDate(ts) {
-        return new Date(ts).toLocaleDateString('es-ES', { day: '2-digit', month: 'short' });
-      }
-
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, function (c) {
-          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    // Tabs
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          b.classList.remove('tab-active');
+          b.classList.add('bg-white', 'text-slate-700');
         });
-      }
+        btn.classList.add('tab-active');
+        btn.classList.remove('bg-white', 'text-slate-700');
 
-      // Export / Import JSON
-      document.getElementById('exportJsonBtn').addEventListener('click', function () {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'fast-growth-backup-' + new Date().toISOString().slice(0, 10) + '.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showNotice('Copia de seguridad exportada en JSON.', 'success');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`).classList.remove('hidden');
       });
+    });
 
-      document.getElementById('importJsonInput').addEventListener('change', function (e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          try {
-            const imported = JSON.parse(String(reader.result || '{}'));
-            state = normalizeState(imported);
+    // Planning
+    function renderPlanning() {
+      document.getElementById('dailyPoints').textContent = state.points;
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      if (state.tasks.length === 0) {
+        list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay tareas pendientes hoy.</li>';
+      } else {
+        state.tasks.forEach((task) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+          li.innerHTML = `
+            <label class="flex items-center gap-3 flex-1 cursor-pointer">
+              <input type="checkbox" ${task.done ? 'checked' : ''} class="w-4 h-4 rounded accent-slate-900" />
+              <span class="text-sm ${task.done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(task.title)}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 uppercase">${escapeHtml(task.priority)}</span>
+            </label>
+            <button type="button" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2">Eliminar</button>
+          `;
+          li.querySelector('input').addEventListener('change', (e) => {
+            const pts = PRIORITY_POINTS[task.priority] || 10;
+            if (e.target.checked && !task.done) {
+              task.done = true;
+              state.points += pts;
+            } else if (!e.target.checked && task.done) {
+              task.done = false;
+              state.points -= pts;
+            }
             saveState();
-            renderAll();
-            showNotice('Datos importados correctamente.', 'success');
-          } catch (err) {
-            showNotice('El archivo JSON no es válido.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      // Tabs
-      document.querySelectorAll('.nav-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('.nav-btn').forEach(function (b) {
-            b.classList.remove('tab-active');
-            b.classList.add('bg-white', 'text-slate-700');
+            renderPlanning();
           });
-          btn.classList.add('tab-active');
-          btn.classList.remove('bg-white', 'text-slate-700');
-
-          document.querySelectorAll('.tab-panel').forEach(function (p) {
-            p.classList.add('hidden');
+          li.querySelector('button').addEventListener('click', () => {
+            state.tasks = state.tasks.filter((t) => t.id !== task.id);
+            saveState();
+            renderPlanning();
           });
-          document.getElementById('tab-' + target).classList.remove('hidden');
-        });
-      });
-
-      // Planning
-      function renderPlanning() {
-        document.getElementById('dailyPoints').textContent = state.points;
-        const list = document.getElementById('taskList');
-        list.innerHTML = '';
-        if (state.tasks.length === 0) {
-          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay tareas pendientes hoy.</li>';
-        } else {
-          state.tasks.forEach(function (task) {
-            const li = document.createElement('li');
-            li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
-            li.innerHTML =
-              '<label class="flex items-center gap-3 flex-1 cursor-pointer">' +
-                '<input type="checkbox" ' + (task.done ? 'checked' : '') + ' class="w-4 h-4 rounded accent-slate-900" />' +
-                '<span class="text-sm ' + (task.done ? 'line-through text-slate-400' : 'text-slate-800') + '">' + escapeHtml(task.title) + '</span>' +
-                '<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 uppercase">' + escapeHtml(task.priority) + '</span>' +
-              '</label>' +
-              '<button type="button" class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2">Eliminar</button>';
-            li.querySelector('input').addEventListener('change', function (e) {
-              const pts = PRIORITY_POINTS[task.priority] || 10;
-              if (e.target.checked && !task.done) {
-                task.done = true;
-                state.points += pts;
-              } else if (!e.target.checked && task.done) {
-                task.done = false;
-                state.points -= pts;
-              }
-              saveState();
-              renderPlanning();
-            });
-            li.querySelector('button').addEventListener('click', function () {
-              state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
-              saveState();
-              renderPlanning();
-            });
-            list.appendChild(li);
-          });
-        }
-
-        const logList = document.getElementById('dayLogList');
-        logList.innerHTML = '';
-        if (state.dayLogs.length === 0) {
-          logList.innerHTML = '<li class="text-slate-400">Aún no has cerrado ningún día.</li>';
-          return;
-        }
-        state.dayLogs.slice(0, 7).forEach(function (entry) {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between py-1 border-b border-slate-100 last:border-0';
-          li.innerHTML = '<span>' + escapeHtml(entry.summary) + '</span><span class="text-slate-400">' + formatDate(entry.at) + '</span>';
-          logList.appendChild(li);
-        });
-      }
-
-      document.getElementById('taskForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const title = document.getElementById('taskTitle').value.trim();
-        const priority = document.getElementById('taskPriority').value;
-        if (!title) return;
-        state.tasks.unshift({ id: makeId(), title: title, priority: priority, done: false });
-        document.getElementById('taskTitle').value = '';
-        saveState();
-        renderPlanning();
-      });
-
-      document.getElementById('closeDayBtn').addEventListener('click', function () {
-        const pending = state.tasks.filter(function (t) { return !t.done; }).length;
-        const done = state.tasks.filter(function (t) { return t.done; }).length;
-        let summary = 'Completadas: ' + done + ', pendientes: 0 (puntos: ' + state.points + ')';
-        if (pending > 0) {
-          const penalty = pending * 40;
-          state.points -= penalty;
-          summary = 'Completadas: ' + done + ', pendientes: ' + pending + ' (-' + penalty + ' pts · total: ' + state.points + ')';
-          showNotice('Día cerrado: ' + pending + ' sin completar (-' + penalty + ' pts).', 'error');
-        } else {
-          showNotice('Día cerrado perfecto. ¡Todo completado!', 'success');
-        }
-        state.dayLogs.unshift({ id: makeId(), summary: summary, at: Date.now() });
-        state.tasks = [];
-        saveState();
-        renderPlanning();
-      });
-
-      // Pushups
-      function renderPushups() {
-        const best = state.pushups.reduce(function (max, item) {
-          return Math.max(max, Number(item.reps) || 0);
-        }, 0);
-        document.getElementById('pushupBest').textContent = 'Récord: ' + best;
-        const list = document.getElementById('pushupHistory');
-        list.innerHTML = '';
-        if (state.pushups.length === 0) {
-          list.innerHTML = '<li class="text-slate-400 text-xs">Aún no hay rondas registradas.</li>';
-          return;
-        }
-        state.pushups.slice(0, 7).forEach(function (entry) {
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0';
-          li.innerHTML = '<span><strong>' + Number(entry.reps) + '</strong> flexiones</span><span class="text-xs text-slate-400">' + formatDate(entry.at) + '</span>';
           list.appendChild(li);
         });
       }
 
-      document.getElementById('pushupForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const reps = Number(document.getElementById('pushupReps').value);
-        if (!reps || reps < 1) return;
-        state.pushups.unshift({ id: makeId(), reps: reps, at: Date.now() });
-        document.getElementById('pushupReps').value = '';
-        saveState();
-        renderPushups();
-        showNotice('Registradas ' + reps + ' flexiones en tu ronda única.', 'success');
+      const logList = document.getElementById('dayLogList');
+      logList.innerHTML = '';
+      if (state.dayLogs.length === 0) {
+        logList.innerHTML = '<li class="text-slate-400">Aún no has cerrado ningún día.</li>';
+        return;
+      }
+      state.dayLogs.slice(0, 7).forEach((entry) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between py-1 border-b border-slate-100 last:border-0';
+        li.innerHTML = `<span>${escapeHtml(entry.summary)}</span><span class="text-slate-400">${formatDate(entry.at)}</span>`;
+        logList.appendChild(li);
       });
+    }
 
-      // Videos (Sin enlaces duplicados + "Repetido (2 días)" solo si se hace en 48h)
-      function renderVideos() {
-        const list = document.getElementById('videoList');
-        list.innerHTML = '';
-        const filtered = activeVideoCategory === 'Todas'
-          ? state.videos
-          : state.videos.filter(function (v) { return v.category === activeVideoCategory; });
+    document.getElementById('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value.trim();
+      const priority = document.getElementById('taskPriority').value;
+      if (!title) return;
+      state.tasks.unshift({ id: makeId(), title, priority, done: false });
+      document.getElementById('taskTitle').value = '';
+      saveState();
+      renderPlanning();
+    });
 
-        if (filtered.length === 0) {
-          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay vídeos en esta categoría.</li>';
-          return;
-        }
+    document.getElementById('closeDayBtn').addEventListener('click', () => {
+      const pending = state.tasks.filter((t) => !t.done).length;
+      const done = state.tasks.filter((t) => t.done).length;
+      let summary = `Completadas: ${done}, pendientes: 0 (puntos: ${state.points})`;
+      if (pending > 0) {
+        const penalty = pending * 40;
+        state.points -= penalty;
+        summary = `Completadas: ${done}, pendientes: ${pending} (-${penalty} pts · total: ${state.points})`;
+        showNotice(`Día cerrado: ${pending} sin completar (-${penalty} pts).`, 'error');
+      } else {
+        showNotice('Día cerrado perfecto. ¡Todo completado!', 'success');
+      }
+      state.dayLogs.unshift({ id: makeId(), summary, at: Date.now() });
+      state.tasks = [];
+      saveState();
+      renderPlanning();
+    });
 
-        filtered.forEach(function (video) {
-          const recentCount = getRecentCompletions(video).length;
-          const isRepeated2Days = recentCount >= 2;
-          const li = document.createElement('li');
-          li.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50';
-          li.innerHTML =
-            '<div class="min-w-0">' +
-              '<div class="flex flex-wrap items-center gap-2">' +
-                '<a href="' + escapeHtml(video.url) + '" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-slate-900 hover:underline truncate">' +
-                  escapeHtml(video.title) +
-                '</a>' +
-                '<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">' + escapeHtml(video.category) + '</span>' +
-                (isRepeated2Days
-                  ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-800 font-semibold">Repetido (2 días)</span>'
-                  : '') +
-              '</div>' +
-              '<p class="text-xs text-slate-500 mt-0.5">' +
-                'Hecho en últimas 48 h: ' + recentCount + ' ' + (recentCount === 1 ? 'vez' : 'veces') +
-              '</p>' +
-            '</div>' +
-            '<div class="flex items-center gap-2 shrink-0">' +
-              '<button type="button" class="mark-done px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">Hecho hoy</button>' +
-              '<button type="button" class="del-video px-2 py-1.5 text-xs text-rose-600 hover:text-rose-800 font-medium">Eliminar</button>' +
-            '</div>';
+    // Pushups
+    function renderPushups() {
+      const best = state.pushups.reduce((max, item) => Math.max(max, Number(item.reps) || 0), 0);
+      document.getElementById('pushupBest').textContent = `Récord: ${best}`;
+      const list = document.getElementById('pushupHistory');
+      list.innerHTML = '';
+      if (state.pushups.length === 0) {
+        list.innerHTML = '<li class="text-slate-400 text-xs">Aún no hay rondas registradas.</li>';
+        return;
+      }
+      state.pushups.slice(0, 7).forEach((entry) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0';
+        li.innerHTML = `<span><strong>${Number(entry.reps)}</strong> flexiones</span><span class="text-xs text-slate-400">${formatDate(entry.at)}</span>`;
+        list.appendChild(li);
+      });
+    }
 
-          li.querySelector('.mark-done').addEventListener('click', function () {
-            if (!Array.isArray(video.completions)) video.completions = [];
-            video.completions.push(Date.now());
-            video.completions = video.completions.filter(function (ts) { return Date.now() - ts <= THIRTY_DAYS_MS; });
-            saveState();
-            renderVideos();
-            const nowRecent = getRecentCompletions(video).length;
-            if (nowRecent >= 2) {
-              showNotice('"' + video.title + '" marcado como Repetido (hecho ' + nowRecent + ' veces en 2 días).', 'info');
-            } else {
-              showNotice('Entreno registrado: ' + video.title + '.', 'success');
-            }
-          });
+    document.getElementById('pushupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const reps = Number(document.getElementById('pushupReps').value);
+      if (!reps || reps < 1) return;
+      state.pushups.unshift({ id: makeId(), reps, at: Date.now() });
+      document.getElementById('pushupReps').value = '';
+      saveState();
+      renderPushups();
+      showNotice(`Registradas ${reps} flexiones en tu ronda única.`, 'success');
+    });
 
-          li.querySelector('.del-video').addEventListener('click', function () {
-            state.videos = state.videos.filter(function (v) { return v.id !== video.id; });
-            saveState();
-            renderVideos();
-          });
+    // Videos (Sin enlaces duplicados + "Repetido" solo si se hace en 2 días)
+    function renderVideos() {
+      const list = document.getElementById('videoList');
+      list.innerHTML = '';
+      const filtered = activeVideoCategory === 'Todas'
+        ? state.videos
+        : state.videos.filter((v) => v.category === activeVideoCategory);
 
-          list.appendChild(li);
-        });
+      if (filtered.length === 0) {
+        list.innerHTML = '<li class="text-sm text-slate-400 py-2">No hay vídeos en esta categoría.</li>';
+        return;
       }
 
-      document.getElementById('videoForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const title = document.getElementById('videoTitle').value.trim();
-        const url = document.getElementById('videoUrl').value.trim();
-        const category = document.getElementById('videoCategory').value;
-        if (!title || !url) return;
+      filtered.forEach((video) => {
+        const recentCount = getRecentCompletions(video).length;
+        const isRepeated2Days = recentCount >= 2;
+        const li = document.createElement('li');
+        li.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50';
+        li.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <a href="${escapeHtml(video.url)}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-slate-900 hover:underline truncate">
+                ${escapeHtml(video.title)}
+              </a>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${escapeHtml(video.category)}</span>
+              ${isRepeated2Days
+                ? '<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-800 font-semibold">Repetido (2 días)</span>'
+                : ''}
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Hecho en últimas 48 h: ${recentCount} ${recentCount === 1 ? 'vez' : 'veces'}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" class="mark-done px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition">
+              Hecho hoy
+            </button>
+            <button type="button" class="del-video px-2 py-1.5 text-xs text-rose-600 hover:text-rose-800 font-medium">
+              Eliminar
+            </button>
+          </div>
+        `;
 
-        const key = getVideoKey(url);
-        const exists = state.videos.some(function (v) {
-          return (v.videoKey || getVideoKey(v.url)) === key;
+        li.querySelector('.mark-done').addEventListener('click', () => {
+          if (!Array.isArray(video.completions)) video.completions = [];
+          video.completions.push(Date.now());
+          video.completions = video.completions.filter((ts) => Date.now() - ts <= THIRTY_DAYS_MS);
+          saveState();
+          renderVideos();
+          const nowRecent = getRecentCompletions(video).length;
+          if (nowRecent >= 2) {
+            showNotice(`"${video.title}" marcado como Repetido (hecho ${nowRecent} veces en 2 días).`, 'info');
+          } else {
+            showNotice(`Entreno registrado: ${video.title}.`, 'success');
+          }
         });
-        if (exists) {
-          showNotice('Ese vídeo ya está guardado. No se permiten enlaces repetidos.', 'error');
-          return;
-        }
 
-        state.videos.unshift({
-          id: makeId(),
-          title: title,
-          url: url,
-          videoKey: key,
-          category: category,
-          addedAt: Date.now(),
-          completions: []
-        });
-        document.getElementById('videoTitle').value = '';
-        document.getElementById('videoUrl').value = '';
-        saveState();
-        renderVideos();
-        showNotice('Vídeo añadido correctamente.', 'success');
-      });
-
-      document.querySelectorAll('.cat-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          activeVideoCategory = btn.dataset.cat;
-          document.querySelectorAll('.cat-btn').forEach(function (b) {
-            b.classList.remove('tab-active');
-            b.classList.add('bg-white', 'text-slate-600');
-          });
-          btn.classList.add('tab-active');
-          btn.classList.remove('bg-white', 'text-slate-600');
+        li.querySelector('.del-video').addEventListener('click', () => {
+          state.videos = state.videos.filter((v) => v.id !== video.id);
+          saveState();
           renderVideos();
         });
-      });
 
-      // Flashcards / Repasos
-      function renderReviews() {
-        const list = document.getElementById('reviewList');
-        list.innerHTML = '';
-        if (state.reviews.length === 0) {
-          list.innerHTML = '<li class="text-sm text-slate-400 py-2">No tienes repasos programados.</li>';
-          return;
-        }
-        state.reviews.forEach(function (r) {
-          const nextDays = REVIEW_INTERVALS[r.stage] !== undefined ? REVIEW_INTERVALS[r.stage] : REVIEW_INTERVALS[REVIEW_INTERVALS.length - 1];
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
-          li.innerHTML =
-            '<div>' +
-              '<p class="text-sm font-medium text-slate-800">' + escapeHtml(r.topic) + '</p>' +
-              '<p class="text-xs text-slate-500">Fase ' + (r.stage + 1) + '/' + REVIEW_INTERVALS.length + ' · Próximo repaso: ' + formatDate(r.nextDue) + ' (+' + nextDays + 'd)</p>' +
-            '</div>' +
-            '<div class="flex gap-2">' +
-              '<button type="button" class="advance-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">Repasado</button>' +
-              '<button type="button" class="del-btn text-xs text-rose-600 px-2">Eliminar</button>' +
-            '</div>';
-          li.querySelector('.advance-btn').addEventListener('click', function () {
-            r.stage = Math.min(r.stage + 1, REVIEW_INTERVALS.length - 1);
-            r.nextDue = Date.now() + REVIEW_INTERVALS[r.stage] * 24 * 60 * 60 * 1000;
-            saveState();
-            renderReviews();
-          });
-          li.querySelector('.del-btn').addEventListener('click', function () {
-            state.reviews = state.reviews.filter(function (item) { return item.id !== r.id; });
-            saveState();
-            renderReviews();
-          });
-          list.appendChild(li);
-        });
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('videoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('videoTitle').value.trim();
+      const url = document.getElementById('videoUrl').value.trim();
+      const category = document.getElementById('videoCategory').value;
+      if (!title || !url) return;
+
+      const key = getVideoKey(url);
+      const exists = state.videos.some((v) => (v.videoKey || getVideoKey(v.url)) === key);
+      if (exists) {
+        showNotice('Ese vídeo ya está guardado. No se permiten enlaces repetidos.', 'error');
+        return;
       }
 
-      document.getElementById('reviewForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const topic = document.getElementById('reviewTopic').value.trim();
-        if (!topic) return;
-        state.reviews.unshift({
-          id: makeId(),
-          topic: topic,
-          stage: 0,
-          nextDue: Date.now() + REVIEW_INTERVALS[0] * 24 * 60 * 60 * 1000
-        });
-        document.getElementById('reviewTopic').value = '';
-        saveState();
-        renderReviews();
+      state.videos.unshift({
+        id: makeId(),
+        title,
+        url,
+        videoKey: key,
+        category,
+        addedAt: Date.now(),
+        completions: []
       });
+      document.getElementById('videoTitle').value = '';
+      document.getElementById('videoUrl').value = '';
+      saveState();
+      renderVideos();
+      showNotice('Vídeo añadido correctamente.', 'success');
+    });
 
-      // Dinero
-      function renderMoney() {
-        let inc = 0;
-        let exp = 0;
-        const list = document.getElementById('moneyList');
-        list.innerHTML = '';
-
-        state.money.forEach(function (m) {
-          const amt = Number(m.amount) || 0;
-          if (m.type === 'ingreso') inc += amt;
-          else exp += amt;
-          const li = document.createElement('li');
-          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
-          li.innerHTML =
-            '<div>' +
-              '<p class="text-sm font-medium text-slate-800">' + escapeHtml(m.desc) + '</p>' +
-              '<p class="text-xs text-slate-400">' + formatDate(m.at) + '</p>' +
-            '</div>' +
-            '<div class="flex items-center gap-3">' +
-              '<span class="text-sm font-semibold ' + (m.type === 'ingreso' ? 'text-emerald-700' : 'text-rose-700') + '">' +
-                (m.type === 'ingreso' ? '+' : '-') + amt.toFixed(2) + ' €' +
-              '</span>' +
-              '<button type="button" class="text-xs text-slate-400 hover:text-rose-600">✕</button>' +
-            '</div>';
-          li.querySelector('button').addEventListener('click', function () {
-            state.money = state.money.filter(function (item) { return item.id !== m.id; });
-            saveState();
-            renderMoney();
-          });
-          list.appendChild(li);
+    document.querySelectorAll('.cat-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeVideoCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-btn').forEach((b) => {
+          b.classList.remove('tab-active');
+          b.classList.add('bg-white', 'text-slate-600');
         });
-
-        document.getElementById('totalIncome').textContent = inc.toFixed(2) + ' €';
-        document.getElementById('totalExpense').textContent = exp.toFixed(2) + ' €';
-        document.getElementById('totalBalance').textContent = (inc - exp).toFixed(2) + ' €';
-      }
-
-      document.getElementById('moneyForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const desc = document.getElementById('moneyDesc').value.trim();
-        const amount = Number(document.getElementById('moneyAmount').value);
-        const type = document.getElementById('moneyType').value;
-        if (!desc || !amount || amount <= 0) return;
-        state.money.unshift({ id: makeId(), desc: desc, amount: amount, type: type, at: Date.now() });
-        document.getElementById('moneyDesc').value = '';
-        document.getElementById('moneyAmount').value = '';
-        saveState();
-        renderMoney();
-      });
-
-      function renderAll() {
-        renderPlanning();
-        renderPushups();
+        btn.classList.add('tab-active');
+        btn.classList.remove('bg-white', 'text-slate-600');
         renderVideos();
-        renderReviews();
-        renderMoney();
-      }
+      });
+    });
 
-      renderAll();
-    })();
+    // Flashcards / Repasos
+    function renderReviews() {
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      if (state.reviews.length === 0) {
+        list.innerHTML = '<li class="text-sm text-slate-400 py-2">No tienes repasos programados.</li>';
+        return;
+      }
+      state.reviews.forEach((r) => {
+        const nextDays = REVIEW_INTERVALS[r.stage] ?? REVIEW_INTERVALS[REVIEW_INTERVALS.length - 1];
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+        li.innerHTML = `
+          <div>
+            <p class="text-sm font-medium text-slate-800">${escapeHtml(r.topic)}</p>
+            <p class="text-xs text-slate-500">Fase ${r.stage + 1}/${REVIEW_INTERVALS.length} · Próximo repaso: ${formatDate(r.nextDue)} (+${nextDays}d)</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" class="advance-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium">Repasado</button>
+            <button type="button" class="del-btn text-xs text-rose-600 px-2">Eliminar</button>
+          </div>
+        `;
+        li.querySelector('.advance-btn').addEventListener('click', () => {
+          r.stage = Math.min(r.stage + 1, REVIEW_INTERVALS.length - 1);
+          r.nextDue = Date.now() + REVIEW_INTERVALS[r.stage] * 24 * 60 * 60 * 1000;
+          saveState();
+          renderReviews();
+        });
+        li.querySelector('.del-btn').addEventListener('click', () => {
+          state.reviews = state.reviews.filter((item) => item.id !== r.id);
+          saveState();
+          renderReviews();
+        });
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const topic = document.getElementById('reviewTopic').value.trim();
+      if (!topic) return;
+      state.reviews.unshift({
+        id: makeId(),
+        topic,
+        stage: 0,
+        nextDue: Date.now() + REVIEW_INTERVALS[0] * 24 * 60 * 60 * 1000
+      });
+      document.getElementById('reviewTopic').value = '';
+      saveState();
+      renderReviews();
+    });
+
+    // Dinero
+    function renderMoney() {
+      let inc = 0;
+      let exp = 0;
+      const list = document.getElementById('moneyList');
+      list.innerHTML = '';
+
+      state.money.forEach((m) => {
+        const amt = Number(m.amount) || 0;
+        if (m.type === 'ingreso') inc += amt;
+        else exp += amt;
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50';
+        li.innerHTML = `
+          <div>
+            <p class="text-sm font-medium text-slate-800">${escapeHtml(m.desc)}</p>
+            <p class="text-xs text-slate-400">${formatDate(m.at)}</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-semibold ${m.type === 'ingreso' ? 'text-emerald-700' : 'text-rose-700'}">
+              ${m.type === 'ingreso' ? '+' : '-'}${amt.toFixed(2)} €
+            </span>
+            <button type="button" class="text-xs text-slate-400 hover:text-rose-600">✕</button>
+          </div>
+        `;
+        li.querySelector('button').addEventListener('click', () => {
+          state.money = state.money.filter((item) => item.id !== m.id);
+          saveState();
+          renderMoney();
+        });
+        list.appendChild(li);
+      });
+
+      document.getElementById('totalIncome').textContent = `${inc.toFixed(2)} €`;
+      document.getElementById('totalExpense').textContent = `${exp.toFixed(2)} €`;
+      document.getElementById('totalBalance').textContent = `${(inc - exp).toFixed(2)} €`;
+    }
+
+    document.getElementById('moneyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const desc = document.getElementById('moneyDesc').value.trim();
+      const amount = Number(document.getElementById('moneyAmount').value);
+      const type = document.getElementById('moneyType').value;
+      if (!desc || !amount || amount <= 0) return;
+      state.money.unshift({ id: makeId(), desc, amount, type, at: Date.now() });
+      document.getElementById('moneyDesc').value = '';
+      document.getElementById('moneyAmount').value = '';
+      saveState();
+      renderMoney();
+    });
+
+    function renderAll() {
+      renderPlanning();
+      renderPushups();
+      renderVideos();
+      renderReviews();
+      renderMoney();
+    }
+
+    renderAll();
   </script>
 </body>
 </html>
