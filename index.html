@@ -1,3 +1,18 @@
+He repasado las 26 capturas que enviaste para respetar el contraste real de cada pantalla y mantener la barra inferior en el orden **Inicio → Dinero → Entreno → Planning → Repasos**.
+
+---
+
+### Paleta real detectada en tus capturas
+
+* **Capas oscuras (Inicio, Dinero, Entreno-Calendario/Hoy/Biblioteca/Añadir, Recompensas, Repasos espaciados):** fondo `#050a14` con resplandores cian/esmeralda, tarjetas `#0a1322`–`#0d1829` y acentos `#22d3ee` / `#34d399`.
+* **Capas claras (Ronda de Flexiones, Planning → Mi Día, Flashcards y modal Nueva planificación):** fondo `#f4f7fb` / `#ffffff`, bordes `#e2e8f0`, textos `#0f172a` / `#475569`, botones de acción en esmeralda `#10b981`, índigo `#4f46e5` y controles azul cielo `#0284c7`.
+* **Barra inferior flotante:** cápsula oscura con píldora activa degradada cian-esmeralda (`Inicio` → `Dinero` → `Entreno` → `Planning` → `Repasos`).
+
+---
+
+### Código HTML completo (`index.html`)
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,38 +22,45 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-deep: #050a14;
+      --bg-dark: #050a14;
+      --bg-light: #eef2f7;
       --cyan: #22d3ee;
       --emerald: #34d399;
     }
     body {
       background:
-        radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.08), transparent 42%),
-        radial-gradient(circle at 85% 15%, rgba(52, 211, 153, 0.07), transparent 40%),
-        var(--bg-deep);
+        radial-gradient(circle at 16% 0%, rgba(34, 211, 238, 0.09), transparent 42%),
+        radial-gradient(circle at 86% 12%, rgba(52, 211, 153, 0.08), transparent 40%),
+        var(--bg-dark);
       color: #f8fafc;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .glass-bar {
-      background: rgba(10, 18, 32, 0.92);
+      background: rgba(9, 17, 31, 0.92);
       border: 1px solid rgba(148, 163, 184, 0.18);
       backdrop-filter: blur(16px);
     }
     .fg-card {
-      background: linear-gradient(145deg, #0d1829 0%, #0a1322 100%);
+      background: linear-gradient(145deg, #0d1829 0%, #091220 100%);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 1.15rem;
     }
+    .fg-light-surface {
+      background: #f4f7fb;
+      color: #0f172a;
+      border: 1px solid #dbe3ee;
+      border-radius: 1.25rem;
+    }
     .fg-light-card {
-      background: #f8fafc;
+      background: #ffffff;
       color: #0f172a;
       border: 1px solid #e2e8f0;
-      border-radius: 1.15rem;
+      border-radius: 1.05rem;
     }
     .fg-menu-card {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(145deg, #0d1829 0%, #0a1322 100%);
+      background: linear-gradient(145deg, #0d1829 0%, #091220 100%);
       border: 1px solid rgba(148, 163, 184, 0.16);
       border-radius: 1.15rem;
       transition: transform 0.15s ease, border-color 0.15s ease;
@@ -82,7 +104,7 @@
   </style>
 </head>
 <body class="min-h-screen pb-28">
-  <!-- Cabecera fija superior -->
+  <!-- Cabecera original -->
   <header class="sticky top-0 z-40 px-4 pt-3">
     <div class="max-w-5xl mx-auto glass-bar rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
@@ -97,10 +119,10 @@
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button id="openNewTabBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">↗ Nueva pestaña</button>
-        <button id="downloadHtmlBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">↓ Descargar HTML</button>
-        <button id="exportJsonBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">⇪ Exportar</button>
-        <label class="px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50 cursor-pointer">
+        <button id="openNewTabBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">↗ Nueva pestaña</button>
+        <button id="downloadHtmlBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">↓ Descargar HTML</button>
+        <button id="exportJsonBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50">⇪ Exportar</button>
+        <label class="px-3 py-1.5 rounded-full bg-slate-900/85 border border-slate-700/80 text-[11px] text-slate-200 hover:border-cyan-400/50 cursor-pointer">
           ⇩ Importar
           <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
         </label>
@@ -111,11 +133,14 @@
   <main class="max-w-5xl mx-auto px-4 pt-6 space-y-5">
     <div id="toast" class="hidden px-4 py-2.5 rounded-2xl text-xs font-medium border"></div>
 
-    <!-- INICIO -->
+    <!-- INICIO (oscuro) -->
     <section id="view-inicio" class="view space-y-5">
       <div class="flex items-center justify-between gap-3">
-        <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Hola, ¡crea y evoluciona!</h2>
-        <span id="todayBadge" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold"></span>
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">👤</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Hola, ¡crea y evoluciona!</h2>
+        </div>
+        <span id="todayBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold"></span>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
@@ -168,7 +193,7 @@
       </div>
     </section>
 
-    <!-- DINERO -->
+    <!-- DINERO (oscuro) -->
     <section id="view-dinero" class="view hidden space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full glass-bar text-xs text-slate-200">← Inicio</button>
@@ -269,7 +294,7 @@
       </div>
     </section>
 
-    <!-- ENTRENO -->
+    <!-- ENTRENO (oscuro en Calendario/Hoy/Biblioteca/Añadir; claro en Flexiones) -->
     <section id="view-entreno" class="view hidden space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full glass-bar text-xs text-slate-200">← Inicio</button>
@@ -291,7 +316,6 @@
         <button type="button" data-entreno-sub="anadir" class="entreno-sub glass-bar px-4 py-1.5 rounded-full text-xs text-slate-300">Añadir</button>
       </div>
 
-      <!-- Calendario -->
       <div id="entrenoSub-calendario" class="entreno-panel space-y-4">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-6 fg-card p-4 space-y-3">
@@ -320,9 +344,9 @@
         </div>
       </div>
 
-      <!-- Ronda de Flexiones (estilo claro fiel a las fotos) -->
-      <div id="entrenoSub-flexiones" class="entreno-panel hidden space-y-4">
-        <div class="fg-light-card p-5 space-y-4 shadow-xl">
+      <!-- Ronda de Flexiones (claro original) -->
+      <div id="entrenoSub-flexiones" class="entreno-panel hidden fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-xl font-extrabold text-slate-900">Ronda de Flexiones</h4>
@@ -375,7 +399,6 @@
         </div>
       </div>
 
-      <!-- Hoy -->
       <div id="entrenoSub-hoy" class="entreno-panel hidden fg-card p-5 space-y-4">
         <div>
           <h4 class="text-sm font-bold">Sugerencias de hoy (categorías que no has hecho en los últimos 6 días):</h4>
@@ -384,12 +407,10 @@
         <ul id="todayVideosList" class="space-y-2"></ul>
       </div>
 
-      <!-- Biblioteca -->
       <div id="entrenoSub-biblioteca" class="entreno-panel hidden fg-card p-5 space-y-3">
         <div id="libraryGroups" class="space-y-2"></div>
       </div>
 
-      <!-- Añadir -->
       <div id="entrenoSub-anadir" class="entreno-panel hidden fg-card p-5 space-y-4">
         <h4 class="text-base font-bold">Añadir entrenamiento a Juice & Toya</h4>
         <form id="videoForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
@@ -421,7 +442,7 @@
       </div>
     </section>
 
-    <!-- PLANNING -->
+    <!-- PLANNING (Mi Día claro original; Recompensas oscuro original) -->
     <section id="view-planning" class="view hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -434,9 +455,8 @@
         </div>
       </div>
 
-      <!-- Mi Día (estilo claro fiel a las fotos) -->
-      <div id="planSub-dia" class="plan-panel space-y-4">
-        <div class="fg-light-card p-4 space-y-3 shadow-xl">
+      <div id="planSub-dia" class="plan-panel fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold">P</span>
@@ -517,7 +537,6 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="habitGroupsGrid"></div>
       </div>
 
-      <!-- Recompensas -->
       <div id="planSub-recompensas" class="plan-panel hidden space-y-4">
         <div class="flex flex-wrap items-center justify-end gap-3">
           <div class="fg-card px-4 py-2 text-right">
@@ -583,7 +602,7 @@
       </div>
     </section>
 
-    <!-- MIS REPASOS -->
+    <!-- MIS REPASOS (espaciados oscuro; Flashcards claro original) -->
     <section id="view-repasos" class="view hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -596,7 +615,6 @@
         </div>
       </div>
 
-      <!-- Repasos espaciados -->
       <div id="revSub-spaced" class="rev-panel grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-6 fg-card p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -620,9 +638,8 @@
         </div>
       </div>
 
-      <!-- Flashcards (estilo claro fiel a las fotos) -->
-      <div id="revSub-cards" class="rev-panel hidden space-y-4">
-        <div class="fg-light-card p-5 space-y-4 shadow-xl">
+      <div id="revSub-cards" class="rev-panel hidden fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xl font-extrabold text-slate-900">Flashcards</h3>
@@ -631,15 +648,15 @@
             <button id="openPlanModalBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">+ Nueva planificación</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <p class="text-xs text-slate-500 font-medium">Repasos pendientes hoy</p>
               <p id="fcPendingToday" class="text-2xl font-black text-indigo-600 mt-1">0</p>
             </div>
-            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <p class="text-xs text-slate-500 font-medium">Repasos completados este mes</p>
               <p id="fcDoneMonth" class="text-2xl font-black text-emerald-600 mt-1">0</p>
             </div>
-            <div class="p-4 rounded-2xl bg-white border border-slate-200">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <p class="text-xs text-slate-500 font-medium">Tarjetas programadas hoy</p>
               <p id="fcScheduledToday" class="text-2xl font-black text-slate-900 mt-1">0</p>
             </div>
@@ -650,7 +667,7 @@
     </section>
   </main>
 
-  <!-- Modal Nueva Planificación -->
+  <!-- Modal Nueva Planificación (claro original) -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-slate-900">Nueva planificación</h3>
@@ -699,7 +716,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'fast_growth_full_v2';
+      const STORAGE_KEY = 'fast_growth_full_v3';
       const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
       const SPACED_DAYS = [1, 3, 7, 14, 30, 90, 180, 365];
       const VIDEO_CATS = ['Abdominales', 'Calistenia', 'HIIT', 'Yoga/Stretch', 'Fuerza', 'Cardio'];
@@ -839,7 +856,6 @@
       document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
       document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goView(b.dataset.go)));
 
-      // Cabecera
       document.getElementById('openNewTabBtn').addEventListener('click', () => window.open(location.href, '_blank', 'noopener'));
       document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
         const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
@@ -867,7 +883,6 @@
         r.readAsText(f); e.target.value = '';
       });
 
-      // Subpestañas Dinero
       document.querySelectorAll('.money-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.moneySub;
         document.querySelectorAll('.money-sub').forEach((x) => x.className = 'money-sub glass-bar px-4 py-1.5 rounded-full text-xs text-slate-300');
@@ -902,7 +917,6 @@
         e.target.reset(); save(); renderMoney();
       });
 
-      // Subpestañas Entreno
       document.querySelectorAll('.entreno-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.entrenoSub;
         document.querySelectorAll('.entreno-sub').forEach((x) => x.className = 'entreno-sub glass-bar px-4 py-1.5 rounded-full text-xs text-slate-300');
@@ -914,7 +928,6 @@
       document.getElementById('calPrevBtn').addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth() - 1); renderEntreno(); });
       document.getElementById('calNextBtn').addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth() + 1); renderEntreno(); });
 
-      // Flexiones
       document.getElementById('pushupGoalInput').addEventListener('change', (e) => {
         state.pushups.goal = Math.max(1, Number(e.target.value) || 100);
         save(); renderPushups();
@@ -932,7 +945,6 @@
         save(); renderAll(); toast(`Ronda guardada: ${total} flexiones.`);
       });
 
-      // Vídeos
       document.getElementById('videoForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const title = document.getElementById('videoTitle').value.trim();
@@ -947,7 +959,6 @@
         e.target.reset(); save(); renderEntreno(); toast('Guardado en biblioteca.');
       });
 
-      // Planning Mi Día
       function getDayPlan(date) {
         if (!state.planning[date]) {
           state.planning[date] = {
@@ -1020,7 +1031,6 @@
         save(); renderAll();
       }
 
-      // Subpestañas Planning
       document.querySelectorAll('.plan-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.planSub;
         document.querySelectorAll('.plan-sub').forEach((x) => x.className = 'plan-sub glass-bar px-4 py-1.5 rounded-full text-xs text-slate-300');
@@ -1029,7 +1039,6 @@
         document.getElementById('planSub-' + sub).classList.remove('hidden');
       }));
 
-      // Recompensas
       function addPoints(delta, note, date = isoToday()) {
         state.points += delta;
         state.pointsHistory.unshift({ id: uid(), delta, note: note || (delta > 0 ? 'Tarea' : 'Penalización'), date, at: Date.now() });
@@ -1057,7 +1066,6 @@
       document.getElementById('rewPrevBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() - 1); renderRewards(); });
       document.getElementById('rewNextBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() + 1); renderRewards(); });
 
-      // Repasos
       document.querySelectorAll('.rev-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.revSub;
         document.querySelectorAll('.rev-sub').forEach((x) => x.className = 'rev-sub glass-bar px-4 py-1.5 rounded-full text-xs text-slate-300');
@@ -1099,7 +1107,6 @@
         e.target.reset(); planModal.classList.add('hidden'); save(); renderReviews();
       });
 
-      // Renderizados
       function renderMoney() {
         const inc = state.money.filter((m) => m.type === 'ingreso').reduce((a, b) => a + b.amount, 0);
         const exp = state.money.filter((m) => m.type === 'gasto').reduce((a, b) => a + b.amount, 0);
@@ -1437,7 +1444,7 @@
         const pList = document.getElementById('fcPlansList');
         pList.innerHTML = state.fcPlans.length ? '' : '<li class="text-slate-500">No hay planificaciones creadas.</li>';
         state.fcPlans.forEach((pl) => {
-          pList.innerHTML += `<li class="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 text-slate-900"><div><strong>${esc(pl.name)}</strong> · ${pl.cards} tarjetas · cada ${pl.freqDays}d · ${pl.weeks} sem</div><span class="text-slate-500">Inicio ${fmtDateEs(pl.startDate)}</span></li>`;
+          pList.innerHTML += `<li class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"><div><strong>${esc(pl.name)}</strong> · ${pl.cards} tarjetas · cada ${pl.freqDays}d · ${pl.weeks} sem</div><span class="text-slate-500">Inicio ${fmtDateEs(pl.startDate)}</span></li>`;
         });
       }
 
