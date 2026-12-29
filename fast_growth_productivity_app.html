@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fast Growth</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #040911;
+      --bg-light: #f4f6f9;
+      --emerald: #10b981;
+      --blue: #2563eb;
+    }
+    body {
+      background:
+        radial-gradient(circle at 75% 8%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 18% 0%, rgba(37, 99, 235, 0.10), transparent 38%),
+        var(--bg-dark);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-bar {
+      background: rgba(7, 14, 24, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(16px);
+    }
+    .fg-card {
+      background: linear-gradient(145deg, #0b1522 0%, #070e18 100%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 1.15rem;
+    }
+    .fg-light-surface {
+      background: var(--bg-light);
+      color: #0f172a;
+      border: 1px solid #dbe3ee;
+      border-radius: 1.25rem;
+    }
+    .fg-light-card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.05rem;
+    }
+    .fg-menu-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #0c1726 0%, #08101b 100%);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 1.15rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .fg-menu-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #34d399, #10b981);
+    }
+    .fg-menu-card:hover {
+      border-color: rgba(52, 211, 153, 0.45);
+      transform: translateY(-1px);
+    }
+    .fg-icon-box {
+      background: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+      color: #ffffff;
+    }
+    .pill-active {
+      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+      color: #04130d;
+      font-weight: 800;
+    }
+    .pill-idle {
+      background: rgba(11, 21, 34, 0.9);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      font-weight: 600;
+    }
+    .cal-day {
+      min-height: 58px;
+      border-radius: 0.85rem;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(10, 19, 32, 0.78);
+      transition: border-color 0.15s ease;
+    }
+    .cal-day:hover {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .cal-day-selected {
+      border-color: #34d399 !important;
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28">
+  <!-- Cabecera fija oscura -->
+  <header class="sticky top-0 z-40 px-4 pt-3">
+    <div class="max-w-5xl mx-auto glass-bar rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl fg-icon-box flex items-center justify-center font-black text-lg shadow">↗</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-wide leading-tight">FAST GROWTH</h1>
+          <p class="text-[11px] text-slate-400">Panel de Productividad Personal</p>
+        </div>
+        <span class="hidden md:inline-flex items-center gap-1.5 ml-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-400/30 text-emerald-300 text-[11px] font-medium">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Guardado en este dispositivo
+        </span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="openNewTabBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-200 hover:border-emerald-400/50">↗ Nueva pestaña</button>
+        <button id="downloadHtmlBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-200 hover:border-emerald-400/50">↓ Descargar HTML</button>
+        <button id="exportJsonBtn" type="button" class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-200 hover:border-emerald-400/50">⇪ Exportar</button>
+        <label class="px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-200 hover:border-emerald-400/50 cursor-pointer">
+          ⇩ Importar
+          <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-6 space-y-5">
+    <div id="toast" class="hidden px-4 py-2.5 rounded-2xl text-xs font-medium border"></div>
+
+    <!-- INICIO (oscuro) -->
+    <section id="view-inicio" class="view space-y-5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">👤</span>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Hola, ¡crea y evoluciona!</h2>
+        </div>
+        <span id="todayBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-semibold"></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Saldo de puntos</p>
+          <p id="kpiPoints" class="text-2xl font-extrabold text-emerald-400 mt-1">0 pts</p>
+        </div>
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Ahorro total</p>
+          <p id="kpiSavings" class="text-2xl font-extrabold text-emerald-300 mt-1">0,00 €</p>
+        </div>
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Entrenos este mes</p>
+          <p id="kpiWorkoutDays" class="text-2xl font-extrabold text-sky-400 mt-1">0 días</p>
+        </div>
+      </div>
+
+      <div class="space-y-3.5">
+        <button type="button" data-go="dinero" class="w-full fg-menu-card p-4 sm:p-5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl fg-icon-box flex items-center justify-center text-2xl font-bold shadow">$</div>
+            <span class="text-lg font-bold tracking-tight">Dinero</span>
+          </div>
+          <span class="text-emerald-400 font-bold text-lg">›</span>
+        </button>
+
+        <button type="button" data-go="entreno" class="w-full fg-menu-card p-4 sm:p-5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl fg-icon-box flex items-center justify-center text-2xl shadow">🏋️</div>
+            <span class="text-lg font-bold tracking-tight">Entrenamiento</span>
+          </div>
+          <span class="text-emerald-400 font-bold text-lg">›</span>
+        </button>
+
+        <button type="button" data-go="planning" class="w-full fg-menu-card p-4 sm:p-5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl fg-icon-box flex items-center justify-center text-2xl shadow">📅</div>
+            <span class="text-lg font-bold tracking-tight">Planning</span>
+          </div>
+          <span class="text-emerald-400 font-bold text-lg">›</span>
+        </button>
+
+        <button type="button" data-go="repasos" class="w-full fg-menu-card p-4 sm:p-5 flex items-center justify-between text-left">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-2xl fg-icon-box flex items-center justify-center text-2xl shadow">📁</div>
+            <span class="text-lg font-bold tracking-tight">Mis Repasos</span>
+          </div>
+          <span class="text-emerald-400 font-bold text-lg">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- DINERO (oscuro) -->
+    <section id="view-dinero" class="view hidden space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full pill-idle text-xs">← Inicio</button>
+        <h2 class="text-xl font-bold">Dinero</h2>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Balance total</p>
+          <p id="moneyBalance" class="text-xl font-extrabold mt-1">0,00 €</p>
+        </div>
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Ingresos</p>
+          <p id="moneyIncome" class="text-xl font-extrabold text-emerald-400 mt-1">0,00 €</p>
+        </div>
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Gastos</p>
+          <p id="moneyExpense" class="text-xl font-extrabold text-rose-400 mt-1">0,00 €</p>
+        </div>
+        <div class="fg-card p-4">
+          <p class="text-xs text-slate-400">Ahorrado</p>
+          <p id="moneySaved" class="text-xl font-extrabold text-sky-400 mt-1">0,00 €</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-money-sub="movimientos" class="money-sub pill-active px-4 py-1.5 rounded-full text-xs">Gastos e Ingresos</button>
+        <button type="button" data-money-sub="ahorros" class="money-sub pill-idle px-4 py-1.5 rounded-full text-xs">Ahorros</button>
+        <button type="button" data-money-sub="metas" class="money-sub pill-idle px-4 py-1.5 rounded-full text-xs">Metas de Ahorro</button>
+      </div>
+
+      <div id="moneySub-movimientos" class="money-panel fg-card p-5 space-y-4">
+        <form id="moneyForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-4">
+            <label class="text-[11px] text-slate-400">Concepto</label>
+            <input id="moneyDesc" type="text" required placeholder="Ej: Compra, Beca..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[11px] text-slate-400">Cantidad (€)</label>
+            <input id="moneyAmount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="text-[11px] text-slate-400">Tipo</label>
+            <select id="moneyType" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+              <option value="gasto">Gasto (-)</option>
+              <option value="ingreso">Ingreso (+)</option>
+              <option value="ahorro">Ahorro (a hucha)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[11px] text-slate-400">Fecha</label>
+            <input id="moneyDate" type="date" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl pill-active text-xs whitespace-nowrap">+ Añadir</button>
+        </form>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <h3 class="text-sm font-bold">Movimientos</h3>
+          <select id="moneyFilter" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs">
+            <option value="todos">Todos</option>
+            <option value="ahorro">Solo ahorros</option>
+            <option value="ingreso">Solo ingresos</option>
+            <option value="gasto">Solo gastos</option>
+          </select>
+        </div>
+        <ul id="moneyList" class="space-y-2"></ul>
+      </div>
+
+      <div id="moneySub-ahorros" class="money-panel hidden fg-card p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">Movimientos en hucha (Ahorros)</h3>
+          <span id="savingsBadge" class="text-xs text-sky-400 font-semibold">0,00 €</span>
+        </div>
+        <ul id="savingsList" class="space-y-2"></ul>
+      </div>
+
+      <div id="moneySub-metas" class="money-panel hidden fg-card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-base font-bold">🎯 Metas de Ahorro</h3>
+          <span id="goalsTotalBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">Ahorro total: 0,00 €</span>
+        </div>
+        <form id="goalForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+          <div class="sm:col-span-5">
+            <label class="text-[11px] text-slate-400">Nombre</label>
+            <input id="goalName" type="text" required placeholder="Ej: Viaje, Carnet" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-3">
+            <label class="text-[11px] text-slate-400">Objetivo (€)</label>
+            <input id="goalTarget" type="number" step="0.01" min="1" required placeholder="500" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-[11px] text-slate-400">Inicial (€)</label>
+            <input id="goalSaved" type="number" step="0.01" min="0" value="0" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+          </div>
+          <button type="submit" class="sm:col-span-2 px-3 py-2 rounded-xl pill-active text-xs">+ Crear meta</button>
+        </form>
+        <ul id="goalList" class="space-y-3"></ul>
+      </div>
+    </section>
+
+    <!-- ENTRENO (oscuro; Flexiones claro) -->
+    <section id="view-entreno" class="view hidden space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full pill-idle text-xs">← Inicio</button>
+        <h2 class="text-xl font-bold">Entrenamiento</h2>
+      </div>
+
+      <div class="fg-card p-5 text-center space-y-2">
+        <h3 class="text-2xl font-black tracking-wide text-emerald-400">ENTRENO</h3>
+        <p class="text-xs text-slate-400">Biblioteca de vídeos y rutinas · Calendario unificado</p>
+        <span id="workoutStreakBadge" class="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200 text-xs font-bold">🔥 Racha: 0 días</span>
+        <div id="categoryAgeBar" class="grid grid-cols-2 sm:grid-cols-6 gap-2 pt-3 text-left"></div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2">
+        <button type="button" data-entreno-sub="calendario" class="entreno-sub pill-active px-4 py-1.5 rounded-full text-xs">Entrenamiento</button>
+        <button type="button" data-entreno-sub="flexiones" class="entreno-sub pill-idle px-4 py-1.5 rounded-full text-xs">💪 Flexiones</button>
+      </div>
+
+      <div id="entrenoSub-calendario" class="entreno-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 fg-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <button id="calPrevBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-sm">‹</button>
+              <h4 id="calMonthLabel" class="font-bold text-sm"></h4>
+              <button id="calNextBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-sm">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] text-slate-400 font-semibold">
+              <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+            </div>
+            <div id="entrenoCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-6 fg-card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 id="selectedDayHeading" class="text-sm font-bold uppercase tracking-wide"></h4>
+              <span id="selectedDayActivityBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">Sin actividad asignada</span>
+            </div>
+            <div id="activityPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            <div class="pt-2 border-t border-slate-800">
+              <p class="text-xs font-semibold text-slate-300 mb-1.5">Vídeos / rutinas registrados este día</p>
+              <ul id="dayVideosList" class="text-xs text-slate-400 space-y-1"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sugerencias, formulario de vídeos, listado y resumen integrados en Entrenamiento -->
+        <div class="fg-card p-5 space-y-4">
+          <div>
+            <h4 class="text-sm font-bold">Sugerencias de hoy (categorías que no has hecho en los últimos 6 días):</h4>
+            <div id="suggestionsBar" class="flex flex-wrap gap-2 mt-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 space-y-3">
+            <h4 class="text-base font-bold">Añadir entrenamiento a la biblioteca</h4>
+            <form id="videoForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
+              <div class="sm:col-span-4">
+                <label class="text-[11px] text-slate-400">Título</label>
+                <input id="videoTitle" type="text" required placeholder="Ej: ARMS and ABS" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-[11px] text-slate-400">Duración (mm:ss)</label>
+                <input id="videoDuration" type="text" placeholder="12:15" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+              </div>
+              <div class="sm:col-span-4">
+                <label class="text-[11px] text-slate-400">URL del vídeo</label>
+                <input id="videoUrl" type="url" required placeholder="https://youtube.com/..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-[11px] text-slate-400">Categoría</label>
+                <select id="videoCat" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm">
+                  <option value="Abdominales">Abdominales</option>
+                  <option value="Calistenia">Calistenia</option>
+                  <option value="HIIT">HIIT</option>
+                  <option value="Yoga/Stretch">Yoga/Stretch</option>
+                  <option value="Fuerza">Fuerza</option>
+                  <option value="Cardio">Cardio</option>
+                </select>
+              </div>
+              <button type="submit" class="sm:col-span-12 px-4 py-2.5 rounded-xl pill-active text-sm">+ Guardar en biblioteca</button>
+            </form>
+          </div>
+
+          <ul id="todayVideosList" class="space-y-2 pt-2"></ul>
+
+          <div class="pt-3 border-t border-slate-800 space-y-2">
+            <h4 class="text-sm font-bold">Resumen por categoría</h4>
+            <div id="libraryGroups" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ronda de Flexiones (claro) -->
+      <div id="entrenoSub-flexiones" class="entreno-panel hidden fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-xl font-extrabold text-slate-900">Ronda de Flexiones</h4>
+              <p id="pushupRoundStatus" class="text-xs text-sky-600 font-semibold">Ronda actual: 0 flexiones</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+              <span id="pushupStreakPill" class="px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">🔥 0 días de racha</span>
+              <span id="pushupBestPill" class="px-3 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200">Tu récord: 0</span>
+              <label class="px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
+                Meta:
+                <input id="pushupGoalInput" type="number" min="1" value="100" class="w-14 bg-white border border-sky-200 rounded px-1.5 py-0.5 text-right font-bold text-slate-900 focus:outline-none" />
+              </label>
+            </div>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+            <div id="pushupProgressBar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500" style="width:0%"></div>
+          </div>
+          <p id="pushupGoalText" class="text-xs text-slate-600 font-medium"></p>
+
+          <div id="pushupVariantsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
+
+          <div class="flex flex-wrap justify-center gap-2 pt-2">
+            <button id="savePushupRoundBtn" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow">✓ Guardar ronda completada</button>
+            <button id="clearPushupRoundBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm">Limpiar ronda</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="fg-light-card p-3.5 text-center">
+            <p class="text-[10px] uppercase font-bold text-slate-500">Récord 1 ronda</p>
+            <p id="pushupStatBest" class="text-2xl font-black text-orange-500 mt-0.5">0</p>
+          </div>
+          <div class="fg-light-card p-3.5 text-center">
+            <p class="text-[10px] uppercase font-bold text-slate-500">Total acumulado</p>
+            <p id="pushupStatTotal" class="text-2xl font-black text-sky-600 mt-0.5">0</p>
+          </div>
+          <div class="fg-light-card p-3.5 text-center">
+            <p class="text-[10px] uppercase font-bold text-slate-500">Sesiones</p>
+            <p id="pushupStatSessions" class="text-2xl font-black text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="fg-light-card p-3.5 text-center">
+            <p class="text-[10px] uppercase font-bold text-slate-500">Racha actual</p>
+            <p id="pushupStatStreak" class="text-2xl font-black text-emerald-600 mt-0.5">0 días</p>
+          </div>
+        </div>
+
+        <div class="fg-light-card p-5 space-y-2.5">
+          <h4 class="text-sm font-extrabold text-slate-900">Historial de sesiones</h4>
+          <ul id="pushupHistoryList" class="space-y-2"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLANNING (Mi Día claro; Recompensas oscuro) -->
+    <section id="view-planning" class="view hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full pill-idle text-xs">← Inicio</button>
+          <h2 class="text-xl font-bold">Planning</h2>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" data-plan-sub="dia" class="plan-sub pill-active px-4 py-1.5 rounded-full text-xs">📅 Mi Día (Planning)</button>
+          <button type="button" data-plan-sub="recompensas" class="plan-sub pill-idle px-4 py-1.5 rounded-full text-xs">🏆 Recompensas</button>
+        </div>
+      </div>
+
+      <div id="planSub-dia" class="plan-panel fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold">P</span>
+              <h3 class="font-extrabold text-slate-900">Mi Día</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-semibold">• Guardado automático</span>
+              <span id="dayStatePill" class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-semibold">• Día Abierto</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="planPrevDay" type="button" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">‹</button>
+              <input id="planDateInput" type="date" class="px-2.5 py-1 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-semibold" />
+              <button id="planNextDay" type="button" class="w-8 h-8 rounded-full bg-slate-200 text-slate-800 font-bold">›</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="loadTemplateBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-semibold">Plantilla habitual</button>
+            <button id="saveTemplateBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-semibold">Guardar plantilla</button>
+            <button id="copyPrevDayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-semibold">Copiar día anterior</button>
+            <button id="closePlanDayBtn" type="button" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">✓ Cerrar día</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="fg-light-card p-4">
+            <p class="text-xs text-slate-500 font-medium">Puntos del día</p>
+            <p id="planDayPoints" class="text-2xl font-black text-slate-900 mt-1">0 pts</p>
+          </div>
+          <div class="fg-light-card p-4">
+            <p class="text-xs text-slate-500 font-medium">Completado</p>
+            <p id="planCompletionPct" class="text-2xl font-black text-slate-900 mt-1">0%</p>
+          </div>
+          <div class="fg-light-card p-4">
+            <p class="text-xs text-slate-500 font-medium">Realizadas</p>
+            <p id="planDoneCount" class="text-2xl font-black text-slate-900 mt-1">0 de 0</p>
+          </div>
+          <div class="fg-light-card p-4">
+            <p class="text-xs text-slate-500 font-medium">Pendientes</p>
+            <p id="planPendingCount" class="text-2xl font-black text-slate-900 mt-1">0</p>
+            <p id="planPenaltyHint" class="text-[11px] text-rose-600 font-semibold mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="fg-light-card p-4 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-extrabold uppercase tracking-wide text-slate-700">Evolución semanal (7 días)</span>
+            <span class="text-slate-500 font-semibold">% Completado · Puntos</span>
+          </div>
+          <div id="weeklyBars" class="grid grid-cols-7 gap-2 items-end h-28 pt-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="fg-light-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sm text-slate-900">Planning <span class="text-[11px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 ml-1">Solo de este día</span></h4>
+              <span id="blocksCountBadge" class="text-xs text-slate-500 font-semibold">0 bloques</span>
+            </div>
+            <form id="blockForm" class="flex flex-wrap gap-2">
+              <input id="blockStart" type="time" value="09:00" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+              <input id="blockEnd" type="time" value="10:30" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+              <input id="blockTitle" type="text" required placeholder="Título del bloque..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Bloque</button>
+            </form>
+            <ul id="blockList" class="space-y-1.5 text-xs"></ul>
+          </div>
+
+          <div class="fg-light-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold text-sm text-slate-900">Cosas que hacer</h4>
+              <button id="clearDoneTodosBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">Limpiar hechas</button>
+            </div>
+            <form id="todoForm" class="flex gap-2">
+              <input id="todoInput" type="text" required placeholder="Añadir tarea pendiente..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Añadir</button>
+            </form>
+            <ul id="todoList" class="space-y-1.5 text-xs"></ul>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="habitGroupsGrid"></div>
+      </div>
+
+      <div id="planSub-recompensas" class="plan-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <div class="fg-card px-4 py-2 text-right">
+            <p class="text-[10px] text-slate-400">Hoy</p>
+            <p id="rewTodayPts" class="text-lg font-extrabold">0 pts</p>
+          </div>
+          <div class="fg-card px-4 py-2 text-right">
+            <p class="text-[10px] text-slate-400">Saldo total</p>
+            <p id="rewTotalPts" class="text-lg font-extrabold text-emerald-400">0 pts</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 fg-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <button id="rewPrevBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800">‹</button>
+              <h4 id="rewMonthLabel" class="font-bold text-sm"></h4>
+              <button id="rewNextBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] text-slate-400 font-semibold">
+              <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+            </div>
+            <div id="rewCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-4">
+            <div class="fg-card p-4 space-y-3">
+              <h4 class="font-bold text-sm">Registrar puntuación diaria</h4>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <button id="undoPointsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800">↩ Deshacer último</button>
+                <button id="resetPointsBtn" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200">Restablecer puntos</button>
+                <button id="rewCloseDayBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-200">Cerrar día (-40 si pendiente)</button>
+              </div>
+              <input id="ptsNoteInput" type="text" placeholder="Descripción opcional (ej: Estudio, Oratoria...)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
+              <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                <button type="button" data-pts="30" class="pts-btn py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/35 text-amber-200">🔥 +30 Urgente</button>
+                <button type="button" data-pts="20" class="pts-btn py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/35 text-sky-200">⭐ +20 Importante</button>
+                <button type="button" data-pts="10" class="pts-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">✓ +10 Normal</button>
+                <button type="button" data-pts="-40" class="pts-btn py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200">⚠ -40 No hecha</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Cierre automático a las 00:00.</p>
+            </div>
+
+            <div class="fg-card p-4 space-y-3">
+              <h4 class="font-bold text-sm">Premios y canjes</h4>
+              <form id="rewardForm" class="flex flex-wrap gap-2">
+                <input id="rewardName" type="text" required placeholder="Ej: Capítulo extra..." class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
+                <input id="rewardCost" type="number" min="1" value="100" class="w-24 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs" />
+                <button type="submit" class="px-4 py-2 rounded-xl pill-active text-xs">+ Añadir premio</button>
+              </form>
+              <ul id="rewardList" class="space-y-2 text-xs"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="fg-card p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm">Historial de puntos</h4>
+            <button id="clearPointsHistoryBtn" type="button" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-xs">🗑 Limpiar historial</button>
+          </div>
+          <ul id="pointsHistoryList" class="space-y-1.5 text-xs"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- MIS REPASOS (espaciados oscuro; Flashcards claro) -->
+    <section id="view-repasos" class="view hidden space-y-4">
+      <div id="revSub-spaced" class="rev-panel space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 fg-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <button id="revPrevBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800">‹</button>
+              <h4 id="revMonthLabel" class="font-bold text-sm"></h4>
+              <button id="revNextBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800">›</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] text-slate-400 font-semibold">
+              <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+            </div>
+            <div id="revCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+
+          <div class="lg:col-span-6 fg-card p-5 space-y-4">
+            <h4 id="revDayHeading" class="font-bold text-base"></h4>
+            <form id="spacedForm" class="flex flex-wrap gap-2">
+              <input id="spacedTopic" type="text" required placeholder="Ej: Historia Tema 3" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl pill-active text-xs">+ Crear serie (8 repasos)</button>
+            </form>
+            <ul id="spacedDayList" class="space-y-2 text-sm"></ul>
+          </div>
+        </div>
+
+        <!-- Series activas con edición y eliminación -->
+        <div class="fg-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-sm">Series activas</h4>
+            <span id="spacedSeriesCount" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0 series</span>
+          </div>
+          <ul id="spacedSeriesList" class="space-y-2 text-xs"></ul>
+        </div>
+      </div>
+
+      <div id="revSub-cards" class="rev-panel hidden fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
+        <div class="fg-light-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-900">Flashcards</h3>
+              <p class="text-xs text-slate-500">Organiza tus repasos automáticamente</p>
+            </div>
+            <button id="openPlanModalBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">+ Nueva planificación</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="text-xs text-slate-500 font-medium">Repasos pendientes hoy</p>
+              <p id="fcPendingToday" class="text-2xl font-black text-indigo-600 mt-1">0</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="text-xs text-slate-500 font-medium">Repasos completados este mes</p>
+              <p id="fcDoneMonth" class="text-2xl font-black text-emerald-600 mt-1">0</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <p class="text-xs text-slate-500 font-medium">Tarjetas programadas hoy</p>
+              <p id="fcScheduledToday" class="text-2xl font-black text-slate-900 mt-1">0</p>
+            </div>
+          </div>
+          <ul id="fcPlansList" class="space-y-2 text-xs"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Nueva Planificación / Editar Planificación -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <h3 id="planModalTitle" class="text-lg font-extrabold text-slate-900">Nueva planificación</h3>
+      <form id="fcPlanForm" class="space-y-3 text-sm">
+        <input id="fcEditId" type="hidden" value="" />
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nombre de la planificación</label>
+          <input id="fcName" type="text" required placeholder="Ej: TT6" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Número de tarjetas</label>
+          <input id="fcCount" type="number" min="1" value="9" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Frecuencia de repaso</label>
+          <select id="fcFreq" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
+            <option value="1">Cada 1 día</option>
+            <option value="2">Cada 2 días</option>
+            <option value="3">Cada 3 días</option>
+            <option value="7">Cada 7 días</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Duración de la planificación (semanas)</label>
+          <input id="fcWeeks" type="number" min="1" value="1" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Fecha de inicio</label>
+          <input id="fcStart" type="date" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="closePlanModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+          <button id="planModalSubmitBtn" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Guardar planificación</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de confirmación personalizada (sin alert/confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="fg-card w-full max-w-sm p-5 space-y-4 shadow-2xl border border-slate-700">
+      <h4 id="confirmTitle" class="text-base font-bold text-slate-100">Confirmar acción</h4>
+      <p id="confirmMessage" class="text-xs text-slate-300"></p>
+      <div class="flex justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">Cancelar</button>
+        <button id="confirmOkBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra inferior flotante: Inicio -> Dinero -> Entreno -> Planning -> Repasos -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-bar rounded-full px-2 py-1.5 flex items-center gap-1 shadow-2xl max-w-[96vw] overflow-x-auto">
+    <button data-view="inicio" type="button" class="tab-btn pill-active px-3.5 py-2 rounded-full text-xs whitespace-nowrap">🏠 Inicio</button>
+    <button data-view="dinero" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">💰 Dinero</button>
+    <button data-view="entreno" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">🏋️ Entreno</button>
+    <button data-view="planning" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">📅 Planning</button>
+    <button data-view="repasos" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">📁 Repasos</button>
+  </nav>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fast_growth_full_v5_mixed';
+      const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+      const SPACED_DAYS = [1, 3, 7, 14, 30, 90, 180, 365];
+      const VIDEO_CATS = ['Abdominales', 'Calistenia', 'HIIT', 'Yoga/Stretch', 'Fuerza', 'Cardio'];
+      const ACTIVITIES = [
+        { id: 'Abdominales', emoji: '🔥', label: 'Abdominales', desc: 'Sesión de abdominales.', color: '#f97316' },
+        { id: 'Calistenia', emoji: '🏋️', label: 'Calistenia', desc: 'Sesión de calistenia.', color: '#38bdf8' },
+        { id: 'HIIT', emoji: '⚡', label: 'HIIT', desc: 'Sesión de hiit.', color: '#facc15' },
+        { id: 'Yoga/Stretch', emoji: '🧘', label: 'Yoga/Stretch', desc: 'Sesión de yoga/stretch.', color: '#22d3ee' },
+        { id: 'Fuerza', emoji: '💪', label: 'Fuerza', desc: 'Sesión de fuerza.', color: '#34d399' },
+        { id: 'Cardio', emoji: '🏃', label: 'Cardio', desc: 'Sesión de cardio.', color: '#a78bfa' },
+        { id: 'Descanso', emoji: '😴', label: 'Descanso', desc: 'Día libre de recuperación.', color: '#64748b' },
+        { id: 'Fútbol', emoji: '⚽', label: 'Fútbol', desc: 'Partido o sesión en campo.', color: '#ef4444' },
+        { id: 'Correr', emoji: '🏃‍♂️', label: 'Correr', desc: 'Rodaje o series.', color: '#818cf8' },
+        { id: 'Pickleball', emoji: '🏓', label: 'Pickleball', desc: 'Partido rápido de pala.', color: '#f472b6' },
+        { id: 'Pádel', emoji: '🎾', label: 'Pádel', desc: 'Partido en pista.', color: '#2dd4bf' },
+        { id: 'Rutina', emoji: '🪖', label: 'Rutina', desc: 'Bloque estructurado.', color: '#84cc16' }
+      ];
+      const PUSHUP_VARIANTS = [
+        {
+          key: 'declined', n: 1, title: 'Flexiones declinadas', hint: 'pies elevados, haz hasta el fallo.',
+          svg: '<svg viewBox="0 0 120 50" class="w-full h-14"><line x1="10" y1="42" x2="110" y2="42" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="82" y="28" width="16" height="14" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><line x1="32" y1="22" x2="88" y2="28" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="34" y1="22" x2="34" y2="42" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="18" r="5" fill="#0284c7"/></svg>'
+        },
+        {
+          key: 'normal', n: 2, title: 'Flexiones normales', hint: 'cuerpo recto, core apretado, haz hasta el fallo.',
+          svg: '<svg viewBox="0 0 120 50" class="w-full h-14"><line x1="10" y1="42" x2="110" y2="42" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="32" y1="24" x2="88" y2="40" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="36" y1="25" x2="36" y2="42" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="20" r="5" fill="#0284c7"/></svg>'
+        },
+        {
+          key: 'inclined', n: 3, title: 'Flexiones inclinadas', hint: 'manos elevadas, haz hasta el fallo.',
+          svg: '<svg viewBox="0 0 120 50" class="w-full h-14"><line x1="10" y1="42" x2="110" y2="42" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><rect x="22" y="24" width="16" height="18" rx="3" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/><line x1="42" y1="18" x2="90" y2="40" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="40" y1="18" x2="30" y2="24" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="12" r="5" fill="#0284c7"/></svg>'
+        },
+        {
+          key: 'knees', n: 4, title: 'Flexiones de rodillas', hint: 'última opción, haz hasta el fallo.',
+          svg: '<svg viewBox="0 0 120 50" class="w-full h-14"><line x1="10" y1="42" x2="110" y2="42" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="34" y1="24" x2="72" y2="34" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="72" y1="34" x2="86" y2="42" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><line x1="38" y1="25" x2="38" y2="42" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/><circle cx="26" cy="20" r="5" fill="#0284c7"/></svg>'
+        }
+      ];
+      const DEFAULT_HABITS = {
+        Descansos: ['Deporte', 'Meditación', 'Podcast', 'CTM', 'Rutina skincare', 'Duolingo', 'Calendario', 'Vídeos reflexión', 'Planning mañana'],
+        Revisar: ['Gmail', 'Gastos', 'Teams', 'Educamos', 'Outlook', 'Agenda'],
+        Apuntar: ['Entrenos', 'Esquemas', 'Flashcards'],
+        Preparar: ['Mochila', 'Merienda', 'Ropa']
+      };
+
+      const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const isoToday = () => new Date().toISOString().slice(0, 10);
+      const fmtEur = (n) => (Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
+      const fmtDateEs = (iso) => {
+        const [y, m, d] = String(iso).split('-');
+        return y && m && d ? `${d}/${m}/${y}` : iso;
+      };
+
+      function getVideoKey(raw) {
+        try {
+          const u = new URL(String(raw).trim());
+          const host = u.hostname.replace(/^www\./, '').toLowerCase();
+          if (host === 'youtu.be') {
+            const id = u.pathname.slice(1).split('/')[0];
+            if (id) return 'yt:' + id.toLowerCase();
+          }
+          if (host.endsWith('youtube.com')) {
+            const v = u.searchParams.get('v');
+            if (v) return 'yt:' + v.toLowerCase();
+            const parts = u.pathname.split('/').filter(Boolean);
+            if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'live') && parts[1]) {
+              return 'yt:' + parts[1].toLowerCase();
+            }
+          }
+          return 'url:' + host + u.pathname.replace(/\/+$/, '').toLowerCase();
+        } catch {
+          return 'raw:' + String(raw).trim().toLowerCase();
+        }
+      }
+
+      function defaultState() {
+        return {
+          points: 0,
+          pointsHistory: [],
+          rewards: [],
+          lastAutoCloseDate: '',
+          money: [],
+          goals: [],
+          workoutDays: {},
+          videos: [],
+          pushups: { goal: 100, draft: { declined: 0, normal: 0, inclined: 0, knees: 0 }, sessions: [] },
+          planning: {},
+          template: DEFAULT_HABITS,
+          spacedSeries: [],
+          fcPlans: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          return { ...defaultState(), ...p, pushups: { ...defaultState().pushups, ...(p.pushups || {}) } };
+        } catch {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      let calCursor = new Date();
+      let selectedWorkoutDate = isoToday();
+      let planDate = isoToday();
+      let rewCursor = new Date();
+      let revCursor = new Date();
+      let selectedRevDate = isoToday();
+
+      function save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          toast('No se pudo guardar en localStorage.', 'err');
+        }
+      }
+
+      function toast(msg, kind = 'ok') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'px-4 py-2.5 rounded-2xl text-xs font-medium border ' + (
+          kind === 'err' ? 'bg-rose-500/15 border-rose-400/40 text-rose-200'
+          : kind === 'warn' ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+          : 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+        );
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.add('hidden'), 3500);
+      }
+
+      function goView(view) {
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          b.className = b.dataset.view === view
+            ? 'tab-btn pill-active px-3.5 py-2 rounded-full text-xs whitespace-nowrap'
+            : 'tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap';
+        });
+        document.querySelectorAll('.view').forEach((s) => s.classList.add('hidden'));
+        document.getElementById('view-' + view).classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goView(b.dataset.go)));
+
+      document.getElementById('openNewTabBtn').addEventListener('click', () => window.open(location.href, '_blank', 'noopener'));
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'fast-growth.html'; a.click(); URL.revokeObjectURL(url);
+      });
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `fast-growth-${isoToday()}.json`; a.click(); URL.revokeObjectURL(url);
+        toast('Copia JSON exportada.');
+      });
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            localStorage.setItem(STORAGE_KEY, String(r.result));
+            state = loadState(); save(); renderAll(); toast('JSON importado.');
+          } catch { toast('JSON inválido.', 'err'); }
+        };
+        r.readAsText(f); e.target.value = '';
+      });
+
+      document.querySelectorAll('.money-sub').forEach((b) => b.addEventListener('click', () => {
+        const sub = b.dataset.moneySub;
+        document.querySelectorAll('.money-sub').forEach((x) => x.className = 'money-sub pill-idle px-4 py-1.5 rounded-full text-xs');
+        b.className = 'money-sub pill-active px-4 py-1.5 rounded-full text-xs';
+        document.querySelectorAll('.money-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('moneySub-' + sub).classList.remove('hidden');
+      }));
+
+      document.getElementById('moneyDate').value = isoToday();
+      document.getElementById('moneyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.money.unshift({
+          id: uid(),
+          desc: document.getElementById('moneyDesc').value.trim(),
+          amount: Number(document.getElementById('moneyAmount').value),
+          type: document.getElementById('moneyType').value,
+          date: document.getElementById('moneyDate').value || isoToday()
+        });
+        e.target.reset(); document.getElementById('moneyDate').value = isoToday();
+        save(); renderAll();
+      });
+      document.getElementById('moneyFilter').addEventListener('change', renderMoney);
+
+      document.getElementById('goalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.goals.unshift({
+          id: uid(),
+          name: document.getElementById('goalName').value.trim(),
+          target: Number(document.getElementById('goalTarget').value),
+          saved: Number(document.getElementById('goalSaved').value) || 0
+        });
+        e.target.reset(); save(); renderMoney();
+      });
+
+      document.querySelectorAll('.entreno-sub').forEach((b) => b.addEventListener('click', () => {
+        const sub = b.dataset.entrenoSub;
+        document.querySelectorAll('.entreno-sub').forEach((x) => x.className = 'entreno-sub pill-idle px-4 py-1.5 rounded-full text-xs');
+        b.className = 'entreno-sub pill-active px-4 py-1.5 rounded-full text-xs';
+        document.querySelectorAll('.entreno-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('entrenoSub-' + sub).classList.remove('hidden');
+      }));
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth() - 1); renderEntreno(); });
+      document.getElementById('calNextBtn').addEventListener('click', () => { calCursor.setMonth(calCursor.getMonth() + 1); renderEntreno(); });
+
+      document.getElementById('pushupGoalInput').addEventListener('change', (e) => {
+        state.pushups.goal = Math.max(1, Number(e.target.value) || 100);
+        save(); renderPushups();
+      });
+      document.getElementById('clearPushupRoundBtn').addEventListener('click', () => {
+        state.pushups.draft = { declined: 0, normal: 0, inclined: 0, knees: 0 };
+        save(); renderPushups();
+      });
+      document.getElementById('savePushupRoundBtn').addEventListener('click', () => {
+        const d = state.pushups.draft;
+        const total = d.declined + d.normal + d.inclined + d.knees;
+        if (!total) return toast('Añade al menos 1 flexión.', 'warn');
+        state.pushups.sessions.unshift({ id: uid(), at: Date.now(), total, ...d });
+        state.pushups.draft = { declined: 0, normal: 0, inclined: 0, knees: 0 };
+        save(); renderAll(); toast(`Ronda guardada: ${total} flexiones.`);
+      });
+
+      document.getElementById('videoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('videoTitle').value.trim();
+        const duration = document.getElementById('videoDuration').value.trim();
+        const url = document.getElementById('videoUrl').value.trim();
+        const category = document.getElementById('videoCat').value;
+        const key = getVideoKey(url);
+        if (state.videos.some((v) => (v.videoKey || getVideoKey(v.url)) === key)) {
+          return toast('Enlace duplicado: ya existe en la biblioteca.', 'err');
+        }
+        state.videos.unshift({ id: uid(), title, duration, url, videoKey: key, category, completions: [] });
+        e.target.reset(); save(); renderEntreno(); toast('Guardado en biblioteca.');
+      });
+
+      function getDayPlan(date) {
+        if (!state.planning[date]) {
+          state.planning[date] = {
+            closed: false,
+            blocks: [],
+            todos: [],
+            habits: Object.fromEntries(
+              Object.entries(state.template).map(([grp, items]) => [grp, items.map((title) => ({ id: uid(), title, done: false, priority: 20 }))])
+            )
+          };
+        }
+        return state.planning[date];
+      }
+
+      document.getElementById('planDateInput').value = planDate;
+      document.getElementById('planDateInput').addEventListener('change', (e) => { planDate = e.target.value || isoToday(); renderPlanning(); });
+      document.getElementById('planPrevDay').addEventListener('click', () => {
+        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() - 1); planDate = d.toISOString().slice(0, 10);
+        document.getElementById('planDateInput').value = planDate; renderPlanning();
+      });
+      document.getElementById('planNextDay').addEventListener('click', () => {
+        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() + 1); planDate = d.toISOString().slice(0, 10);
+        document.getElementById('planDateInput').value = planDate; renderPlanning();
+      });
+      document.getElementById('loadTemplateBtn').addEventListener('click', () => {
+        const p = getDayPlan(planDate);
+        p.habits = Object.fromEntries(Object.entries(state.template).map(([g, arr]) => [g, arr.map((title) => ({ id: uid(), title, done: false, priority: 20 }))]));
+        save(); renderPlanning(); toast('Plantilla habitual cargada.');
+      });
+      document.getElementById('saveTemplateBtn').addEventListener('click', () => {
+        const p = getDayPlan(planDate);
+        state.template = Object.fromEntries(Object.entries(p.habits).map(([g, arr]) => [g, arr.map((x) => x.title)]));
+        save(); toast('Plantilla guardada.');
+      });
+      document.getElementById('copyPrevDayBtn').addEventListener('click', () => {
+        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() - 1);
+        const prev = state.planning[d.toISOString().slice(0, 10)];
+        if (!prev) return toast('No hay datos del día anterior.', 'warn');
+        const cur = getDayPlan(planDate);
+        cur.blocks = JSON.parse(JSON.stringify(prev.blocks || []));
+        cur.todos = (prev.todos || []).map((t) => ({ ...t, id: uid(), done: false }));
+        save(); renderPlanning(); toast('Copiado del día anterior.');
+      });
+      document.getElementById('blockForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = getDayPlan(planDate);
+        p.blocks.push({ id: uid(), start: document.getElementById('blockStart').value, end: document.getElementById('blockEnd').value, title: document.getElementById('blockTitle').value.trim(), done: false });
+        document.getElementById('blockTitle').value = ''; save(); renderPlanning();
+      });
+      document.getElementById('todoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = getDayPlan(planDate);
+        p.todos.push({ id: uid(), title: document.getElementById('todoInput').value.trim(), done: false, priority: 20 });
+        document.getElementById('todoInput').value = ''; save(); renderPlanning();
+      });
+      document.getElementById('clearDoneTodosBtn').addEventListener('click', () => {
+        const p = getDayPlan(planDate);
+        p.todos = p.todos.filter((t) => !t.done); save(); renderPlanning();
+      });
+      document.getElementById('closePlanDayBtn').addEventListener('click', () => closeDay(planDate));
+
+      function closeDay(dateStr) {
+        const p = getDayPlan(dateStr);
+        const all = [...p.blocks, ...p.todos, ...Object.values(p.habits).flat()];
+        const pending = all.filter((x) => !x.done).length;
+        const pen = pending * 40;
+        p.closed = true;
+        if (pen > 0) addPoints(-pen, `Cierre ${fmtDateEs(dateStr)} (${pending} pendientes)`, dateStr);
+        else toast(`Día ${fmtDateEs(dateStr)} cerrado sin penalización.`);
+        save(); renderAll();
+      }
+
+      document.querySelectorAll('.plan-sub').forEach((b) => b.addEventListener('click', () => {
+        const sub = b.dataset.planSub;
+        document.querySelectorAll('.plan-sub').forEach((x) => x.className = 'plan-sub pill-idle px-4 py-1.5 rounded-full text-xs');
+        b.className = 'plan-sub pill-active px-4 py-1.5 rounded-full text-xs';
+        document.querySelectorAll('.plan-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('planSub-' + sub).classList.remove('hidden');
+      }));
+
+      function addPoints(delta, note, date = isoToday()) {
+        state.points += delta;
+        state.pointsHistory.unshift({ id: uid(), delta, note: note || (delta > 0 ? 'Tarea' : 'Penalización'), date, at: Date.now() });
+        save(); renderAll();
+      }
+      document.querySelectorAll('.pts-btn').forEach((b) => b.addEventListener('click', () => {
+        const delta = Number(b.dataset.pts);
+        const note = document.getElementById('ptsNoteInput').value.trim();
+        document.getElementById('ptsNoteInput').value = '';
+        addPoints(delta, note);
+      }));
+      document.getElementById('undoPointsBtn').addEventListener('click', () => {
+        const last = state.pointsHistory.shift();
+        if (!last) return;
+        state.points -= last.delta; save(); renderAll();
+      });
+      document.getElementById('resetPointsBtn').addEventListener('click', () => { state.points = 0; save(); renderAll(); });
+      document.getElementById('rewCloseDayBtn').addEventListener('click', () => closeDay(isoToday()));
+      document.getElementById('clearPointsHistoryBtn').addEventListener('click', () => { state.pointsHistory = []; save(); renderRewards(); });
+      document.getElementById('rewardForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.rewards.push({ id: uid(), name: document.getElementById('rewardName').value.trim(), cost: Number(document.getElementById('rewardCost').value) || 100 });
+        e.target.reset(); save(); renderRewards();
+      });
+      document.getElementById('rewPrevBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() - 1); renderRewards(); });
+      document.getElementById('rewNextBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() + 1); renderRewards(); });
+
+      document.querySelectorAll('.rev-sub').forEach((b) => b.addEventListener('click', () => {
+        const sub = b.dataset.revSub;
+        document.querySelectorAll('.rev-sub').forEach((x) => x.className = 'rev-sub pill-idle px-4 py-1.5 rounded-full text-xs');
+        b.className = 'rev-sub pill-active px-4 py-1.5 rounded-full text-xs';
+        document.querySelectorAll('.rev-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('revSub-' + sub).classList.remove('hidden');
+      }));
+      document.getElementById('revPrevBtn').addEventListener('click', () => { revCursor.setMonth(revCursor.getMonth() - 1); renderReviews(); });
+      document.getElementById('revNextBtn').addEventListener('click', () => { revCursor.setMonth(revCursor.getMonth() + 1); renderReviews(); });
+
+      document.getElementById('spacedForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const topic = document.getElementById('spacedTopic').value.trim();
+        const base = new Date(selectedRevDate + 'T12:00:00');
+        const items = SPACED_DAYS.map((d, i) => {
+          const dt = new Date(base); dt.setDate(dt.getDate() + d);
+          return { step: i + 1, days: d, date: dt.toISOString().slice(0, 10), done: false };
+        });
+        state.spacedSeries.unshift({ id: uid(), topic, createdAt: selectedRevDate, items });
+        document.getElementById('spacedTopic').value = ''; save(); renderReviews(); toast('Serie de 8 repasos creada.');
+      });
+
+      const planModal = document.getElementById('planModal');
+      const confirmModal = document.getElementById('confirmModal');
+      let confirmCallback = null;
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        confirmModal.classList.remove('hidden');
+      }
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        confirmModal.classList.add('hidden');
+        confirmCallback = null;
+        if (cb) cb();
+      });
+
+      function openFcModal(plan = null) {
+        document.getElementById('fcEditId').value = plan ? plan.id : '';
+        document.getElementById('planModalTitle').textContent = plan ? 'Editar planificación' : 'Nueva planificación';
+        document.getElementById('planModalSubmitBtn').textContent = plan ? 'Guardar cambios' : 'Guardar planificación';
+        document.getElementById('fcName').value = plan ? plan.name : '';
+        document.getElementById('fcCount').value = plan ? plan.cards : 9;
+        document.getElementById('fcFreq').value = plan ? plan.freqDays : 1;
+        document.getElementById('fcWeeks').value = plan ? plan.weeks : 1;
+        document.getElementById('fcStart').value = plan ? plan.startDate : isoToday();
+        planModal.classList.remove('hidden');
+      }
+
+      document.getElementById('openPlanModalBtn').addEventListener('click', () => openFcModal(null));
+      document.getElementById('closePlanModalBtn').addEventListener('click', () => planModal.classList.add('hidden'));
+      document.getElementById('fcPlanForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('fcEditId').value;
+        const payload = {
+          name: document.getElementById('fcName').value.trim(),
+          cards: Number(document.getElementById('fcCount').value) || 9,
+          freqDays: Number(document.getElementById('fcFreq').value) || 1,
+          weeks: Number(document.getElementById('fcWeeks').value) || 1,
+          startDate: document.getElementById('fcStart').value || isoToday()
+        };
+        if (editId) {
+          const existing = state.fcPlans.find((p) => p.id === editId);
+          if (existing) Object.assign(existing, payload);
+          toast('Planificación actualizada.');
+        } else {
+          state.fcPlans.unshift({ id: uid(), ...payload });
+          toast('Planificación creada.');
+        }
+        e.target.reset();
+        document.getElementById('fcEditId').value = '';
+        planModal.classList.add('hidden');
+        save();
+        renderReviews();
+      });
+
+      function renderMoney() {
+        const inc = state.money.filter((m) => m.type === 'ingreso').reduce((a, b) => a + b.amount, 0);
+        const exp = state.money.filter((m) => m.type === 'gasto').reduce((a, b) => a + b.amount, 0);
+        const sav = state.money.filter((m) => m.type === 'ahorro').reduce((a, b) => a + b.amount, 0);
+        const bal = inc - exp;
+
+        document.getElementById('moneyBalance').textContent = fmtEur(bal);
+        document.getElementById('moneyIncome').textContent = fmtEur(inc);
+        document.getElementById('moneyExpense').textContent = fmtEur(exp);
+        document.getElementById('moneySaved').textContent = fmtEur(sav);
+        document.getElementById('savingsBadge').textContent = fmtEur(sav);
+        document.getElementById('goalsTotalBadge').textContent = `Ahorro total: ${fmtEur(sav)}`;
+        document.getElementById('kpiSavings').textContent = fmtEur(sav);
+
+        const filter = document.getElementById('moneyFilter').value;
+        const rows = state.money.filter((m) => filter === 'todos' ? true : m.type === filter);
+        const list = document.getElementById('moneyList');
+        list.innerHTML = rows.length ? '' : '<li class="text-xs text-slate-500">Sin movimientos.</li>';
+        rows.forEach((m) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm';
+          const cls = m.type === 'ingreso' ? 'text-emerald-400' : m.type === 'ahorro' ? 'text-sky-400' : 'text-rose-400';
+          li.innerHTML = `<div><strong>${esc(m.desc)}</strong> <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 ml-1">${esc(m.type)}</span> <span class="text-xs text-slate-400 ml-1">· ${fmtDateEs(m.date)}</span></div><div class="flex items-center gap-3"><strong class="${cls}">${fmtEur(m.amount)}</strong><button type="button" class="text-xs text-rose-400">🗑</button></div>`;
+          li.querySelector('button').addEventListener('click', () => { state.money = state.money.filter((x) => x.id !== m.id); save(); renderAll(); });
+          list.appendChild(li);
+        });
+
+        const sList = document.getElementById('savingsList');
+        const sRows = state.money.filter((m) => m.type === 'ahorro');
+        sList.innerHTML = sRows.length ? '' : '<li class="text-xs text-slate-500">Sin ahorros registrados.</li>';
+        sRows.forEach((m) => {
+          sList.innerHTML += `<li class="flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm"><span>${esc(m.desc)} · ${fmtDateEs(m.date)}</span><strong class="text-sky-400">${fmtEur(m.amount)}</strong></li>`;
+        });
+
+        const gList = document.getElementById('goalList');
+        gList.innerHTML = state.goals.length ? '' : '<li class="text-xs text-slate-500">Sin metas todavía.</li>';
+        state.goals.forEach((g) => {
+          const pct = Math.min(100, Math.round((g.saved / Math.max(1, g.target)) * 100));
+          const li = document.createElement('li');
+          li.className = 'p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2';
+          li.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${esc(g.name)}</strong> <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">${fmtEur(g.saved)} / ${fmtEur(g.target)} (${pct}%)</span></div><div class="flex gap-2"><button type="button" class="add10 px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 text-xs font-semibold">+10 €</button><button type="button" class="delG px-2 text-xs text-rose-400">🗑</button></div></div><div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-sky-400" style="width:${pct}%"></div></div>`;
+          li.querySelector('.add10').addEventListener('click', () => { g.saved += 10; save(); renderMoney(); });
+          li.querySelector('.delG').addEventListener('click', () => { state.goals = state.goals.filter((x) => x.id !== g.id); save(); renderMoney(); });
+          gList.appendChild(li);
+        });
+      }
+
+      function renderCalendar(gridId, labelId, cursor, renderCell) {
+        const y = cursor.getFullYear(), m = cursor.getMonth();
+        document.getElementById(labelId).textContent = new Date(y, m, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(/^./, (c) => c.toUpperCase());
+        const grid = document.getElementById(gridId);
+        grid.innerHTML = '';
+        const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+        for (let i = 0; i < firstDay; i++) grid.appendChild(document.createElement('div'));
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          grid.appendChild(renderCell(d, iso));
+        }
+      }
+
+      function renderEntreno() {
+        const ym = isoToday().slice(0, 7);
+        const daysCount = Object.entries(state.workoutDays).filter(([k, v]) => k.startsWith(ym) && v).length;
+        document.getElementById('kpiWorkoutDays').textContent = `${daysCount} días`;
+        document.getElementById('workoutStreakBadge').textContent = `🔥 Racha: ${daysCount} días`;
+
+        const ageBar = document.getElementById('categoryAgeBar');
+        ageBar.innerHTML = '';
+        VIDEO_CATS.forEach((cat) => {
+          const act = ACTIVITIES.find((a) => a.id === cat);
+          const dates = Object.entries(state.workoutDays).filter(([, v]) => v === cat).map(([k]) => k).sort();
+          const last = dates[dates.length - 1];
+          const diff = last ? Math.max(0, Math.round((Date.now() - new Date(last + 'T12:00:00').getTime()) / 86400000)) : null;
+          ageBar.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-center"><p class="text-xs font-semibold">${act.emoji} ${cat}</p><p class="text-[10px] text-slate-400">${diff === null ? 'Sin registro' : `Hace ${diff}d`}</p></div>`;
+        });
+
+        renderCalendar('entrenoCalendarGrid', 'calMonthLabel', calCursor, (d, iso) => {
+          const actId = state.workoutDays[iso];
+          const act = ACTIVITIES.find((a) => a.id === actId);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day p-1.5 flex flex-col items-center justify-between ' + (iso === selectedWorkoutDate ? 'cal-day-selected' : '');
+          if (act) btn.style.borderColor = act.color;
+          btn.innerHTML = `<span class="text-[11px] text-slate-300 self-start">${d}</span><span class="text-base leading-none">${act ? act.emoji : ''}</span>`;
+          btn.addEventListener('click', () => { selectedWorkoutDate = iso; renderEntreno(); });
+          return btn;
+        });
+
+        const parts = selectedWorkoutDate.split('-');
+        document.getElementById('selectedDayHeading').textContent = `DÍA ${Number(parts[2])} — ¿QUÉ HAS HECHO HOY?`;
+        const curActId = state.workoutDays[selectedWorkoutDate];
+        document.getElementById('selectedDayActivityBadge').textContent = curActId || 'Sin actividad asignada';
+
+        const picker = document.getElementById('activityPickerGrid');
+        picker.innerHTML = '';
+        ACTIVITIES.forEach((act) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'p-3 rounded-xl border text-left transition ' + (curActId === act.id ? 'bg-slate-800 border-emerald-400' : 'bg-slate-900/70 border-slate-800 hover:border-slate-600');
+          b.innerHTML = `<div class="text-lg">${act.emoji}</div><div class="text-xs font-bold mt-1">${act.label}</div><div class="text-[10px] text-slate-400">${act.desc}</div>`;
+          b.addEventListener('click', () => {
+            if (state.workoutDays[selectedWorkoutDate] === act.id) delete state.workoutDays[selectedWorkoutDate];
+            else state.workoutDays[selectedWorkoutDate] = act.id;
+            save(); renderEntreno();
+          });
+          picker.appendChild(b);
+        });
+
+        const dayVids = state.videos.filter((v) => (v.completions || []).some((c) => c.date === selectedWorkoutDate));
+        document.getElementById('dayVideosList').innerHTML = dayVids.length
+          ? dayVids.map((v) => `<li>• ${esc(v.title)} (${esc(v.category)})</li>`).join('')
+          : '<li>Sin vídeos registrados este día.</li>';
+
+        const sixDaysAgo = Date.now() - 6 * 86400000;
+        const missingCats = VIDEO_CATS.filter((cat) => !Object.entries(state.workoutDays).some(([k, v]) => v === cat && new Date(k + 'T12:00:00').getTime() >= sixDaysAgo));
+        document.getElementById('suggestionsBar').innerHTML = missingCats.map((c) => `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">${esc(c)}</span>`).join('') || '<span class="text-xs text-slate-400">Todas las categorías cubiertas.</span>';
+
+        const todayList = document.getElementById('todayVideosList');
+        todayList.innerHTML = '';
+        state.videos.forEach((v) => {
+          const recent = (v.completions || []).filter((c) => Date.now() - c.ts <= TWO_DAYS_MS).length;
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800';
+          li.innerHTML = `<div><div class="flex flex-wrap items-center gap-2"><strong>${esc(v.title)}</strong>${v.duration ? `<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800">${esc(v.duration)}</span>` : ''}<span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-emerald-300">${esc(v.category)}</span>${recent >= 2 ? '<span class="text-[11px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/40 font-semibold">Repetido (2 días)</span>' : ''}</div><p class="text-[11px] text-slate-400 mt-0.5">Últimas 48 h: ${recent}</p></div><div class="flex gap-2"><a href="${esc(v.url)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs">▶ Abrir</a><button type="button" class="doneV px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs">✓ Hecho hoy</button><button type="button" class="delV px-2 text-xs text-rose-400">Eliminar</button></div>`;
+          li.querySelector('.doneV').addEventListener('click', () => {
+            v.completions = v.completions || [];
+            v.completions.push({ ts: Date.now(), date: isoToday() });
+            state.workoutDays[isoToday()] = v.category;
+            save(); renderEntreno();
+            const nowR = v.completions.filter((c) => Date.now() - c.ts <= TWO_DAYS_MS).length;
+            toast(nowR >= 2 ? `"${v.title}" marcado como Repetido (2 días).` : 'Entreno registrado.');
+          });
+          li.querySelector('.delV').addEventListener('click', () => { state.videos = state.videos.filter((x) => x.id !== v.id); save(); renderEntreno(); });
+          todayList.appendChild(li);
+        });
+
+        const repeatedCount = state.videos.filter((v) => (v.completions || []).filter((c) => Date.now() - c.ts <= TWO_DAYS_MS).length >= 2).length;
+        let libHtml = `<div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between"><span class="font-semibold text-sm">⚠ Repetidos</span><span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-200 text-xs">${repeatedCount}</span></div>`;
+        VIDEO_CATS.forEach((cat) => {
+          const items = state.videos.filter((v) => v.category === cat);
+          const done = items.filter((v) => (v.completions || []).length > 0).length;
+          libHtml += `<div class="p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between"><span class="font-semibold text-sm">${esc(cat)}</span><span class="text-xs text-slate-400">${done}/${items.length} hechos</span></div>`;
+        });
+        document.getElementById('libraryGroups').innerHTML = libHtml;
+        renderPushups();
+      }
+
+      function renderPushups() {
+        const d = state.pushups.draft;
+        const roundTotal = d.declined + d.normal + d.inclined + d.knees;
+        const goal = Math.max(1, Number(state.pushups.goal) || 100);
+        const pct = Math.min(100, Math.round((roundTotal / goal) * 100));
+        const best = state.pushups.sessions.reduce((m, s) => Math.max(m, s.total), 0);
+        const totalAcc = state.pushups.sessions.reduce((a, b) => a + b.total, 0);
+
+        document.getElementById('pushupRoundStatus').textContent = `Ronda actual: ${roundTotal} flexiones`;
+        document.getElementById('pushupGoalInput').value = goal;
+        document.getElementById('pushupProgressBar').style.width = pct + '%';
+        document.getElementById('pushupGoalText').textContent = `${pct}% de tu meta (${roundTotal}/${goal} · a ${Math.max(0, goal - roundTotal)} restantes de la meta)`;
+        document.getElementById('pushupBestPill').textContent = `Tu récord: ${best}`;
+        document.getElementById('pushupStreakPill').textContent = `🔥 ${state.pushups.sessions.length} días de racha`;
+        document.getElementById('pushupStatBest').textContent = best;
+        document.getElementById('pushupStatTotal').textContent = totalAcc;
+        document.getElementById('pushupStatSessions').textContent = state.pushups.sessions.length;
+        document.getElementById('pushupStatStreak').textContent = `${state.pushups.sessions.length} días`;
+
+        const grid = document.getElementById('pushupVariantsGrid');
+        grid.innerHTML = '';
+        PUSHUP_VARIANTS.forEach((v) => {
+          const card = document.createElement('div');
+          card.className = 'p-4 rounded-2xl bg-white border ' + (v.n === 2 ? 'border-sky-500 ring-1 ring-sky-200' : 'border-slate-200') + ' flex flex-col justify-between gap-3';
+          card.innerHTML = `<div><span class="inline-flex w-6 h-6 rounded-full bg-sky-600 text-white text-xs font-extrabold items-center justify-center mb-1">${v.n}</span><div class="my-1 bg-slate-50 rounded-xl p-1">${v.svg}</div><h5 class="font-extrabold text-sm text-slate-900">${v.title}</h5><p class="text-[11px] text-slate-500 mt-0.5">${v.hint}</p></div><div><p class="text-[10px] font-semibold text-slate-500 mb-1">En esta ronda:</p><div class="flex items-center justify-between gap-2"><button type="button" class="dec w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-bold">-</button><span class="text-lg font-black text-slate-900">${d[v.key]}</span><button type="button" class="inc w-8 h-8 rounded-lg bg-slate-100 border border-slate-300 text-slate-800 font-bold">+</button></div></div>`;
+          card.querySelector('.dec').addEventListener('click', () => { d[v.key] = Math.max(0, d[v.key] - 1); save(); renderPushups(); });
+          card.querySelector('.inc').addEventListener('click', () => { d[v.key] += 1; save(); renderPushups(); });
+          grid.appendChild(card);
+        });
+
+        const hList = document.getElementById('pushupHistoryList');
+        hList.innerHTML = state.pushups.sessions.length ? '' : '<li class="text-xs text-slate-500">Sin sesiones guardadas.</li>';
+        state.pushups.sessions.forEach((s) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200 text-xs';
+          li.innerHTML = `<div><strong class="text-slate-900">${s.total} flexiones</strong> ${s.total === best && best > 0 ? '<span class="ml-1 px-2 py-0.5 rounded bg-amber-300 text-slate-900 font-bold">★ Récord</span>' : ''}<p class="text-slate-500 mt-0.5">${new Date(s.at).toLocaleString('es-ES')} · Declinadas ${s.declined} · Normales ${s.normal} · Inclinadas ${s.inclined} · Rodillas ${s.knees}</p></div><button type="button" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-semibold">Eliminar</button>`;
+          li.querySelector('button').addEventListener('click', () => { state.pushups.sessions = state.pushups.sessions.filter((x) => x.id !== s.id); save(); renderAll(); });
+          hList.appendChild(li);
+        });
+      }
+
+      function renderPlanning() {
+        const p = getDayPlan(planDate);
+        document.getElementById('dayStatePill').textContent = p.closed ? '• Día Cerrado' : '• Día Abierto';
+        const habitsAll = Object.values(p.habits).flat();
+        const total = p.blocks.length + p.todos.length + habitsAll.length;
+        const done = p.blocks.filter((x) => x.done).length + p.todos.filter((x) => x.done).length + habitsAll.filter((x) => x.done).length;
+        const pending = total - done;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('planDayPoints').textContent = `${state.points} pts`;
+        document.getElementById('planCompletionPct').textContent = pct + '%';
+        document.getElementById('planDoneCount').textContent = `${done} de ${total} totales`;
+        document.getElementById('planPendingCount').textContent = pending;
+        document.getElementById('planPenaltyHint').textContent = pending ? `-${pending * 40} pts si cierras ahora` : '';
+        document.getElementById('blocksCountBadge').textContent = `${p.blocks.length} bloques`;
+
+        const bars = document.getElementById('weeklyBars');
+        bars.innerHTML = '';
+        for (let i = 6; i >= 0; i--) {
+          const dt = new Date(planDate + 'T12:00:00'); dt.setDate(dt.getDate() - i);
+          const iso = dt.toISOString().slice(0, 10);
+          const dp = state.planning[iso];
+          const dAll = dp ? [...dp.blocks, ...dp.todos, ...Object.values(dp.habits).flat()] : [];
+          const dPct = dAll.length ? Math.round((dAll.filter((x) => x.done).length / dAll.length) * 100) : 0;
+          bars.innerHTML += `<div class="flex flex-col items-center gap-1"><div class="w-full bg-slate-200 rounded-t h-16 flex items-end overflow-hidden"><div class="w-full bg-gradient-to-t from-slate-900 to-orange-500" style="height:${dPct}%"></div></div><span class="text-[10px] text-slate-600 font-semibold">${dt.toLocaleDateString('es-ES', { weekday: 'short' })} ${dt.getDate()}</span></div>`;
+        }
+
+        const bList = document.getElementById('blockList');
+        bList.innerHTML = p.blocks.length ? '' : '<li class="text-slate-500 py-2">No hay bloques horarios definidos.</li>';
+        p.blocks.forEach((b) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200';
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><button type="button" class="text-rose-500 font-bold">✕</button>`;
+          li.querySelector('input').addEventListener('change', (ev) => { b.done = ev.target.checked; addPoints(ev.target.checked ? 20 : -20, b.title, planDate); });
+          li.querySelector('button').addEventListener('click', () => { p.blocks = p.blocks.filter((x) => x.id !== b.id); save(); renderPlanning(); });
+          bList.appendChild(li);
+        });
+
+        const tList = document.getElementById('todoList');
+        tList.innerHTML = p.todos.length ? '' : '<li class="text-slate-500 py-2">Sin elementos.</li>';
+        p.todos.forEach((t) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200';
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><button type="button" class="text-rose-500 font-bold">✕</button>`;
+          li.querySelector('input').addEventListener('change', (ev) => { t.done = ev.target.checked; addPoints(ev.target.checked ? 20 : -20, t.title, planDate); });
+          li.querySelector('button').addEventListener('click', () => { p.todos = p.todos.filter((x) => x.id !== t.id); save(); renderPlanning(); });
+          tList.appendChild(li);
+        });
+
+        const gGrid = document.getElementById('habitGroupsGrid');
+        gGrid.innerHTML = '';
+        Object.entries(p.habits).forEach(([grp, items]) => {
+          const box = document.createElement('div');
+          box.className = 'fg-light-card p-4 space-y-2.5';
+          const doneC = items.filter((x) => x.done).length;
+          box.innerHTML = `<div class="flex items-center justify-between"><h4 class="font-extrabold text-sm text-slate-900">${esc(grp)}</h4><span class="text-xs px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">${doneC}/${items.length}</span></div>`;
+          const ul = document.createElement('ul');
+          ul.className = 'space-y-1.5 text-xs';
+          items.forEach((it) => {
+            const li = document.createElement('li');
+            li.className = 'flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200';
+            li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Importante · ${it.priority}p</span>`;
+            li.querySelector('input').addEventListener('change', (ev) => { it.done = ev.target.checked; addPoints(ev.target.checked ? it.priority : -it.priority, it.title, planDate); });
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+          gGrid.appendChild(box);
+        });
+      }
+
+      function renderRewards() {
+        const todayPts = state.pointsHistory.filter((h) => h.date === isoToday()).reduce((a, b) => a + b.delta, 0);
+        document.getElementById('rewTodayPts').textContent = `${todayPts} pts`;
+        document.getElementById('rewTotalPts').textContent = `${state.points} pts`;
+        document.getElementById('kpiPoints').textContent = `${state.points} pts`;
+
+        const dayMap = {};
+        state.pointsHistory.forEach((h) => { dayMap[h.date] = (dayMap[h.date] || 0) + h.delta; });
+
+        renderCalendar('rewCalendarGrid', 'rewMonthLabel', rewCursor, (d, iso) => {
+          const val = dayMap[iso];
+          const div = document.createElement('div');
+          div.className = 'cal-day p-1.5 flex flex-col justify-between';
+          if (val > 0) div.style.borderColor = '#34d399';
+          if (val < 0) div.style.borderColor = '#f87171';
+          div.innerHTML = `<span class="text-[11px] text-slate-300">${d}</span>${val !== undefined ? `<span class="text-[10px] font-bold px-1 rounded ${val >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${val > 0 ? '+' : ''}${val}</span>` : ''}`;
+          return div;
+        });
+
+        const rList = document.getElementById('rewardList');
+        rList.innerHTML = state.rewards.length ? '' : '<li class="text-slate-500 text-center py-2">Sin premios configurados.</li>';
+        state.rewards.forEach((r) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between p-2.5 rounded-xl bg-slate-900/70 border border-slate-800';
+          li.innerHTML = `<span>${esc(r.name)} (${r.cost} pts)</span><button type="button" class="px-3 py-1 rounded-lg pill-active">Canjear</button>`;
+          li.querySelector('button').addEventListener('click', () => {
+            if (state.points < r.cost) return toast('Puntos insuficientes.', 'err');
+            addPoints(-r.cost, `Canje: ${r.name}`);
+          });
+          rList.appendChild(li);
+        });
+
+        document.getElementById('pointsHistoryList').innerHTML = state.pointsHistory.slice(0, 12).map((h) => `<li class="flex justify-between p-2 rounded-lg bg-slate-900/60"><span>${esc(h.note)} · ${fmtDateEs(h.date)}</span><strong class="${h.delta >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${h.delta > 0 ? '+' : ''}${h.delta} pts</strong></li>`).join('') || '<li class="text-slate-500">Sin movimientos.</li>';
+      }
+
+      function renderReviews() {
+        const dotsByDate = {};
+        state.spacedSeries.forEach((s) => s.items.forEach((it) => {
+          dotsByDate[it.date] = dotsByDate[it.date] || [];
+          dotsByDate[it.date].push(it.done);
+        }));
+
+        renderCalendar('revCalendarGrid', 'revMonthLabel', revCursor, (d, iso) => {
+          const dots = dotsByDate[iso] || [];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day p-1.5 flex flex-col justify-between ' + (iso === selectedRevDate ? 'cal-day-selected' : '');
+          btn.innerHTML = `<span class="text-[11px] text-slate-300">${d}</span><div class="flex flex-wrap gap-0.5">${dots.slice(0, 4).map((ok) => `<span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400' : 'bg-sky-400'}"></span>`).join('')}</div>`;
+          btn.addEventListener('click', () => { selectedRevDate = iso; renderReviews(); });
+          return btn;
+        });
+
+        document.getElementById('revDayHeading').textContent = `Repasos del ${fmtDateEs(selectedRevDate)}`;
+        const dayItems = [];
+        state.spacedSeries.forEach((s) => s.items.forEach((it, idx) => {
+          if (it.date === selectedRevDate) dayItems.push({ series: s, item: it, idx });
+        }));
+        const dList = document.getElementById('spacedDayList');
+        dList.innerHTML = dayItems.length ? '' : '<li class="text-xs text-slate-500">Sin repasos.</li>';
+        dayItems.forEach(({ series, item, idx }) => {
+          const li = document.createElement('li');
+          li.className = 'p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-xs space-y-2';
+          li.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" ${item.done ? 'checked' : ''} class="accent-emerald-400" />
+                <span class="${item.done ? 'line-through text-slate-500' : ''}">${esc(series.topic)} · Repaso ${item.step}/${series.items.length} (+${item.days}d)</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="edit-rev px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">✎ Editar</button>
+                <button type="button" class="del-rev px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">🗑</button>
+              </div>
+            </div>
+            <div class="edit-rev-form hidden flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+              <input type="text" class="edit-topic flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs" value="${esc(series.topic)}" />
+              <input type="date" class="edit-date px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs" value="${item.date}" />
+              <button type="button" class="save-rev px-3 py-1.5 rounded-lg pill-active text-xs">Guardar</button>
+              <button type="button" class="cancel-rev px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Cancelar</button>
+            </div>
+          `;
+          li.querySelector('input[type="checkbox"]').addEventListener('change', (ev) => {
+            item.done = ev.target.checked;
+            save();
+            renderReviews();
+          });
+          const formDiv = li.querySelector('.edit-rev-form');
+          li.querySelector('.edit-rev').addEventListener('click', () => formDiv.classList.toggle('hidden'));
+          li.querySelector('.cancel-rev').addEventListener('click', () => formDiv.classList.add('hidden'));
+          li.querySelector('.save-rev').addEventListener('click', () => {
+            const newTopic = li.querySelector('.edit-topic').value.trim();
+            const newDate = li.querySelector('.edit-date').value;
+            if (newTopic) series.topic = newTopic;
+            if (newDate) item.date = newDate;
+            save();
+            renderReviews();
+            toast('Repaso actualizado.');
+          });
+          li.querySelector('.del-rev').addEventListener('click', () => {
+            openConfirm('Eliminar repaso', `¿Eliminar este repaso de "${series.topic}"?`, () => {
+              series.items.splice(idx, 1);
+              if (!series.items.length) {
+                state.spacedSeries = state.spacedSeries.filter((x) => x.id !== series.id);
+              }
+              save();
+              renderReviews();
+              toast('Repaso eliminado.');
+            });
+          });
+          dList.appendChild(li);
+        });
+
+        // Listado de series activas (renombrar / ajustar fecha base / eliminar)
+        document.getElementById('spacedSeriesCount').textContent = `${state.spacedSeries.length} ${state.spacedSeries.length === 1 ? 'serie' : 'series'}`;
+        const sList = document.getElementById('spacedSeriesList');
+        sList.innerHTML = state.spacedSeries.length ? '' : '<li class="text-slate-500">Sin series activas.</li>';
+        state.spacedSeries.forEach((s) => {
+          const doneC = s.items.filter((x) => x.done).length;
+          const li = document.createElement('li');
+          li.className = 'p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2';
+          li.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong class="text-slate-100">${esc(s.topic)}</strong>
+                <span class="ml-2 text-slate-400">${doneC}/${s.items.length} hechos · Base ${fmtDateEs(s.createdAt)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="edit-series px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">✎ Editar serie</button>
+                <button type="button" class="del-series px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30">🗑 Eliminar</button>
+              </div>
+            </div>
+            <div class="edit-series-form hidden flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+              <input type="text" class="series-topic flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs" value="${esc(s.topic)}" />
+              <input type="date" class="series-base px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs" value="${s.createdAt}" />
+              <button type="button" class="save-series px-3 py-1.5 rounded-lg pill-active text-xs">Guardar y recalcular</button>
+              <button type="button" class="cancel-series px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs">Cancelar</button>
+            </div>
+          `;
+          const sForm = li.querySelector('.edit-series-form');
+          li.querySelector('.edit-series').addEventListener('click', () => sForm.classList.toggle('hidden'));
+          li.querySelector('.cancel-series').addEventListener('click', () => sForm.classList.add('hidden'));
+          li.querySelector('.save-series').addEventListener('click', () => {
+            const newTopic = li.querySelector('.series-topic').value.trim();
+            const newBase = li.querySelector('.series-base').value;
+            if (newTopic) s.topic = newTopic;
+            if (newBase && newBase !== s.createdAt) {
+              s.createdAt = newBase;
+              const base = new Date(newBase + 'T12:00:00');
+              s.items.forEach((it) => {
+                const dt = new Date(base);
+                dt.setDate(dt.getDate() + (it.days || 1));
+                it.date = dt.toISOString().slice(0, 10);
+              });
+            }
+            save();
+            renderReviews();
+            toast('Serie actualizada.');
+          });
+          li.querySelector('.del-series').addEventListener('click', () => {
+            openConfirm('Eliminar serie completa', `¿Eliminar la serie "${s.topic}" y sus ${s.items.length} repasos?`, () => {
+              state.spacedSeries = state.spacedSeries.filter((x) => x.id !== s.id);
+              save();
+              renderReviews();
+              toast('Serie eliminada.');
+            });
+          });
+          sList.appendChild(li);
+        });
+
+        const todayItems = dayItems.length;
+        const pendingToday = dayItems.filter((x) => !x.item.done).length;
+        const ym = isoToday().slice(0, 7);
+        const doneMonth = state.spacedSeries.reduce((a, s) => a + s.items.filter((it) => it.done && it.date.startsWith(ym)).length, 0);
+        document.getElementById('fcPendingToday').textContent = pendingToday;
+        document.getElementById('fcDoneMonth').textContent = doneMonth;
+        document.getElementById('fcScheduledToday').textContent = todayItems;
+
+        const pList = document.getElementById('fcPlansList');
+        pList.innerHTML = state.fcPlans.length ? '' : '<li class="text-slate-500">No hay planificaciones creadas.</li>';
+        state.fcPlans.forEach((pl) => {
+          const li = document.createElement('li');
+          li.className = 'flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900';
+          li.innerHTML = `
+            <div>
+              <strong>${esc(pl.name)}</strong> · ${pl.cards} tarjetas · cada ${pl.freqDays}d · ${pl.weeks} sem
+              <span class="block sm:inline sm:ml-2 text-slate-500">Inicio ${fmtDateEs(pl.startDate)}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="edit-fc px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold">✎ Editar</button>
+              <button type="button" class="del-fc px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-semibold">🗑 Eliminar</button>
+            </div>
+          `;
+          li.querySelector('.edit-fc').addEventListener('click', () => openFcModal(pl));
+          li.querySelector('.del-fc').addEventListener('click', () => {
+            openConfirm('Eliminar planificación', `¿Eliminar la planificación de Flashcards "${pl.name}"?`, () => {
+              state.fcPlans = state.fcPlans.filter((x) => x.id !== pl.id);
+              save();
+              renderReviews();
+              toast('Planificación eliminada.');
+            });
+          });
+          pList.appendChild(li);
+        });
+      }
+
+      function checkMidnightAutoClose() {
+        const today = isoToday();
+        if (state.lastAutoCloseDate && state.lastAutoCloseDate !== today && state.planning[state.lastAutoCloseDate] && !state.planning[state.lastAutoCloseDate].closed) {
+          closeDay(state.lastAutoCloseDate);
+        }
+        state.lastAutoCloseDate = today;
+        save();
+      }
+
+      function renderAll() {
+        document.getElementById('todayBadge').textContent = fmtDateEs(isoToday());
+        renderMoney();
+        renderEntreno();
+        renderPlanning();
+        renderRewards();
+        renderReviews();
+      }
+
+      checkMidnightAutoClose();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
