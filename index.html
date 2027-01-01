@@ -123,7 +123,7 @@
   <main class="max-w-5xl mx-auto px-4 pt-6 space-y-5">
     <div id="toast" class="px-4 py-2.5 rounded-2xl text-xs font-medium border bg-emerald-500/15 border-emerald-400/40 text-emerald-200 hidden"></div>
 
-    <!-- INICIO (oscuro) -->
+    <!-- INICIO -->
     <section id="view-inicio" class="view space-y-5 hidden">
       <div class="flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
@@ -183,7 +183,7 @@
       </div>
     </section>
 
-    <!-- DINERO (oscuro) -->
+    <!-- DINERO -->
     <section id="view-dinero" class="view hidden space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full pill-idle text-xs">← Inicio</button>
@@ -284,7 +284,7 @@
       </div>
     </section>
 
-    <!-- ENTRENO (oscuro; Flexiones claro) -->
+    <!-- ENTRENO -->
     <section id="view-entreno" class="view hidden space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" data-go="inicio" class="px-3 py-1.5 rounded-full pill-idle text-xs">← Inicio</button>
@@ -365,7 +365,7 @@
         </div>
       </div>
 
-      <!-- Ronda de Flexiones (claro) -->
+      <!-- Ronda de Flexiones -->
       <div id="entrenoSub-flexiones" class="entreno-panel hidden fg-light-surface p-4 sm:p-5 space-y-4 shadow-xl">
         <div class="fg-light-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -421,7 +421,7 @@
       </div>
     </section>
 
-    <!-- PLANNING (Mi Día claro; Recompensas oscuro) -->
+    <!-- PLANNING -->
     <section id="view-planning" class="view hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -494,7 +494,12 @@
             <form id="blockForm" class="flex flex-wrap gap-2">
               <input id="blockStart" type="time" value="09:00" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
               <input id="blockEnd" type="time" value="10:30" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
-              <input id="blockTitle" type="text" required placeholder="Título del bloque..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
+              <input id="blockTitle" type="text" required placeholder="Título del bloque..." class="flex-1 min-w-[130px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
+              <select id="blockPriority" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-semibold">
+                <option value="10">10 pts (Normal)</option>
+                <option value="20" selected>20 pts (Importante)</option>
+                <option value="30">30 pts (Urgente)</option>
+              </select>
               <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Bloque</button>
             </form>
             <ul id="blockList" class="space-y-1.5 text-xs"></ul>
@@ -505,8 +510,13 @@
               <h4 class="font-extrabold text-sm text-slate-900">Cosas que hacer</h4>
               <button id="clearDoneTodosBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold">Limpiar hechas</button>
             </div>
-            <form id="todoForm" class="flex gap-2">
-              <input id="todoInput" type="text" required placeholder="Añadir tarea pendiente..." class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
+            <form id="todoForm" class="flex flex-wrap gap-2">
+              <input id="todoInput" type="text" required placeholder="Añadir tarea pendiente..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
+              <select id="todoPriority" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-semibold">
+                <option value="10">10 pts</option>
+                <option value="20" selected>20 pts</option>
+                <option value="30">30 pts</option>
+              </select>
               <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Añadir</button>
             </form>
             <ul id="todoList" class="space-y-1.5 text-xs"></ul>
@@ -581,7 +591,7 @@
       </div>
     </section>
 
-    <!-- MIS REPASOS (espaciados oscuro; Flashcards claro) -->
+    <!-- MIS REPASOS -->
     <section id="view-repasos" class="view space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -655,6 +665,76 @@
       </div>
     </section>
   </main>
+
+  <!-- Modal Editar Movimiento de Dinero -->
+  <div id="moneyEditModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="fg-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-white">Editar movimiento</h3>
+      <form id="moneyEditForm" class="space-y-3 text-sm">
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Concepto</label>
+          <input id="editMoneyDesc" type="text" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-300">Cantidad (€)</label>
+            <input id="editMoneyAmount" type="number" step="0.01" min="0.01" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-300">Tipo</label>
+            <select id="editMoneyType" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+              <option value="gasto">Gasto (-)</option>
+              <option value="ingreso">Ingreso (+)</option>
+              <option value="ahorro">Ahorro (a hucha)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300">Fecha</label>
+          <input id="editMoneyDate" type="date" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="closeMoneyEditBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl pill-active text-xs">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Editar Bloque de Planning -->
+  <div id="blockEditModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900">Editar bloque</h3>
+      <form id="blockEditForm" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Inicio</label>
+            <input id="editBlockStart" type="time" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Fin</label>
+            <input id="editBlockEnd" type="time" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Título</label>
+          <input id="editBlockTitle" type="text" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Puntuación</label>
+          <select id="editBlockPriority" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
+            <option value="10">10 pts (Normal)</option>
+            <option value="20">20 pts (Importante)</option>
+            <option value="30">30 pts (Urgente)</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="closeBlockEditBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Guardar bloque</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Modal Nueva / Editar Planificación Flashcards -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
@@ -744,7 +824,7 @@
     </div>
   </div>
 
-  <!-- Barra inferior flotante: Inicio -> Dinero -> Entreno -> Planning -> Repasos -->
+  <!-- Barra inferior flotante -->
   <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 glass-bar rounded-full px-2 py-1.5 flex items-center gap-1 shadow-2xl max-w-[96vw] overflow-x-auto">
     <button data-view="inicio" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">🏠 Inicio</button>
     <button data-view="dinero" type="button" class="tab-btn px-3.5 py-2 rounded-full text-xs text-slate-300 hover:text-white whitespace-nowrap">💰 Dinero</button>
@@ -800,17 +880,47 @@
 
       const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-      const isoToday = () => new Date().toISOString().slice(0, 10);
       const fmtEur = (n) => (Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
+
+      // Utilidades de fecha en HORA LOCAL (sin desfase UTC)
+      const toLocalIso = (d) => {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      };
+      const isoToday = () => toLocalIso(new Date());
       const fmtDateEs = (iso) => {
         const [y, m, d] = String(iso).split('-');
         return y && m && d ? `${d}/${m}/${y}` : iso;
       };
       const addDaysIso = (iso, days) => {
-        const d = new Date(iso + 'T12:00:00');
-        d.setDate(d.getDate() + Number(days || 0));
-        return d.toISOString().slice(0, 10);
+        const [y, m, d] = String(iso).split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+        dt.setDate(dt.getDate() + Number(days || 0));
+        return toLocalIso(dt);
       };
+      const calcStreak = (isoDateArray) => {
+        const set = new Set((isoDateArray || []).filter(Boolean));
+        if (!set.size) return 0;
+        const today = isoToday();
+        const yesterday = addDaysIso(today, -1);
+        let cur = set.has(today) ? today : (set.has(yesterday) ? yesterday : null);
+        if (!cur) return 0;
+        let streak = 0;
+        while (set.has(cur)) {
+          streak += 1;
+          cur = addDaysIso(cur, -1);
+        }
+        return streak;
+      };
+
+      const PRIORITY_META = {
+        10: { label: 'Normal', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+        20: { label: 'Importante', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+        30: { label: 'Urgente', cls: 'bg-rose-100 text-rose-800 border-rose-200' }
+      };
+      const normPrio = (v) => ([10, 20, 30].includes(Number(v)) ? Number(v) : 20);
 
       function getVideoKey(raw) {
         try {
@@ -887,6 +997,8 @@
       let revCursor = new Date();
       let selectedRevDate = isoToday();
 
+      let editingMoneyId = null;
+      let editingBlockId = null;
       let editingFcPlanId = null;
       let editingSpacedItem = null;
       let editingSpacedSeriesId = null;
@@ -952,6 +1064,7 @@
         r.readAsText(f); e.target.value = '';
       });
 
+      // --- DINERO ---
       document.querySelectorAll('.money-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.moneySub;
         document.querySelectorAll('.money-sub').forEach((x) => x.className = 'money-sub pill-idle px-4 py-1.5 rounded-full text-xs');
@@ -975,6 +1088,23 @@
       });
       document.getElementById('moneyFilter').addEventListener('change', renderMoney);
 
+      const moneyEditModal = document.getElementById('moneyEditModal');
+      document.getElementById('closeMoneyEditBtn').addEventListener('click', () => {
+        editingMoneyId = null; moneyEditModal.classList.add('hidden');
+      });
+      document.getElementById('moneyEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const m = state.money.find((x) => x.id === editingMoneyId);
+        if (!m) return;
+        m.desc = document.getElementById('editMoneyDesc').value.trim();
+        m.amount = Number(document.getElementById('editMoneyAmount').value);
+        m.type = document.getElementById('editMoneyType').value;
+        m.date = document.getElementById('editMoneyDate').value || isoToday();
+        editingMoneyId = null;
+        moneyEditModal.classList.add('hidden');
+        save(); renderAll(); toast('Movimiento actualizado.');
+      });
+
       document.getElementById('goalForm').addEventListener('submit', (e) => {
         e.preventDefault();
         state.goals.unshift({
@@ -986,6 +1116,7 @@
         e.target.reset(); save(); renderMoney();
       });
 
+      // --- ENTRENO ---
       document.querySelectorAll('.entreno-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.entrenoSub;
         document.querySelectorAll('.entreno-sub').forEach((x) => x.className = 'entreno-sub pill-idle px-4 py-1.5 rounded-full text-xs');
@@ -1009,7 +1140,7 @@
         const d = state.pushups.draft;
         const total = d.declined + d.normal + d.inclined + d.knees;
         if (!total) return toast('Añade al menos 1 flexión.', 'warn');
-        state.pushups.sessions.unshift({ id: uid(), at: Date.now(), total, ...d });
+        state.pushups.sessions.unshift({ id: uid(), at: Date.now(), date: isoToday(), total, ...d });
         state.pushups.draft = { declined: 0, normal: 0, inclined: 0, knees: 0 };
         save(); renderAll(); toast(`Ronda guardada: ${total} flexiones.`);
       });
@@ -1028,6 +1159,7 @@
         e.target.reset(); save(); renderEntreno(); toast('Guardado en biblioteca.');
       });
 
+      // --- PLANNING ---
       function getDayPlan(date) {
         if (!state.planning[date]) {
           state.planning[date] = {
@@ -1045,11 +1177,11 @@
       document.getElementById('planDateInput').value = planDate;
       document.getElementById('planDateInput').addEventListener('change', (e) => { planDate = e.target.value || isoToday(); renderPlanning(); });
       document.getElementById('planPrevDay').addEventListener('click', () => {
-        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() - 1); planDate = d.toISOString().slice(0, 10);
+        planDate = addDaysIso(planDate, -1);
         document.getElementById('planDateInput').value = planDate; renderPlanning();
       });
       document.getElementById('planNextDay').addEventListener('click', () => {
-        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() + 1); planDate = d.toISOString().slice(0, 10);
+        planDate = addDaysIso(planDate, 1);
         document.getElementById('planDateInput').value = planDate; renderPlanning();
       });
       document.getElementById('loadTemplateBtn').addEventListener('click', () => {
@@ -1063,24 +1195,52 @@
         save(); toast('Plantilla guardada.');
       });
       document.getElementById('copyPrevDayBtn').addEventListener('click', () => {
-        const d = new Date(planDate + 'T12:00:00'); d.setDate(d.getDate() - 1);
-        const prev = state.planning[d.toISOString().slice(0, 10)];
+        const prev = state.planning[addDaysIso(planDate, -1)];
         if (!prev) return toast('No hay datos del día anterior.', 'warn');
         const cur = getDayPlan(planDate);
-        cur.blocks = JSON.parse(JSON.stringify(prev.blocks || []));
-        cur.todos = (prev.todos || []).map((t) => ({ ...t, id: uid(), done: false }));
+        cur.blocks = JSON.parse(JSON.stringify(prev.blocks || [])).map((b) => ({ ...b, id: uid(), done: false, priority: normPrio(b.priority) }));
+        cur.todos = (prev.todos || []).map((t) => ({ ...t, id: uid(), done: false, priority: normPrio(t.priority) }));
         save(); renderPlanning(); toast('Copiado del día anterior.');
       });
       document.getElementById('blockForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const p = getDayPlan(planDate);
-        p.blocks.push({ id: uid(), start: document.getElementById('blockStart').value, end: document.getElementById('blockEnd').value, title: document.getElementById('blockTitle').value.trim(), done: false });
+        p.blocks.push({
+          id: uid(),
+          start: document.getElementById('blockStart').value,
+          end: document.getElementById('blockEnd').value,
+          title: document.getElementById('blockTitle').value.trim(),
+          priority: normPrio(document.getElementById('blockPriority').value),
+          done: false
+        });
         document.getElementById('blockTitle').value = ''; save(); renderPlanning();
+      });
+      const blockEditModal = document.getElementById('blockEditModal');
+      document.getElementById('closeBlockEditBtn').addEventListener('click', () => {
+        editingBlockId = null; blockEditModal.classList.add('hidden');
+      });
+      document.getElementById('blockEditForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const p = getDayPlan(planDate);
+        const b = p.blocks.find((x) => x.id === editingBlockId);
+        if (!b) return;
+        b.start = document.getElementById('editBlockStart').value;
+        b.end = document.getElementById('editBlockEnd').value;
+        b.title = document.getElementById('editBlockTitle').value.trim();
+        b.priority = normPrio(document.getElementById('editBlockPriority').value);
+        editingBlockId = null;
+        blockEditModal.classList.add('hidden');
+        save(); renderPlanning(); toast('Bloque actualizado.');
       });
       document.getElementById('todoForm').addEventListener('submit', (e) => {
         e.preventDefault();
         const p = getDayPlan(planDate);
-        p.todos.push({ id: uid(), title: document.getElementById('todoInput').value.trim(), done: false, priority: 20 });
+        p.todos.push({
+          id: uid(),
+          title: document.getElementById('todoInput').value.trim(),
+          done: false,
+          priority: normPrio(document.getElementById('todoPriority').value)
+        });
         document.getElementById('todoInput').value = ''; save(); renderPlanning();
       });
       document.getElementById('clearDoneTodosBtn').addEventListener('click', () => {
@@ -1135,6 +1295,7 @@
       document.getElementById('rewPrevBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() - 1); renderRewards(); });
       document.getElementById('rewNextBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() + 1); renderRewards(); });
 
+      // --- REPASOS ---
       document.querySelectorAll('.rev-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.revSub;
         document.querySelectorAll('.rev-sub').forEach((x) => x.className = 'rev-sub pill-idle px-4 py-1.5 rounded-full text-xs');
@@ -1163,8 +1324,7 @@
 
       const spacedItemModal = document.getElementById('spacedItemModal');
       document.getElementById('closeSpacedItemModalBtn').addEventListener('click', () => {
-        editingSpacedItem = null;
-        spacedItemModal.classList.add('hidden');
+        editingSpacedItem = null; spacedItemModal.classList.add('hidden');
       });
       document.getElementById('spacedItemForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1185,8 +1345,7 @@
 
       const spacedSeriesModal = document.getElementById('spacedSeriesModal');
       document.getElementById('closeSpacedSeriesModalBtn').addEventListener('click', () => {
-        editingSpacedSeriesId = null;
-        spacedSeriesModal.classList.add('hidden');
+        editingSpacedSeriesId = null; spacedSeriesModal.classList.add('hidden');
       });
       document.getElementById('spacedSeriesForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1222,8 +1381,7 @@
         planModal.classList.remove('hidden');
       });
       document.getElementById('closePlanModalBtn').addEventListener('click', () => {
-        editingFcPlanId = null;
-        planModal.classList.add('hidden');
+        editingFcPlanId = null; planModal.classList.add('hidden');
       });
       document.getElementById('fcPlanForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1248,6 +1406,7 @@
         save(); renderReviews();
       });
 
+      // --- RENDERS ---
       function renderMoney() {
         const inc = state.money.filter((m) => m.type === 'ingreso').reduce((a, b) => a + b.amount, 0);
         const exp = state.money.filter((m) => m.type === 'gasto').reduce((a, b) => a + b.amount, 0);
@@ -1268,10 +1427,18 @@
         list.innerHTML = rows.length ? '' : '<li class="text-xs text-slate-500">Sin movimientos.</li>';
         rows.forEach((m) => {
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm';
+          li.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/70 border border-slate-800 text-sm';
           const cls = m.type === 'ingreso' ? 'text-emerald-400' : m.type === 'ahorro' ? 'text-sky-400' : 'text-rose-400';
-          li.innerHTML = `<div><strong>${esc(m.desc)}</strong> <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 ml-1">${esc(m.type)}</span> <span class="text-xs text-slate-400 ml-1">· ${fmtDateEs(m.date)}</span></div><div class="flex items-center gap-3"><strong class="${cls}">${fmtEur(m.amount)}</strong><button type="button" class="text-xs text-rose-400">🗑</button></div>`;
-          li.querySelector('button').addEventListener('click', () => { state.money = state.money.filter((x) => x.id !== m.id); save(); renderAll(); });
+          li.innerHTML = `<div><strong>${esc(m.desc)}</strong> <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 ml-1">${esc(m.type)}</span> <span class="text-xs text-slate-400 ml-1">· ${fmtDateEs(m.date)}</span></div><div class="flex items-center gap-2"><strong class="${cls}">${fmtEur(m.amount)}</strong><button type="button" class="editM px-2 py-0.5 rounded bg-slate-800 text-[11px] text-slate-200 border border-slate-700">Editar</button><button type="button" class="delM text-xs text-rose-400">🗑</button></div>`;
+          li.querySelector('.editM').addEventListener('click', () => {
+            editingMoneyId = m.id;
+            document.getElementById('editMoneyDesc').value = m.desc;
+            document.getElementById('editMoneyAmount').value = m.amount;
+            document.getElementById('editMoneyType').value = m.type;
+            document.getElementById('editMoneyDate').value = m.date || isoToday();
+            moneyEditModal.classList.remove('hidden');
+          });
+          li.querySelector('.delM').addEventListener('click', () => { state.money = state.money.filter((x) => x.id !== m.id); save(); renderAll(); });
           list.appendChild(li);
         });
 
@@ -1311,9 +1478,10 @@
 
       function renderEntreno() {
         const ym = isoToday().slice(0, 7);
-        const daysCount = Object.entries(state.workoutDays).filter(([k, v]) => k.startsWith(ym) && v).length;
+        const daysCount = Object.entries(state.workoutDays).filter(([k, v]) => k.startsWith(ym) && v && v !== 'Descanso').length;
+        const streak = calcStreak(Object.entries(state.workoutDays).filter(([, v]) => v && v !== 'Descanso').map(([k]) => k));
         document.getElementById('kpiWorkoutDays').textContent = `${daysCount} días`;
-        document.getElementById('workoutStreakBadge').textContent = `🔥 Racha: ${daysCount} días`;
+        document.getElementById('workoutStreakBadge').textContent = `🔥 Racha: ${streak} ${streak === 1 ? 'día' : 'días'}`;
 
         const ageBar = document.getElementById('categoryAgeBar');
         ageBar.innerHTML = '';
@@ -1321,7 +1489,7 @@
           const act = ACTIVITIES.find((a) => a.id === cat);
           const dates = Object.entries(state.workoutDays).filter(([, v]) => v === cat).map(([k]) => k).sort();
           const last = dates[dates.length - 1];
-          const diff = last ? Math.max(0, Math.round((Date.now() - new Date(last + 'T12:00:00').getTime()) / 86400000)) : null;
+          const diff = last ? Math.max(0, Math.round((new Date(isoToday() + 'T12:00:00').getTime() - new Date(last + 'T12:00:00').getTime()) / 86400000)) : null;
           ageBar.innerHTML += `<div class="p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-center"><p class="text-xs font-semibold">${act.emoji} ${cat}</p><p class="text-[10px] text-slate-400">${diff === null ? 'Sin registro' : `Hace ${diff}d`}</p></div>`;
         });
 
@@ -1362,8 +1530,8 @@
           ? dayVids.map((v) => `<li>• ${esc(v.title)} (${esc(v.category)})</li>`).join('')
           : '<li>Sin rutinas registradas este día.</li>';
 
-        const sixDaysAgo = Date.now() - 6 * 86400000;
-        const missingCats = VIDEO_CATS.filter((cat) => !Object.entries(state.workoutDays).some(([k, v]) => v === cat && new Date(k + 'T12:00:00').getTime() >= sixDaysAgo));
+        const sixDaysAgoIso = addDaysIso(isoToday(), -6);
+        const missingCats = VIDEO_CATS.filter((cat) => !Object.entries(state.workoutDays).some(([k, v]) => v === cat && k >= sixDaysAgoIso));
         document.getElementById('suggestionsBar').innerHTML = missingCats.map((c) => `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">${esc(c)}</span>`).join('') || '<span class="text-xs text-slate-400">Todas las categorías cubiertas.</span>';
 
         const todayList = document.getElementById('todayVideosList');
@@ -1403,17 +1571,18 @@
         const pct = Math.min(100, Math.round((roundTotal / goal) * 100));
         const best = state.pushups.sessions.reduce((m, s) => Math.max(m, s.total), 0);
         const totalAcc = state.pushups.sessions.reduce((a, b) => a + b.total, 0);
+        const pStreak = calcStreak(state.pushups.sessions.map((s) => s.date || toLocalIso(new Date(s.at))));
 
         document.getElementById('pushupRoundStatus').textContent = `Ronda actual: ${roundTotal} flexiones`;
         document.getElementById('pushupGoalInput').value = goal;
         document.getElementById('pushupProgressBar').style.width = pct + '%';
         document.getElementById('pushupGoalText').textContent = `${pct}% de tu meta (${roundTotal}/${goal} · a ${Math.max(0, goal - roundTotal)} restantes de la meta)`;
         document.getElementById('pushupBestPill').textContent = `Tu récord: ${best}`;
-        document.getElementById('pushupStreakPill').textContent = `🔥 ${state.pushups.sessions.length} días de racha`;
+        document.getElementById('pushupStreakPill').textContent = `🔥 ${pStreak} ${pStreak === 1 ? 'día' : 'días'} de racha`;
         document.getElementById('pushupStatBest').textContent = best;
         document.getElementById('pushupStatTotal').textContent = totalAcc;
         document.getElementById('pushupStatSessions').textContent = state.pushups.sessions.length;
-        document.getElementById('pushupStatStreak').textContent = `${state.pushups.sessions.length} días`;
+        document.getElementById('pushupStatStreak').textContent = `${pStreak} ${pStreak === 1 ? 'día' : 'días'}`;
 
         const grid = document.getElementById('pushupVariantsGrid');
         grid.innerHTML = '';
@@ -1456,33 +1625,55 @@
         const bars = document.getElementById('weeklyBars');
         bars.innerHTML = '';
         for (let i = 6; i >= 0; i--) {
-          const dt = new Date(planDate + 'T12:00:00'); dt.setDate(dt.getDate() - i);
-          const iso = dt.toISOString().slice(0, 10);
+          const iso = addDaysIso(planDate, -i);
+          const [y, m, d] = iso.split('-').map(Number);
+          const dt = new Date(y, m - 1, d, 12, 0, 0);
           const dp = state.planning[iso];
           const dAll = dp ? [...dp.blocks, ...dp.todos, ...Object.values(dp.habits).flat()] : [];
           const dPct = dAll.length ? Math.round((dAll.filter((x) => x.done).length / dAll.length) * 100) : 0;
           bars.innerHTML += `<div class="flex flex-col items-center gap-1"><div class="w-full bg-slate-200 rounded-t h-16 flex items-end overflow-hidden"><div class="w-full bg-gradient-to-t from-slate-900 to-orange-500" style="height:${dPct}%"></div></div><span class="text-[10px] text-slate-600 font-semibold">${dt.toLocaleDateString('es-ES', { weekday: 'short' })} ${dt.getDate()}</span></div>`;
         }
 
+        const prioSelectHtml = (val) => {
+          const cur = normPrio(val);
+          return `<select class="prioSel px-1.5 py-0.5 rounded-lg border text-[10px] font-bold ${PRIORITY_META[cur].cls}">
+            <option value="10" ${cur === 10 ? 'selected' : ''}>10p · Normal</option>
+            <option value="20" ${cur === 20 ? 'selected' : ''}>20p · Importante</option>
+            <option value="30" ${cur === 30 ? 'selected' : ''}>30p · Urgente</option>
+          </select>`;
+        };
+
         const bList = document.getElementById('blockList');
         bList.innerHTML = p.blocks.length ? '' : '<li class="text-slate-500 py-2">No hay bloques horarios definidos.</li>';
         p.blocks.forEach((b) => {
+          b.priority = normPrio(b.priority);
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200';
-          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><button type="button" class="text-rose-500 font-bold">✕</button>`;
-          li.querySelector('input').addEventListener('change', (ev) => { b.done = ev.target.checked; addPoints(ev.target.checked ? 20 : -20, b.title, planDate); });
-          li.querySelector('button').addEventListener('click', () => { p.blocks = p.blocks.filter((x) => x.id !== b.id); save(); renderPlanning(); });
+          li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><div class="flex items-center gap-1.5">${prioSelectHtml(b.priority)}<button type="button" class="editB px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] text-slate-700 font-semibold">Editar</button><button type="button" class="delB text-rose-500 font-bold px-1">✕</button></div>`;
+          li.querySelector('input').addEventListener('change', (ev) => { b.done = ev.target.checked; addPoints(ev.target.checked ? b.priority : -b.priority, b.title, planDate); });
+          li.querySelector('.prioSel').addEventListener('change', (ev) => { b.priority = normPrio(ev.target.value); save(); renderPlanning(); });
+          li.querySelector('.editB').addEventListener('click', () => {
+            editingBlockId = b.id;
+            document.getElementById('editBlockStart').value = b.start;
+            document.getElementById('editBlockEnd').value = b.end;
+            document.getElementById('editBlockTitle').value = b.title;
+            document.getElementById('editBlockPriority').value = String(b.priority);
+            blockEditModal.classList.remove('hidden');
+          });
+          li.querySelector('.delB').addEventListener('click', () => { p.blocks = p.blocks.filter((x) => x.id !== b.id); save(); renderPlanning(); });
           bList.appendChild(li);
         });
 
         const tList = document.getElementById('todoList');
         tList.innerHTML = p.todos.length ? '' : '<li class="text-slate-500 py-2">Sin elementos.</li>';
         p.todos.forEach((t) => {
+          t.priority = normPrio(t.priority);
           const li = document.createElement('li');
-          li.className = 'flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200';
-          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><button type="button" class="text-rose-500 font-bold">✕</button>`;
-          li.querySelector('input').addEventListener('change', (ev) => { t.done = ev.target.checked; addPoints(ev.target.checked ? 20 : -20, t.title, planDate); });
-          li.querySelector('button').addEventListener('click', () => { p.todos = p.todos.filter((x) => x.id !== t.id); save(); renderPlanning(); });
+          li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><div class="flex items-center gap-1.5">${prioSelectHtml(t.priority)}<button type="button" class="delT text-rose-500 font-bold px-1">✕</button></div>`;
+          li.querySelector('input').addEventListener('change', (ev) => { t.done = ev.target.checked; addPoints(ev.target.checked ? t.priority : -t.priority, t.title, planDate); });
+          li.querySelector('.prioSel').addEventListener('change', (ev) => { t.priority = normPrio(ev.target.value); save(); renderPlanning(); });
+          li.querySelector('.delT').addEventListener('click', () => { p.todos = p.todos.filter((x) => x.id !== t.id); save(); renderPlanning(); });
           tList.appendChild(li);
         });
 
@@ -1496,10 +1687,12 @@
           const ul = document.createElement('ul');
           ul.className = 'space-y-1.5 text-xs';
           items.forEach((it) => {
+            it.priority = normPrio(it.priority);
             const li = document.createElement('li');
-            li.className = 'flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200';
-            li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">Importante · ${it.priority}p</span>`;
+            li.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200';
+            li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label>${prioSelectHtml(it.priority)}`;
             li.querySelector('input').addEventListener('change', (ev) => { it.done = ev.target.checked; addPoints(ev.target.checked ? it.priority : -it.priority, it.title, planDate); });
+            li.querySelector('.prioSel').addEventListener('change', (ev) => { it.priority = normPrio(ev.target.value); save(); renderPlanning(); });
             ul.appendChild(li);
           });
           box.appendChild(ul);
@@ -1598,15 +1791,9 @@
               pendingConfirm.spacedItem = null;
               save(); renderReviews(); toast('Repaso eliminado.');
             });
-            li.querySelector('.cancelDelItem').addEventListener('click', () => {
-              pendingConfirm.spacedItem = null;
-              renderReviews();
-            });
+            li.querySelector('.cancelDelItem').addEventListener('click', () => { pendingConfirm.spacedItem = null; renderReviews(); });
           } else {
-            li.querySelector('.delItem').addEventListener('click', () => {
-              pendingConfirm.spacedItem = key;
-              renderReviews();
-            });
+            li.querySelector('.delItem').addEventListener('click', () => { pendingConfirm.spacedItem = key; renderReviews(); });
           }
           dList.appendChild(li);
         });
@@ -1644,15 +1831,9 @@
               pendingConfirm.spacedSeries = null;
               save(); renderReviews(); toast('Serie eliminada.');
             });
-            li.querySelector('.cancelDelSeries').addEventListener('click', () => {
-              pendingConfirm.spacedSeries = null;
-              renderReviews();
-            });
+            li.querySelector('.cancelDelSeries').addEventListener('click', () => { pendingConfirm.spacedSeries = null; renderReviews(); });
           } else {
-            li.querySelector('.delSeries').addEventListener('click', () => {
-              pendingConfirm.spacedSeries = s.id;
-              renderReviews();
-            });
+            li.querySelector('.delSeries').addEventListener('click', () => { pendingConfirm.spacedSeries = s.id; renderReviews(); });
           }
           sList.appendChild(li);
         });
@@ -1696,15 +1877,9 @@
               pendingConfirm.fcPlan = null;
               save(); renderReviews(); toast('Planificación eliminada.');
             });
-            li.querySelector('.cancelDelPlan').addEventListener('click', () => {
-              pendingConfirm.fcPlan = null;
-              renderReviews();
-            });
+            li.querySelector('.cancelDelPlan').addEventListener('click', () => { pendingConfirm.fcPlan = null; renderReviews(); });
           } else {
-            li.querySelector('.delPlan').addEventListener('click', () => {
-              pendingConfirm.fcPlan = pl.id;
-              renderReviews();
-            });
+            li.querySelector('.delPlan').addEventListener('click', () => { pendingConfirm.fcPlan = pl.id; renderReviews(); });
           }
           pList.appendChild(li);
         });
