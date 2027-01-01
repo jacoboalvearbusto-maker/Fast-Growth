@@ -534,14 +534,19 @@
       </div>
 
       <div id="planSub-recompensas" class="plan-panel hidden space-y-4">
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <div class="fg-card px-4 py-2 text-right">
-            <p class="text-[10px] text-slate-400">Hoy</p>
-            <p id="rewTodayPts" class="text-lg font-extrabold">0 pts</p>
-          </div>
-          <div class="fg-card px-4 py-2 text-right">
-            <p class="text-[10px] text-slate-400">Saldo total</p>
-            <p id="rewTotalPts" class="text-lg font-extrabold text-emerald-400">0 pts</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button id="jumpToPlanDateBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-300 hover:border-emerald-400/50">
+            ↗ Ver <span id="rewSelectedDateLabel"></span> en Mi Día
+          </button>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="fg-card px-4 py-2 text-right">
+              <p class="text-[10px] text-slate-400">Día seleccionado</p>
+              <p id="rewTodayPts" class="text-lg font-extrabold">0 pts</p>
+            </div>
+            <div class="fg-card px-4 py-2 text-right">
+              <p class="text-[10px] text-slate-400">Saldo total</p>
+              <p id="rewTotalPts" class="text-lg font-extrabold text-emerald-400">0 pts</p>
+            </div>
           </div>
         </div>
 
@@ -573,7 +578,7 @@
                 <button type="button" data-pts="10" class="pts-btn py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-200">✓ +10 Normal</button>
                 <button type="button" data-pts="-40" class="pts-btn py-2.5 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200">⚠ -40 No hecha</button>
               </div>
-              <p class="text-[11px] text-slate-400">Cierre automático a las 00:00.</p>
+              <p class="text-[11px] text-slate-400">Cierre automático a las 00:00 · Sincronizado con el día activo en Planning.</p>
             </div>
 
             <div class="fg-card p-4 space-y-3">
@@ -668,7 +673,6 @@
             </div>
           </div>
 
-          <!-- Calendario de Flashcards (replicado del de Repasos) -->
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
             <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div class="flex items-center justify-between">
@@ -697,7 +701,7 @@
     </section>
   </main>
 
-  <!-- Modal Editar Movimiento de Dinero -->
+  <!-- Modales -->
   <div id="moneyEditModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-white">Editar movimiento</h3>
@@ -732,7 +736,6 @@
     </div>
   </div>
 
-  <!-- Modal Editar Bloque de Planning -->
   <div id="blockEditModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-slate-900">Editar bloque</h3>
@@ -763,7 +766,6 @@
     </div>
   </div>
 
-  <!-- Modal Nueva / Editar Planificación Flashcards -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-light-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 id="planModalTitle" class="text-lg font-extrabold text-slate-900">Nueva planificación</h3>
@@ -801,7 +803,6 @@
     </div>
   </div>
 
-  <!-- Modal Editar Repaso Espaciado Individual -->
   <div id="spacedItemModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-white">Editar repaso</h3>
@@ -826,7 +827,6 @@
     </div>
   </div>
 
-  <!-- Modal Editar Serie Espaciada Completa -->
   <div id="spacedSeriesModal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
     <div class="fg-card w-full max-w-md p-6 space-y-4 shadow-2xl">
       <h3 class="text-lg font-extrabold text-white">Editar serie de repasos</h3>
@@ -909,7 +909,6 @@
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const fmtEur = (n) => (Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
 
-      // Fechas en hora local (sin desfase UTC)
       const toLocalIso = (d) => {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -942,7 +941,6 @@
         return streak;
       };
 
-      // Sistema de puntos cíclico: 20 -> 30 -> 10 -> 20
       const PRIORITY_META = {
         10: { label: 'Normal', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
         20: { label: 'Importante', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
@@ -966,7 +964,6 @@
           .trim() + ' ' + PRIORITY_META[cur].cls;
       };
 
-      // Calcula fechas programadas de una planificación de Flashcards
       function getFcPlanDates(pl) {
         const start = pl.startDate || isoToday();
         const freq = Math.max(1, Number(pl.freqDays) || 1);
@@ -1052,6 +1049,7 @@
       let calCursor = new Date();
       let selectedWorkoutDate = isoToday();
       let planDate = isoToday();
+      let rewSelectedDate = isoToday();
       let rewCursor = new Date();
       let revCursor = new Date();
       let selectedRevDate = isoToday();
@@ -1072,6 +1070,13 @@
       function save() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY) {
+          state = loadState();
+          renderAll();
+        }
+      });
 
       function toast(msg, kind = 'ok') {
         const el = document.getElementById('toast');
@@ -1095,10 +1100,19 @@
         document.getElementById('view-' + view).classList.remove('hidden');
       }
 
+      function setPlanSubView(sub) {
+        document.querySelectorAll('.plan-sub').forEach((x) => {
+          x.className = x.dataset.planSub === sub
+            ? 'plan-sub pill-active px-4 py-1.5 rounded-full text-xs'
+            : 'plan-sub pill-idle px-4 py-1.5 rounded-full text-xs';
+        });
+        document.querySelectorAll('.plan-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('planSub-' + sub).classList.remove('hidden');
+      }
+
       document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
       document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goView(b.dataset.go)));
 
-      // Botones cíclicos de prioridad en formularios de Planning
       const blockPrioToggle = document.getElementById('blockPrioToggle');
       blockPrioToggle.addEventListener('click', () => applyPrioButtonStyle(blockPrioToggle, nextPrio(blockPrioToggle.dataset.prio)));
       const todoPrioToggle = document.getElementById('todoPrioToggle');
@@ -1228,7 +1242,7 @@
         e.target.reset(); save(); renderEntreno(); toast('Guardado en biblioteca.');
       });
 
-      // --- PLANNING ---
+      // --- PLANNING & RECOMPENSAS SINCRONIZADOS ---
       function getDayPlan(date) {
         if (!state.planning[date]) {
           state.planning[date] = {
@@ -1243,16 +1257,42 @@
         return state.planning[date];
       }
 
+      function syncRewCursorToDate(iso) {
+        const [y, m] = String(iso).split('-').map(Number);
+        if (y && m) rewCursor = new Date(y, m - 1, 1);
+      }
+
       document.getElementById('planDateInput').value = planDate;
-      document.getElementById('planDateInput').addEventListener('change', (e) => { planDate = e.target.value || isoToday(); renderPlanning(); });
+      document.getElementById('planDateInput').addEventListener('change', (e) => {
+        planDate = e.target.value || isoToday();
+        rewSelectedDate = planDate;
+        syncRewCursorToDate(planDate);
+        renderPlanning();
+        renderRewards();
+      });
       document.getElementById('planPrevDay').addEventListener('click', () => {
         planDate = addDaysIso(planDate, -1);
-        document.getElementById('planDateInput').value = planDate; renderPlanning();
+        rewSelectedDate = planDate;
+        syncRewCursorToDate(planDate);
+        document.getElementById('planDateInput').value = planDate;
+        renderPlanning();
+        renderRewards();
       });
       document.getElementById('planNextDay').addEventListener('click', () => {
         planDate = addDaysIso(planDate, 1);
-        document.getElementById('planDateInput').value = planDate; renderPlanning();
+        rewSelectedDate = planDate;
+        syncRewCursorToDate(planDate);
+        document.getElementById('planDateInput').value = planDate;
+        renderPlanning();
+        renderRewards();
       });
+      document.getElementById('jumpToPlanDateBtn').addEventListener('click', () => {
+        planDate = rewSelectedDate;
+        document.getElementById('planDateInput').value = planDate;
+        setPlanSubView('dia');
+        renderPlanning();
+      });
+
       document.getElementById('loadTemplateBtn').addEventListener('click', () => {
         const p = getDayPlan(planDate);
         p.habits = Object.fromEntries(Object.entries(state.template).map(([g, arr]) => [g, arr.map((title) => ({ id: uid(), title, done: false, priority: 20 }))]));
@@ -1322,41 +1362,74 @@
 
       function closeDay(dateStr) {
         const p = getDayPlan(dateStr);
+        if (p.closed) {
+          toast(`El día ${fmtDateEs(dateStr)} ya estaba cerrado.`, 'warn');
+          return;
+        }
         const all = [...p.blocks, ...p.todos, ...Object.values(p.habits).flat()];
         const pending = all.filter((x) => !x.done).length;
         const pen = pending * 40;
         p.closed = true;
-        if (pen > 0) addPoints(-pen, `Cierre ${fmtDateEs(dateStr)} (${pending} pendientes)`, dateStr);
-        else toast(`Día ${fmtDateEs(dateStr)} cerrado sin penalización.`);
-        save(); renderAll();
+        if (pen > 0) {
+          addPoints(-pen, `Cierre ${fmtDateEs(dateStr)} (${pending} pendientes)`, dateStr, { kind: 'close', date: dateStr });
+        } else {
+          save(); renderAll();
+          toast(`Día ${fmtDateEs(dateStr)} cerrado sin penalización.`);
+        }
       }
 
       document.querySelectorAll('.plan-sub').forEach((b) => b.addEventListener('click', () => {
-        const sub = b.dataset.planSub;
-        document.querySelectorAll('.plan-sub').forEach((x) => x.className = 'plan-sub pill-idle px-4 py-1.5 rounded-full text-xs');
-        b.className = 'plan-sub pill-active px-4 py-1.5 rounded-full text-xs';
-        document.querySelectorAll('.plan-panel').forEach((p) => p.classList.add('hidden'));
-        document.getElementById('planSub-' + sub).classList.remove('hidden');
+        setPlanSubView(b.dataset.planSub);
       }));
 
-      function addPoints(delta, note, date = isoToday()) {
+      function addPoints(delta, note, date = rewSelectedDate, sourceRef = null) {
         state.points += delta;
-        state.pointsHistory.unshift({ id: uid(), delta, note: note || (delta > 0 ? 'Tarea' : 'Penalización'), date, at: Date.now() });
+        state.pointsHistory.unshift({
+          id: uid(),
+          delta,
+          note: note || (delta > 0 ? 'Tarea' : 'Penalización'),
+          date,
+          at: Date.now(),
+          sourceRef
+        });
         save(); renderAll();
       }
+
+      function revertSourceRef(ref) {
+        if (!ref) return;
+        if (ref.kind === 'close' && state.planning[ref.date]) {
+          state.planning[ref.date].closed = false;
+        } else if (ref.kind === 'planItem' && state.planning[ref.date]) {
+          const p = state.planning[ref.date];
+          if (ref.type === 'block') {
+            const b = p.blocks.find((x) => x.id === ref.id);
+            if (b) b.done = !ref.done;
+          } else if (ref.type === 'todo') {
+            const t = p.todos.find((x) => x.id === ref.id);
+            if (t) t.done = !ref.done;
+          } else if (ref.type === 'habit' && p.habits[ref.group]) {
+            const h = p.habits[ref.group].find((x) => x.id === ref.id);
+            if (h) h.done = !ref.done;
+          }
+        }
+      }
+
       document.querySelectorAll('.pts-btn').forEach((b) => b.addEventListener('click', () => {
         const delta = Number(b.dataset.pts);
         const note = document.getElementById('ptsNoteInput').value.trim();
         document.getElementById('ptsNoteInput').value = '';
-        addPoints(delta, note);
+        addPoints(delta, note, rewSelectedDate);
       }));
       document.getElementById('undoPointsBtn').addEventListener('click', () => {
         const last = state.pointsHistory.shift();
         if (!last) return;
-        state.points -= last.delta; save(); renderAll();
+        state.points -= last.delta;
+        revertSourceRef(last.sourceRef);
+        save(); renderAll();
+        toast('Último movimiento deshecho y sincronizado.');
       });
       document.getElementById('resetPointsBtn').addEventListener('click', () => { state.points = 0; save(); renderAll(); });
-      document.getElementById('rewCloseDayBtn').addEventListener('click', () => closeDay(isoToday()));
+      document.getElementById('rewCloseDayBtn').addEventListener('click', () => closeDay(rewSelectedDate));
       document.getElementById('clearPointsHistoryBtn').addEventListener('click', () => { state.pointsHistory = []; save(); renderRewards(); });
       document.getElementById('rewardForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1680,6 +1753,7 @@
       }
 
       function renderPlanning() {
+        document.getElementById('planDateInput').value = planDate;
         const p = getDayPlan(planDate);
         document.getElementById('dayStatePill').textContent = p.closed ? '• Día Cerrado' : '• Día Abierto';
         const habitsAll = Object.values(p.habits).flat();
@@ -1719,7 +1793,10 @@
           const li = document.createElement('li');
           li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
           li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><div class="flex items-center gap-1.5">${prioBtnHtml(b.priority)}<button type="button" class="editB px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] text-slate-700 font-semibold">Editar</button><button type="button" class="delB text-rose-500 font-bold px-1">✕</button></div>`;
-          li.querySelector('input').addEventListener('change', (ev) => { b.done = ev.target.checked; addPoints(ev.target.checked ? b.priority : -b.priority, b.title, planDate); });
+          li.querySelector('input').addEventListener('change', (ev) => {
+            b.done = ev.target.checked;
+            addPoints(ev.target.checked ? b.priority : -b.priority, b.title, planDate, { kind: 'planItem', type: 'block', id: b.id, date: planDate, done: b.done });
+          });
           li.querySelector('.prioBtn').addEventListener('click', () => { b.priority = nextPrio(b.priority); save(); renderPlanning(); });
           li.querySelector('.editB').addEventListener('click', () => {
             editingBlockId = b.id;
@@ -1740,7 +1817,10 @@
           const li = document.createElement('li');
           li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
           li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><div class="flex items-center gap-1.5">${prioBtnHtml(t.priority)}<button type="button" class="delT text-rose-500 font-bold px-1">✕</button></div>`;
-          li.querySelector('input').addEventListener('change', (ev) => { t.done = ev.target.checked; addPoints(ev.target.checked ? t.priority : -t.priority, t.title, planDate); });
+          li.querySelector('input').addEventListener('change', (ev) => {
+            t.done = ev.target.checked;
+            addPoints(ev.target.checked ? t.priority : -t.priority, t.title, planDate, { kind: 'planItem', type: 'todo', id: t.id, date: planDate, done: t.done });
+          });
           li.querySelector('.prioBtn').addEventListener('click', () => { t.priority = nextPrio(t.priority); save(); renderPlanning(); });
           li.querySelector('.delT').addEventListener('click', () => { p.todos = p.todos.filter((x) => x.id !== t.id); save(); renderPlanning(); });
           tList.appendChild(li);
@@ -1760,7 +1840,10 @@
             const li = document.createElement('li');
             li.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200';
             li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label>${prioBtnHtml(it.priority)}`;
-            li.querySelector('input').addEventListener('change', (ev) => { it.done = ev.target.checked; addPoints(ev.target.checked ? it.priority : -it.priority, it.title, planDate); });
+            li.querySelector('input').addEventListener('change', (ev) => {
+              it.done = ev.target.checked;
+              addPoints(ev.target.checked ? it.priority : -it.priority, it.title, planDate, { kind: 'planItem', type: 'habit', group: grp, id: it.id, date: planDate, done: it.done });
+            });
             li.querySelector('.prioBtn').addEventListener('click', () => { it.priority = nextPrio(it.priority); save(); renderPlanning(); });
             ul.appendChild(li);
           });
@@ -1770,8 +1853,9 @@
       }
 
       function renderRewards() {
-        const todayPts = state.pointsHistory.filter((h) => h.date === isoToday()).reduce((a, b) => a + b.delta, 0);
-        document.getElementById('rewTodayPts').textContent = `${todayPts} pts`;
+        document.getElementById('rewSelectedDateLabel').textContent = fmtDateEs(rewSelectedDate);
+        const dayPts = state.pointsHistory.filter((h) => h.date === rewSelectedDate).reduce((a, b) => a + b.delta, 0);
+        document.getElementById('rewTodayPts').textContent = `${dayPts} pts`;
         document.getElementById('rewTotalPts').textContent = `${state.points} pts`;
         document.getElementById('kpiPoints').textContent = `${state.points} pts`;
 
@@ -1780,12 +1864,19 @@
 
         renderCalendar('rewCalendarGrid', 'rewMonthLabel', rewCursor, (d, iso) => {
           const val = dayMap[iso];
-          const div = document.createElement('div');
-          div.className = 'cal-day p-1.5 flex flex-col justify-between';
-          if (val > 0) div.style.borderColor = '#34d399';
-          if (val < 0) div.style.borderColor = '#f87171';
-          div.innerHTML = `<span class="text-[11px] text-slate-300">${d}</span>${val !== undefined ? `<span class="text-[10px] font-bold px-1 rounded ${val >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${val > 0 ? '+' : ''}${val}</span>` : ''}`;
-          return div;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day p-1.5 flex flex-col justify-between ' + (iso === rewSelectedDate ? 'cal-day-selected' : '');
+          if (val > 0) btn.style.borderColor = '#34d399';
+          if (val < 0) btn.style.borderColor = '#f87171';
+          btn.innerHTML = `<span class="text-[11px] text-slate-300">${d}</span>${val !== undefined ? `<span class="text-[10px] font-bold px-1 rounded ${val >= 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${val > 0 ? '+' : ''}${val}</span>` : ''}`;
+          btn.addEventListener('click', () => {
+            rewSelectedDate = iso;
+            planDate = iso;
+            renderPlanning();
+            renderRewards();
+          });
+          return btn;
         });
 
         const rList = document.getElementById('rewardList');
@@ -1796,7 +1887,7 @@
           li.innerHTML = `<span>${esc(r.name)} (${r.cost} pts)</span><button type="button" class="px-3 py-1 rounded-lg pill-active">Canjear</button>`;
           li.querySelector('button').addEventListener('click', () => {
             if (state.points < r.cost) return toast('Puntos insuficientes.', 'err');
-            addPoints(-r.cost, `Canje: ${r.name}`);
+            addPoints(-r.cost, `Canje: ${r.name}`, rewSelectedDate);
           });
           rList.appendChild(li);
         });
@@ -1805,7 +1896,6 @@
       }
 
       function renderReviews() {
-        // --- Calendario Repasos Espaciados ---
         const dotsByDate = {};
         state.spacedSeries.forEach((s) => s.items.forEach((it) => {
           dotsByDate[it.date] = dotsByDate[it.date] || [];
@@ -1842,7 +1932,7 @@
             <div class="flex items-center gap-1.5">
               <button type="button" class="editItem px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 hover:border-emerald-400/50 border border-slate-700">Editar</button>
               ${confirming
-                ? '<button type="button" class="confirmDelItem px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Confirmar</button><button type="button" class="cancelDelItem px-2 py-1 rounded-lg bg-slate-800 text-slate-300">No</button>'
+                ? '<button type="button" class="confirmDelItem px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Confirmar</button><button type="button" class="cancelDelItem px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">No</button>'
                 : '<button type="button" class="delItem px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30">Eliminar</button>'}
             </div>
           `;
@@ -1884,7 +1974,7 @@
             <div class="flex items-center gap-1.5">
               <button type="button" class="editSeries px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700">Editar serie</button>
               ${confirming
-                ? '<button type="button" class="confirmDelSeries px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Eliminar serie</button><button type="button" class="cancelDelSeries px-2 py-1 rounded-lg bg-slate-800 text-slate-300">No</button>'
+                ? '<button type="button" class="confirmDelSeries px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Eliminar serie</button><button type="button" class="cancelDelSeries px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">No</button>'
                 : '<button type="button" class="delSeries px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/30">Eliminar</button>'}
             </div>
           `;
@@ -1908,7 +1998,6 @@
           sList.appendChild(li);
         });
 
-        // --- Calendario Flashcards ---
         const fcByDate = {};
         const todayIso = isoToday();
         const ym = todayIso.slice(0, 7);
@@ -1970,7 +2059,7 @@
             <div class="flex items-center gap-1.5">
               <button type="button" class="editPlan px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold">Editar</button>
               ${confirming
-                ? '<button type="button" class="confirmDelPlan px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Eliminar</button><button type="button" class="cancelDelPlan px-2 py-1 rounded-lg bg-slate-200 text-slate-700">No</button>'
+                ? '<button type="button" class="confirmDelPlan px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Eliminar</button><button type="button" class="cancelDelPlan px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">No</button>'
                 : '<button type="button" class="delPlan px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 font-semibold">Eliminar</button>'}
             </div>
           `;
