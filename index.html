@@ -91,6 +91,21 @@
       border-color: #34d399 !important;
       box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45);
     }
+    .cal-day-light {
+      min-height: 58px;
+      border-radius: 0.85rem;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cal-day-light:hover {
+      border-color: #6366f1;
+    }
+    .cal-day-light-selected {
+      border-color: #4f46e5 !important;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+    }
   </style>
 </head>
 <body class="min-h-screen pb-28">
@@ -495,11 +510,7 @@
               <input id="blockStart" type="time" value="09:00" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
               <input id="blockEnd" type="time" value="10:30" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
               <input id="blockTitle" type="text" required placeholder="Título del bloque..." class="flex-1 min-w-[130px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
-              <select id="blockPriority" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-semibold">
-                <option value="10">10 pts (Normal)</option>
-                <option value="20" selected>20 pts (Importante)</option>
-                <option value="30">30 pts (Urgente)</option>
-              </select>
+              <button id="blockPrioToggle" type="button" data-prio="20" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-amber-100 text-amber-800 border-amber-200 cursor-pointer" title="Pulsa para cambiar entre 10, 20 y 30">Importante · 20p</button>
               <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Bloque</button>
             </form>
             <ul id="blockList" class="space-y-1.5 text-xs"></ul>
@@ -512,11 +523,7 @@
             </div>
             <form id="todoForm" class="flex flex-wrap gap-2">
               <input id="todoInput" type="text" required placeholder="Añadir tarea pendiente..." class="flex-1 min-w-[140px] px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900">
-              <select id="todoPriority" class="px-2 py-1.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900 font-semibold">
-                <option value="10">10 pts</option>
-                <option value="20" selected>20 pts</option>
-                <option value="30">30 pts</option>
-              </select>
+              <button id="todoPrioToggle" type="button" data-prio="20" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-amber-100 text-amber-800 border-amber-200 cursor-pointer" title="Pulsa para cambiar entre 10, 20 y 30">Importante · 20p</button>
               <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Añadir</button>
             </form>
             <ul id="todoList" class="space-y-1.5 text-xs"></ul>
@@ -660,7 +667,31 @@
               <p id="fcScheduledToday" class="text-2xl font-black text-slate-900 mt-1">0</p>
             </div>
           </div>
-          <ul id="fcPlansList" class="space-y-2 text-xs"></ul>
+
+          <!-- Calendario de Flashcards (replicado del de Repasos) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-2">
+            <div class="lg:col-span-7 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <button id="fcPrevBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-slate-300 text-slate-700 font-bold">‹</button>
+                <h4 id="fcMonthLabel" class="font-extrabold text-sm text-slate-900"></h4>
+                <button id="fcNextBtn" type="button" class="w-8 h-8 rounded-full bg-white border border-slate-300 text-slate-700 font-bold">›</button>
+              </div>
+              <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] text-slate-500 font-bold">
+                <span>LUN</span><span>MAR</span><span>MIÉ</span><span>JUE</span><span>VIE</span><span>SÁB</span><span>DOM</span>
+              </div>
+              <div id="fcCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <div class="lg:col-span-5 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <h4 id="fcDayHeading" class="font-extrabold text-sm text-slate-900"></h4>
+              <ul id="fcDayList" class="space-y-2 text-xs"></ul>
+            </div>
+          </div>
+
+          <div class="pt-2 space-y-2">
+            <h4 class="text-sm font-extrabold text-slate-900">Planificaciones activas</h4>
+            <ul id="fcPlansList" class="space-y-2 text-xs"></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -721,12 +752,8 @@
           <input id="editBlockTitle" type="text" required class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Puntuación</label>
-          <select id="editBlockPriority" class="w-full mt-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900">
-            <option value="10">10 pts (Normal)</option>
-            <option value="20">20 pts (Importante)</option>
-            <option value="30">30 pts (Urgente)</option>
-          </select>
+          <label class="text-xs font-semibold text-slate-600">Puntuación (pulsa para cambiar)</label>
+          <button id="editBlockPrioToggle" type="button" data-prio="20" class="mt-1 w-full px-3 py-2 rounded-xl border text-xs font-bold bg-amber-100 text-amber-800 border-amber-200 cursor-pointer">Importante · 20p</button>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button id="closeBlockEditBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold">Cancelar</button>
@@ -882,7 +909,7 @@
       const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const fmtEur = (n) => (Number(n) || 0).toFixed(2).replace('.', ',') + ' €';
 
-      // Utilidades de fecha en HORA LOCAL (sin desfase UTC)
+      // Fechas en hora local (sin desfase UTC)
       const toLocalIso = (d) => {
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -915,12 +942,41 @@
         return streak;
       };
 
+      // Sistema de puntos cíclico: 20 -> 30 -> 10 -> 20
       const PRIORITY_META = {
         10: { label: 'Normal', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
         20: { label: 'Importante', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
         30: { label: 'Urgente', cls: 'bg-rose-100 text-rose-800 border-rose-200' }
       };
       const normPrio = (v) => ([10, 20, 30].includes(Number(v)) ? Number(v) : 20);
+      const nextPrio = (v) => {
+        const cur = normPrio(v);
+        return cur === 20 ? 30 : (cur === 30 ? 10 : 20);
+      };
+      const prioButtonText = (v) => {
+        const cur = normPrio(v);
+        return `${PRIORITY_META[cur].label} · ${cur}p`;
+      };
+      const applyPrioButtonStyle = (btn, v) => {
+        const cur = normPrio(v);
+        btn.dataset.prio = String(cur);
+        btn.textContent = prioButtonText(cur);
+        btn.className = btn.className
+          .replace(/bg-(emerald|amber|rose)-100|text-(emerald|amber|rose)-800|border-(emerald|amber|rose)-200/g, '')
+          .trim() + ' ' + PRIORITY_META[cur].cls;
+      };
+
+      // Calcula fechas programadas de una planificación de Flashcards
+      function getFcPlanDates(pl) {
+        const start = pl.startDate || isoToday();
+        const freq = Math.max(1, Number(pl.freqDays) || 1);
+        const totalDays = Math.max(1, Number(pl.weeks) || 1) * 7;
+        const dates = [];
+        for (let offset = 0; offset < totalDays; offset += freq) {
+          dates.push(addDaysIso(start, offset));
+        }
+        return dates;
+      }
 
       function getVideoKey(raw) {
         try {
@@ -977,12 +1033,15 @@
                 return { ...s, id: sid, items };
               })
             : [];
+          const fcPlans = Array.isArray(p.fcPlans)
+            ? p.fcPlans.map((pl) => ({ ...pl, id: pl.id || uid(), completedDates: pl.completedDates || {} }))
+            : [];
           return {
             ...base,
             ...p,
             pushups: { ...base.pushups, ...(p.pushups || {}) },
             spacedSeries,
-            fcPlans: Array.isArray(p.fcPlans) ? p.fcPlans.map((pl) => ({ ...pl, id: pl.id || uid() })) : []
+            fcPlans
           };
         } catch {
           return defaultState();
@@ -996,6 +1055,8 @@
       let rewCursor = new Date();
       let revCursor = new Date();
       let selectedRevDate = isoToday();
+      let fcCursor = new Date();
+      let selectedFcDate = isoToday();
 
       let editingMoneyId = null;
       let editingBlockId = null;
@@ -1036,6 +1097,14 @@
 
       document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => goView(b.dataset.view)));
       document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goView(b.dataset.go)));
+
+      // Botones cíclicos de prioridad en formularios de Planning
+      const blockPrioToggle = document.getElementById('blockPrioToggle');
+      blockPrioToggle.addEventListener('click', () => applyPrioButtonStyle(blockPrioToggle, nextPrio(blockPrioToggle.dataset.prio)));
+      const todoPrioToggle = document.getElementById('todoPrioToggle');
+      todoPrioToggle.addEventListener('click', () => applyPrioButtonStyle(todoPrioToggle, nextPrio(todoPrioToggle.dataset.prio)));
+      const editBlockPrioToggle = document.getElementById('editBlockPrioToggle');
+      editBlockPrioToggle.addEventListener('click', () => applyPrioButtonStyle(editBlockPrioToggle, nextPrio(editBlockPrioToggle.dataset.prio)));
 
       document.getElementById('openNewTabBtn').addEventListener('click', () => window.open(location.href, '_blank', 'noopener'));
       document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
@@ -1210,10 +1279,11 @@
           start: document.getElementById('blockStart').value,
           end: document.getElementById('blockEnd').value,
           title: document.getElementById('blockTitle').value.trim(),
-          priority: normPrio(document.getElementById('blockPriority').value),
+          priority: normPrio(blockPrioToggle.dataset.prio),
           done: false
         });
-        document.getElementById('blockTitle').value = ''; save(); renderPlanning();
+        document.getElementById('blockTitle').value = '';
+        save(); renderPlanning();
       });
       const blockEditModal = document.getElementById('blockEditModal');
       document.getElementById('closeBlockEditBtn').addEventListener('click', () => {
@@ -1227,7 +1297,7 @@
         b.start = document.getElementById('editBlockStart').value;
         b.end = document.getElementById('editBlockEnd').value;
         b.title = document.getElementById('editBlockTitle').value.trim();
-        b.priority = normPrio(document.getElementById('editBlockPriority').value);
+        b.priority = normPrio(editBlockPrioToggle.dataset.prio);
         editingBlockId = null;
         blockEditModal.classList.add('hidden');
         save(); renderPlanning(); toast('Bloque actualizado.');
@@ -1239,9 +1309,10 @@
           id: uid(),
           title: document.getElementById('todoInput').value.trim(),
           done: false,
-          priority: normPrio(document.getElementById('todoPriority').value)
+          priority: normPrio(todoPrioToggle.dataset.prio)
         });
-        document.getElementById('todoInput').value = ''; save(); renderPlanning();
+        document.getElementById('todoInput').value = '';
+        save(); renderPlanning();
       });
       document.getElementById('clearDoneTodosBtn').addEventListener('click', () => {
         const p = getDayPlan(planDate);
@@ -1295,7 +1366,7 @@
       document.getElementById('rewPrevBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() - 1); renderRewards(); });
       document.getElementById('rewNextBtn').addEventListener('click', () => { rewCursor.setMonth(rewCursor.getMonth() + 1); renderRewards(); });
 
-      // --- REPASOS ---
+      // --- REPASOS & FLASHCARDS ---
       document.querySelectorAll('.rev-sub').forEach((b) => b.addEventListener('click', () => {
         const sub = b.dataset.revSub;
         document.querySelectorAll('.rev-sub').forEach((x) => x.className = 'rev-sub pill-idle px-4 py-1.5 rounded-full text-xs');
@@ -1305,6 +1376,8 @@
       }));
       document.getElementById('revPrevBtn').addEventListener('click', () => { revCursor.setMonth(revCursor.getMonth() - 1); renderReviews(); });
       document.getElementById('revNextBtn').addEventListener('click', () => { revCursor.setMonth(revCursor.getMonth() + 1); renderReviews(); });
+      document.getElementById('fcPrevBtn').addEventListener('click', () => { fcCursor.setMonth(fcCursor.getMonth() - 1); renderReviews(); });
+      document.getElementById('fcNextBtn').addEventListener('click', () => { fcCursor.setMonth(fcCursor.getMonth() + 1); renderReviews(); });
 
       document.getElementById('spacedForm').addEventListener('submit', (e) => {
         e.preventDefault();
@@ -1377,7 +1450,7 @@
         document.getElementById('fcCount').value = '9';
         document.getElementById('fcFreq').value = '1';
         document.getElementById('fcWeeks').value = '1';
-        document.getElementById('fcStart').value = isoToday();
+        document.getElementById('fcStart').value = selectedFcDate || isoToday();
         planModal.classList.remove('hidden');
       });
       document.getElementById('closePlanModalBtn').addEventListener('click', () => {
@@ -1397,7 +1470,7 @@
           if (existing) Object.assign(existing, payload);
           toast('Planificación actualizada.');
         } else {
-          state.fcPlans.unshift({ id: uid(), ...payload });
+          state.fcPlans.unshift({ id: uid(), ...payload, completedDates: {} });
           toast('Planificación creada.');
         }
         editingFcPlanId = null;
@@ -1634,13 +1707,9 @@
           bars.innerHTML += `<div class="flex flex-col items-center gap-1"><div class="w-full bg-slate-200 rounded-t h-16 flex items-end overflow-hidden"><div class="w-full bg-gradient-to-t from-slate-900 to-orange-500" style="height:${dPct}%"></div></div><span class="text-[10px] text-slate-600 font-semibold">${dt.toLocaleDateString('es-ES', { weekday: 'short' })} ${dt.getDate()}</span></div>`;
         }
 
-        const prioSelectHtml = (val) => {
+        const prioBtnHtml = (val) => {
           const cur = normPrio(val);
-          return `<select class="prioSel px-1.5 py-0.5 rounded-lg border text-[10px] font-bold ${PRIORITY_META[cur].cls}">
-            <option value="10" ${cur === 10 ? 'selected' : ''}>10p · Normal</option>
-            <option value="20" ${cur === 20 ? 'selected' : ''}>20p · Importante</option>
-            <option value="30" ${cur === 30 ? 'selected' : ''}>30p · Urgente</option>
-          </select>`;
+          return `<button type="button" class="prioBtn px-2 py-0.5 rounded-lg border text-[10px] font-bold cursor-pointer ${PRIORITY_META[cur].cls}" title="Pulsa para cambiar: 20 → 30 → 10">${prioButtonText(cur)}</button>`;
         };
 
         const bList = document.getElementById('blockList');
@@ -1649,15 +1718,15 @@
           b.priority = normPrio(b.priority);
           const li = document.createElement('li');
           li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
-          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><div class="flex items-center gap-1.5">${prioSelectHtml(b.priority)}<button type="button" class="editB px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] text-slate-700 font-semibold">Editar</button><button type="button" class="delB text-rose-500 font-bold px-1">✕</button></div>`;
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${b.done ? 'checked' : ''} class="accent-emerald-500" /><span class="text-indigo-600 font-mono font-bold">${b.start}-${b.end}</span><span class="${b.done ? 'line-through text-slate-400' : ''}">${esc(b.title)}</span></label><div class="flex items-center gap-1.5">${prioBtnHtml(b.priority)}<button type="button" class="editB px-2 py-0.5 rounded bg-slate-100 border border-slate-300 text-[10px] text-slate-700 font-semibold">Editar</button><button type="button" class="delB text-rose-500 font-bold px-1">✕</button></div>`;
           li.querySelector('input').addEventListener('change', (ev) => { b.done = ev.target.checked; addPoints(ev.target.checked ? b.priority : -b.priority, b.title, planDate); });
-          li.querySelector('.prioSel').addEventListener('change', (ev) => { b.priority = normPrio(ev.target.value); save(); renderPlanning(); });
+          li.querySelector('.prioBtn').addEventListener('click', () => { b.priority = nextPrio(b.priority); save(); renderPlanning(); });
           li.querySelector('.editB').addEventListener('click', () => {
             editingBlockId = b.id;
             document.getElementById('editBlockStart').value = b.start;
             document.getElementById('editBlockEnd').value = b.end;
             document.getElementById('editBlockTitle').value = b.title;
-            document.getElementById('editBlockPriority').value = String(b.priority);
+            applyPrioButtonStyle(editBlockPrioToggle, b.priority);
             blockEditModal.classList.remove('hidden');
           });
           li.querySelector('.delB').addEventListener('click', () => { p.blocks = p.blocks.filter((x) => x.id !== b.id); save(); renderPlanning(); });
@@ -1670,9 +1739,9 @@
           t.priority = normPrio(t.priority);
           const li = document.createElement('li');
           li.className = 'flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200';
-          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><div class="flex items-center gap-1.5">${prioSelectHtml(t.priority)}<button type="button" class="delT text-rose-500 font-bold px-1">✕</button></div>`;
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${t.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${t.done ? 'line-through text-slate-400' : ''}">${esc(t.title)}</span></label><div class="flex items-center gap-1.5">${prioBtnHtml(t.priority)}<button type="button" class="delT text-rose-500 font-bold px-1">✕</button></div>`;
           li.querySelector('input').addEventListener('change', (ev) => { t.done = ev.target.checked; addPoints(ev.target.checked ? t.priority : -t.priority, t.title, planDate); });
-          li.querySelector('.prioSel').addEventListener('change', (ev) => { t.priority = normPrio(ev.target.value); save(); renderPlanning(); });
+          li.querySelector('.prioBtn').addEventListener('click', () => { t.priority = nextPrio(t.priority); save(); renderPlanning(); });
           li.querySelector('.delT').addEventListener('click', () => { p.todos = p.todos.filter((x) => x.id !== t.id); save(); renderPlanning(); });
           tList.appendChild(li);
         });
@@ -1690,9 +1759,9 @@
             it.priority = normPrio(it.priority);
             const li = document.createElement('li');
             li.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-slate-200';
-            li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label>${prioSelectHtml(it.priority)}`;
+            li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer text-slate-900"><input type="checkbox" ${it.done ? 'checked' : ''} class="accent-emerald-500" /><span class="${it.done ? 'line-through text-slate-400' : ''}">${esc(it.title)}</span></label>${prioBtnHtml(it.priority)}`;
             li.querySelector('input').addEventListener('change', (ev) => { it.done = ev.target.checked; addPoints(ev.target.checked ? it.priority : -it.priority, it.title, planDate); });
-            li.querySelector('.prioSel').addEventListener('change', (ev) => { it.priority = normPrio(ev.target.value); save(); renderPlanning(); });
+            li.querySelector('.prioBtn').addEventListener('click', () => { it.priority = nextPrio(it.priority); save(); renderPlanning(); });
             ul.appendChild(li);
           });
           box.appendChild(ul);
@@ -1736,6 +1805,7 @@
       }
 
       function renderReviews() {
+        // --- Calendario Repasos Espaciados ---
         const dotsByDate = {};
         state.spacedSeries.forEach((s) => s.items.forEach((it) => {
           dotsByDate[it.date] = dotsByDate[it.date] || [];
@@ -1838,13 +1908,56 @@
           sList.appendChild(li);
         });
 
-        const todayItems = dayItems.length;
-        const pendingToday = dayItems.filter((x) => !x.item.done).length;
-        const ym = isoToday().slice(0, 7);
-        const doneMonth = state.spacedSeries.reduce((a, s) => a + s.items.filter((it) => it.done && it.date.startsWith(ym)).length, 0);
-        document.getElementById('fcPendingToday').textContent = pendingToday;
-        document.getElementById('fcDoneMonth').textContent = doneMonth;
-        document.getElementById('fcScheduledToday').textContent = todayItems;
+        // --- Calendario Flashcards ---
+        const fcByDate = {};
+        const todayIso = isoToday();
+        const ym = todayIso.slice(0, 7);
+        let fcPendingToday = 0;
+        let fcScheduledToday = 0;
+        let fcDoneMonth = 0;
+
+        state.fcPlans.forEach((pl) => {
+          pl.completedDates = pl.completedDates || {};
+          getFcPlanDates(pl).forEach((dt) => {
+            const done = Boolean(pl.completedDates[dt]);
+            fcByDate[dt] = fcByDate[dt] || [];
+            fcByDate[dt].push({ plan: pl, date: dt, done });
+            if (dt === todayIso) {
+              fcScheduledToday += pl.cards;
+              if (!done) fcPendingToday += 1;
+            }
+            if (done && dt.startsWith(ym)) fcDoneMonth += 1;
+          });
+        });
+
+        document.getElementById('fcPendingToday').textContent = fcPendingToday;
+        document.getElementById('fcDoneMonth').textContent = fcDoneMonth;
+        document.getElementById('fcScheduledToday').textContent = fcScheduledToday;
+
+        renderCalendar('fcCalendarGrid', 'fcMonthLabel', fcCursor, (d, iso) => {
+          const items = fcByDate[iso] || [];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-day-light p-1.5 flex flex-col justify-between ' + (iso === selectedFcDate ? 'cal-day-light-selected' : '');
+          btn.innerHTML = `<span class="text-[11px] font-bold text-slate-700">${d}</span><div class="flex flex-wrap gap-0.5">${items.slice(0, 4).map((it) => `<span class="w-1.5 h-1.5 rounded-full ${it.done ? 'bg-emerald-500' : 'bg-indigo-500'}"></span>`).join('')}</div>`;
+          btn.addEventListener('click', () => { selectedFcDate = iso; renderReviews(); });
+          return btn;
+        });
+
+        document.getElementById('fcDayHeading').textContent = `Flashcards del ${fmtDateEs(selectedFcDate)}`;
+        const fcDayItems = fcByDate[selectedFcDate] || [];
+        const fcDayList = document.getElementById('fcDayList');
+        fcDayList.innerHTML = fcDayItems.length ? '' : '<li class="text-slate-500">Sin flashcards programadas este día.</li>';
+        fcDayItems.forEach(({ plan, date, done }) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200 text-slate-900';
+          li.innerHTML = `<label class="flex items-center gap-2 cursor-pointer flex-1"><input type="checkbox" ${done ? 'checked' : ''} class="accent-indigo-600" /><span class="${done ? 'line-through text-slate-400' : 'font-semibold'}">${esc(plan.name)} · ${plan.cards} tarjetas</span></label>`;
+          li.querySelector('input').addEventListener('change', (ev) => {
+            plan.completedDates[date] = ev.target.checked;
+            save(); renderReviews();
+          });
+          fcDayList.appendChild(li);
+        });
 
         const pList = document.getElementById('fcPlansList');
         pList.innerHTML = state.fcPlans.length ? '' : '<li class="text-slate-500">No hay planificaciones creadas.</li>';
